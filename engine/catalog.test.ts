@@ -152,8 +152,11 @@ describe("div2hub specialization ağaçları", () => {
     expect(node("Flashbang Grenade").texts[0]).toMatch(/blind/);
   });
 
+  // Örnek build'in kendi specialization'ı olmadan
+  const noSpec = () => ({ ...Build.parse(buildJson), specialization: undefined });
+
   it("seçilen kademeler stat'a eklenir; puan ve hub bütçesi sayılır", () => {
-    const base = Build.parse(buildJson);
+    const base = noSpec();
     const b = { ...base, specialization: { id: "sharpshooter", tiers: { "E.M.I": 3, "Breath Control": 2, "Flashbang Grenade": 9 } } };
     const before = aggregate(base, catalogGame).totals;
     const after = aggregate(b, catalogGame).totals;
@@ -166,7 +169,7 @@ describe("div2hub specialization ağaçları", () => {
   });
 
   it("bilinmeyen ağaç kimliği hiçbir şey eklemez", () => {
-    const base = Build.parse(buildJson);
+    const base = noSpec();
     const b = { ...base, specialization: { id: "yok", tiers: { "E.M.I": 3 } } };
     expect(specSummary(b, catalogGame)).toBeUndefined();
     expect(aggregate(b, catalogGame).totals).toEqual(aggregate(base, catalogGame).totals);
@@ -179,8 +182,14 @@ describe("referans build katalogla tutarlı", () => {
     const c = catalogWeapons.find((x) => x.weapon.name === build.weapon.name)!;
     expect(build.weapon).toMatchObject({ baseDamage: c.weapon.baseDamage, rpm: c.weapon.rpm, reloadSec: c.weapon.reloadSec });
     expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs);
+  });
+
+  it("AR farkının 15'i Sharpshooter E.M.I 3'ten (kullanıcı onayı); kalibrasyonda sadece 0,4 kalır", () => {
+    const build = Build.parse(buildJson);
+    expect(build.specialization).toEqual({ id: "sharpshooter", tiers: { "E.M.I": 3 } });
+    expect(specSummary(build, catalogGame)!.effects).toEqual([{ stat: "assaultRifleDamage", value: 15 }]);
     const cal = build.other.find((o) => o.calibrated)!;
-    expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")?.value).toBeCloseTo(15.4, 5);
+    expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")?.value).toBeCloseTo(0.4, 5);
   });
 });
 

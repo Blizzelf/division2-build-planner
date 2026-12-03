@@ -158,14 +158,14 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 60 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 61 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
 - Teknoloji: TypeScript + React + Vite + Zod + Vitest (2.2'deki öneri aynen).
 - Parçalar build dosyasının içinde duruyor (`builds/blizzelf-striker.json`). Her gear kartında katalogdan parça seçilebiliyor (yuva başına Exotic / Named / Gear Set / High-End grupları, 519 parça). Seçince parça tamamen değişir: core markanın/setin varsayılan core'u, üst değerde; sabit attribute'lar (named, exotic) üst değerde ya da katalogdaki kilitli değerde; seçilebilir attribute'lar boş gelir ("Attribute ekle" ile girilir); expertise, augment ve gear mod'u sıfırlanır. Katalogdaki marka adları wiki adlarına aksansız önek eşleşmesiyle bağlanır ("Golan Gear Ltd" → Golan Gear); bonussuz "Improvised" markası bağlanmaz.
 - Katalog kaynağı: [div2hub/game-data](https://github.com/div2hub/game-data) (CC BY 4.0, 3 Aralık 2026'da bulundu). CSV'ler `data/div2hub/` altına sabit bir commit'ten değiştirilmeden kopyalanıyor (`npm run data:sync`), çeviri `engine/catalog.ts`'te. Silah seçici 291 silahı (hasarsız Cooler hariç) yükler: baz hasar, RPM, şarjör, reload, sabit core'lar üst değerinde, sabit mod'lar. Seçilebilir mod ve 3. attribute boş gelir. Gear setler: Striker elle yazılan haliyle kalır, diğer 29 set katalogdan eklenir; 2 ve 3 parça stat bonusları sayılır, 4 parça yetenekleri sayılmaz. Modelde karşılığı olmayan stat'lar (DTOC, swap speed, shield health vb.) atlanır.
-- St. Elmo's referans build'i katalogla hizalandı: baz hasar 52.722,8 (kalibre) → 46.917,5, reload 2,4 (tahmin) → 2,24, AR Damage core %15 eklendi. 129.540'a kalan %15,4 kalibrasyon kovasında AR hasarı olarak duruyor. Specialization E.M.I Tier 3 (%15 AR hasarı, katalogda var) bunu neredeyse tam açıklıyor; oyundan doğrulanınca kovadan specialization kaynağına taşınacak.
+- St. Elmo's referans build'i katalogla hizalandı: baz hasar 52.722,8 (kalibre) → 46.917,5, reload 2,4 (tahmin) → 2,24, AR Damage core %15 eklendi. 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'e taşındı (aşağıdaki specialization maddesi), %0,4 kalibrasyon kovasında.
 - Augment seviye tablosu bilinmediği için augment değeri parçanın üstünde elle girilen yüzde (`augment.value`).
 - DPS modeli: stack'ler oturduktan sonraki sürekli ateş. Çatışma başındaki tırmanış sayılmıyor.
 - Hasar çarpanı: `1 + CHC×CHD + kafa oranı×HSD` (CHD ve HSD toplanıyor), Striker amplifikasyonu, hedef tipi ve Echo ayrı çarpan.
@@ -176,7 +176,7 @@ v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear par
 - Marka verisi: 37 markanın 1/2/3 parça bonusu thedivision.fandom.com/wiki/Brand_Sets tablosundan (3 Aralık 2026). Tablo güncel görünüyor (2026 markaları var) ve eski, hafızadaki değerlerden farklı; hafıza yerine wiki kullanıldı. Fenris bu yüzden %10 → %12 AR hasarı oldu ve baz hasar yeniden kalibre edildi.
 - Yeni stat'ların çoğu (skill, armor, direnç) sadece toplanıp gösteriliyor. DPS'e giren tek yenisi şarjör yüzdesi.
 - Oyun modu: `assumptions.mode`. Raid, Incursion, Dark Zone ve Conflict'te augment'ler DPS'e sayılmıyor (1.3'teki bilgi). Başka mod etkisi (PvP hasar çarpanı vb.) yok.
-- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'e specialization seçilmedi: oyundan bilinmiyor, kalibrasyon satırı (AR +15,4) aynı kaldı.
+- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'e Sharpshooter E.M.I Tier 3 seçildi (kullanıcının onayıyla, 3 Aralık 2026; oyundan doğrulanmadı): AR kalibrasyonu %15,4'ten %0,4'e indi. E.M.I altı ağacın hepsinde aynı olduğu için ağaç seçimi hesabı değiştirmez. Golden test artık katalogla (`catalogGame`) birlikte koşuyor.
 - SHD Watch ayrı bir özellik olmadı; aynı düzenlenebilir kaynaklardan biri olarak kaldı.
 
 ### 3.2 Oyundan doğrulanması gereken değerler
@@ -190,8 +190,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
 | Silahın 3. attribute'u | girilmedi | – |
 | Maske/göğüs/çanta gear mod'ları | girilmedi | – |
-| Specialization | seçilmedi | Ağaç arayüzden seçilebilir. E.M.I Tier 3 (%15 AR) olabilir; seçilirse kalibrasyondaki AR +15,4 silinmeli |
-| Kalibrasyon farkı | AR +15,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki kalemler muhtemelen bunu açıklıyor |
+| Specialization | Sharpshooter, E.M.I Tier 3 (%15 AR) | Kullanıcı onayıyla seçildi, oyundan doğrulanmadı. Hangi ağaç ve diğer düğümler bilinmiyor |
+| Kalibrasyon farkı | AR +0,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki kalemler muhtemelen bunu açıklıyor |
 | Reload süresi | 2,24 sn | div2hub kataloğu |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |

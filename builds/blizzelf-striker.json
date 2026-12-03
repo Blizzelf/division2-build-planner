@@ -98,7 +98,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4 kalibrasyon kovasında, muhtemelen specialization E.M.I (AR Damage %15). rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
+    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'e bağlandı (Sharpshooter; kullanıcı onayıyla seçildi, oyundan doğrulanmadı), 0,4 kalibrasyon kovasında. rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
@@ -129,11 +129,12 @@
       "source": "Kalibrasyon (bilinmeyen: specialization, gear mod'ları, silahın 3. attribute'u, AR baz HSD)",
       "calibrated": true,
       "stats": [
-        { "stat": "assaultRifleDamage", "value": 15.4 },
+        { "stat": "assaultRifleDamage", "value": 0.4 },
         { "stat": "criticalHitChance", "value": 25.0 },
         { "stat": "criticalHitDamage", "value": 76.0 },
         { "stat": "headshotDamage", "value": 41.3 }
       ]
     }
-  ]
+  ],
+  "specialization": { "id": "sharpshooter", "tiers": { "E.M.I": 3 } }
 }

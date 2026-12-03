@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
-import gameJson from "../data/y8/game.json";
-import { Build, GameData } from "./schema";
+import { catalogGame as game } from "./div2hub";
+import { Build } from "./schema";
 import { activeSets, aggregate, delta } from "./stats";
 
-const game = GameData.parse(gameJson);
+// Örnek build'in specialization'ı katalogdaki ağaçtan okunur; golden test katalogla birlikte tutmalı
 const build = Build.parse(buildJson);
 
 describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
@@ -50,7 +50,8 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
     // 6 core (113.7) + silah expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
-    expect(r.totals.assaultRifleDamage).toBe(12 + 15); // Fenris 1 parça (wiki) + silahın AR core'u (div2hub)
+    // Fenris 1 parça (wiki) + silahın AR core'u (div2hub) + Sharpshooter E.M.I 3
+    expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15);
     expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
     expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
     expect(r.totals.protectionFromElites).toBe(24);
@@ -93,7 +94,7 @@ describe("marka verisi", () => {
     const b = structuredClone(build);
     b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
     const r = aggregate({ ...b, other: [] }, game);
-    expect(r.totals.assaultRifleDamage).toBe(12 + 15); // + silahın AR core'u
+    expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15); // + silahın AR core'u + E.M.I
     expect(r.totals.magazineSizePercent).toBe(30);
     expect(r.totals.stability).toBeUndefined();
   });
