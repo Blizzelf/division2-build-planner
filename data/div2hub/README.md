@@ -8,4 +8,4 @@ Bu klasördeki CSV dosyaları [div2hub/game-data](https://github.com/div2hub/gam
 
 Güncellemek için `scripts/sync-div2hub.mjs` içindeki `COMMIT` değerini değiştir, `npm run data:sync` çalıştır, sonra `npm test`.
 
-Kullanılan dosyalar: silah CSV'leri, `weapon_mods.csv`, `attributes.csv`, `gear/` altındaki 6 yuva dosyası, `gear/brand_sets.csv`, `gear/gear_sets.csv`, `gear/gear_talents.csv` ve `weapons/weapon_talents.csv` (yetenek metinleri; arayüzde gösterilir, hesaba girmez).
+Kullanılan dosyalar: silah CSV'leri, `weapon_mods.csv`, `attributes.csv`, `gear/` altındaki 6 yuva dosyası, `gear/brand_sets.csv`, `gear/gear_sets.csv`, `specializations/` altındaki 6 ağaç ve `specialization_talents.csv`, `stats.csv` (stat adı → kimlik), `gear/gear_talents.csv` ve `weapons/weapon_talents.csv` (yetenek metinleri; arayüzde gösterilir, hesaba girmez).

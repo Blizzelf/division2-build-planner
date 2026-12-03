@@ -44,7 +44,7 @@ Sayfa `builds/blizzelf-striker.json` dosyasındaki örnek build ile açılır. K
 1. **Arayüzden:** değerleri oyundaki ekranına göre değiştir, bir ad ver, "Kaydet" de.
 2. **Dosyadan:** örnek dosyayı kopyalayıp düzenle ve `src/App.tsx` içindeki içe aktarmayı kendi dosyana çevir.
 
-Specialization, SHD Watch ve gear mod'ları gibi gear dışı bonuslar "Gear ve silah dışı kaynaklar" kartından satır satır eklenir.
+Specialization "Specialization" kartından ağaç ve kademe seçilerek girilir. SHD Watch ve gear mod'ları gibi diğer gear dışı bonuslar "Gear ve silah dışı kaynaklar" kartından satır satır eklenir.
 
 ## Sayılara ne kadar güvenilir
 
@@ -63,9 +63,9 @@ Neyin doğrulandığı, neyin tahmin olduğu ve modelde nelerin eksik olduğu [P
 
 Şu an tam modellenen: Striker's Battlegear, 37 marka, Echo ve Paradox augment'leri.
 
-Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar), 519 gear parçası (named ve exotic dahil; core'lar ve sabit attribute'lar üst değerinde) ve 30 gear set (2 ve 3 parça bonusları). Takılı set ve markaların bonusları, set, parça ve silah yeteneklerinin oyundaki İngilizce metniyle birlikte gösterilir.
+Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar), 519 gear parçası (named ve exotic dahil; core'lar ve sabit attribute'lar üst değerinde) , 30 gear set (2 ve 3 parça bonusları) ve 6 specialization ağacı (kademeler, puan sınırı; "Increases X by N%" kademeleri stat'a eklenir). Takılı set ve markaların bonusları, set, parça ve silah yeteneklerinin oyundaki İngilizce metniyle birlikte gösterilir.
 
-Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear talent'larının ve exotic yeteneklerin (Memento, Coyote's Mask, Actum Est) etkisi, specialization için hazır veri.
+Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear talent'larının ve exotic yeteneklerin (Memento, Coyote's Mask, Actum Est) etkisi, specialization'ın koşullu talent'ları ve item'ları.
 
 ## Yapı
 

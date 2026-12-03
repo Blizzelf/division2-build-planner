@@ -9,6 +9,14 @@ import gloves from "../data/div2hub/gear/gloves.csv?raw";
 import holsters from "../data/div2hub/gear/holsters.csv?raw";
 import knees from "../data/div2hub/gear/knees.csv?raw";
 import masks from "../data/div2hub/gear/masks.csv?raw";
+import demolitionist from "../data/div2hub/specializations/demolitionist.csv?raw";
+import firewall from "../data/div2hub/specializations/firewall.csv?raw";
+import gunner from "../data/div2hub/specializations/gunner.csv?raw";
+import sharpshooter from "../data/div2hub/specializations/sharpshooter.csv?raw";
+import specialization_talents from "../data/div2hub/specializations/specialization_talents.csv?raw";
+import survivalist from "../data/div2hub/specializations/survivalist.csv?raw";
+import technician from "../data/div2hub/specializations/technician.csv?raw";
+import stats from "../data/div2hub/stats.csv?raw";
 import assault_rifles from "../data/div2hub/weapons/assault_rifles.csv?raw";
 import lmgs from "../data/div2hub/weapons/lmgs.csv?raw";
 import mmrs from "../data/div2hub/weapons/mmrs.csv?raw";
@@ -19,15 +27,22 @@ import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
-import { readGear, readGearSets, readTalents, readWeapons, withCatalogSets } from "./catalog";
+import { readGear, readGearSets, readSpecializations, readTalents, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogSets = readGearSets(gear_sets);
 // Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
 export const catalogTalents = { ...readTalents(gear_talents), ...readTalents(weapon_talents) };
-// Oyun verisi + katalogdaki 29 set; arayüz bunu kullanır
-export const catalogGame = withCatalogSets(GameData.parse(gameJson), catalogSets);
+// Oyun verisi + katalogdaki 29 set ve 6 specialization ağacı; arayüz bunu kullanır
+export const catalogGame = {
+  ...withCatalogSets(GameData.parse(gameJson), catalogSets),
+  specializations: readSpecializations(
+    { demolitionist, firewall, gunner, sharpshooter, survivalist, technician },
+    specialization_talents,
+    stats,
+  ),
+};
 export const catalogGear = readGear(
   { attributes, brand_sets, gear_sets, masks, chests, backpacks, gloves, holsters, knees },
   catalogGame,

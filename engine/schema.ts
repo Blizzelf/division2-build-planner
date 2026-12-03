@@ -130,6 +130,8 @@ export const Build = z.object({
       verified: z.boolean().optional(),
     }),
   ),
+  // Specialization ağacı (GameData.specializations kimliği) ve düğüm adı → alınan kademe
+  specialization: z.object({ id: z.string(), tiers: z.record(z.string(), z.number().int().min(0)) }).optional(),
 });
 export type Build = z.infer<typeof Build>;
 
@@ -163,6 +165,22 @@ const BonusSet = z.object({
   backpackTalent: SetTalent.optional(),
 });
 
+// costs[i]: (i+1). kademenin puanı; texts ve effects kademe başına. parent: hub ya da başka düğüm adı
+const Specialization = z.object({
+  id: z.string(),
+  name: z.string(),
+  hubs: z.array(z.object({ name: z.string(), budget: z.number() })),
+  nodes: z.array(
+    z.object({
+      name: z.string(),
+      parent: z.string().optional(),
+      costs: z.array(z.number()).min(1),
+      texts: z.array(z.string()),
+      effects: z.array(z.array(Roll)),
+    }),
+  ),
+});
+
 export const GameData = z.object({
   season: z.string(),
   notes: z.array(z.string()).optional(),
@@ -171,5 +189,6 @@ export const GameData = z.object({
   base: z.array(Roll),
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),
+  specializations: z.array(Specialization).optional(),
 });
 export type GameData = z.infer<typeof GameData>;

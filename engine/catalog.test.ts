@@ -7,6 +7,7 @@ import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
 import { catalogGame, catalogGear, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
+import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
 describe("CSV okuma", () => {
   it("tırnak içindeki virgülü ve çift tırnağı bozmaz", () => {
@@ -125,6 +126,50 @@ describe("div2hub yetenek metinleri", () => {
     expect(catalogTalents["Actum Est"]).toMatch(/shock ammo/);
     expect(catalogTalents["Perfect Ranger"]).toMatch(/every 3m/);
     for (const c of catalogWeapons) if (c.weapon.talent) expect(catalogTalents[c.weapon.talent], c.weapon.talent).toBeTruthy();
+  });
+});
+
+describe("div2hub specialization ağaçları", () => {
+  const specs = catalogGame.specializations!;
+  const sharp = specs.find((s) => s.id === "sharpshooter")!;
+  const node = (name: string) => sharp.nodes.find((n) => n.name === name)!;
+
+  it("6 ağaç; her talent kademesinin metni var", () => {
+    expect(specs.map((s) => s.name)).toEqual(["Demolitionist", "Firewall", "Gunner", "Sharpshooter", "Survivalist", "Technician"]);
+    for (const s of specs) for (const n of s.nodes) for (const t of n.texts) expect(t, `${s.name} ${n.name}`).not.toBe("");
+  });
+
+  it("hub bütçesi, kademe maliyetleri ve sade stat cümlesi stat'a çevrilir", () => {
+    expect(sharp.hubs).toContainEqual({ name: "Weapon Damage Hub", budget: 45 });
+    expect(node("E.M.I")).toMatchObject({ parent: "Weapon Damage Hub", costs: [5, 5, 5] });
+    expect(node("E.M.I").effects[2]).toEqual([{ stat: "assaultRifleDamage", value: 15 }]);
+    expect(node("Breath Control").effects[1]).toEqual([{ stat: "stability", value: 10 }]);
+  });
+
+  it("koşullu ya da modelde karşılığı olmayan cümle stat'a çevrilmez, sadece metin kalır", () => {
+    expect(node("One in the Head").effects.flat()).toEqual([]); // sadece Rifle ve MMR ile
+    expect(node("Signature Weapon Damage").effects.flat()).toEqual([]);
+    expect(node("Flashbang Grenade").texts[0]).toMatch(/blind/);
+  });
+
+  it("seçilen kademeler stat'a eklenir; puan ve hub bütçesi sayılır", () => {
+    const base = Build.parse(buildJson);
+    const b = { ...base, specialization: { id: "sharpshooter", tiers: { "E.M.I": 3, "Breath Control": 2, "Flashbang Grenade": 9 } } };
+    const before = aggregate(base, catalogGame).totals;
+    const after = aggregate(b, catalogGame).totals;
+    expect(after.assaultRifleDamage! - before.assaultRifleDamage!).toBeCloseTo(15, 5);
+    expect(after.stability! - (before.stability ?? 0)).toBeCloseTo(10, 5);
+    const s = specSummary(b, catalogGame)!;
+    expect(s.points).toBe(15 + 3 + 3 + 3); // Flashbang en fazla 1 kademe
+    expect(s.hubs.find((h) => h.name === "Weapon Damage Hub")!.used).toBe(15);
+    expect(SPEC_POINTS).toBe(165);
+  });
+
+  it("bilinmeyen ağaç kimliği hiçbir şey eklemez", () => {
+    const base = Build.parse(buildJson);
+    const b = { ...base, specialization: { id: "yok", tiers: { "E.M.I": 3 } } };
+    expect(specSummary(b, catalogGame)).toBeUndefined();
+    expect(aggregate(b, catalogGame).totals).toEqual(aggregate(base, catalogGame).totals);
   });
 });
 

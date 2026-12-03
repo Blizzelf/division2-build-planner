@@ -129,6 +129,37 @@ export function readGearSets(csv: string): BonusSet[] {
 export const readTalents = (csv: string): Record<string, string> =>
   Object.fromEntries(parseCsv(csv).map((r) => [r.name, r.description]));
 
+type Spec = NonNullable<GameData["specializations"]>[number];
+
+// trees: ağaç kimliği (dosya adı) → CSV. Sadece "Increases <Stat> by N%" cümleleri stat'a çevrilir;
+// koşullu cümleler ("... with Rifles") ve modelde olmayan stat'lar sadece metin kalır.
+export function readSpecializations(trees: Record<string, string>, talentsCsv: string, statsCsv: string): Spec[] {
+  const text = readTalents(talentsCsv);
+  const statId = new Map(parseCsv(statsCsv).map((r) => [r.name.toLowerCase(), r.id]));
+  const effectOf = (t: string) => {
+    const m = /^Increases (.+) by (\d+(?:\.\d+)?)%$/.exec(t.trim());
+    const id = m && statId.get(m[1].toLowerCase());
+    const roll = id && toRoll(id, `${m[2]}%`);
+    return roll ? [roll] : [];
+  };
+  return Object.entries(trees).map(([id, csv]) => {
+    const name = id[0].toUpperCase() + id.slice(1);
+    const rows = parseCsv(csv);
+    return {
+      id,
+      name,
+      hubs: rows.filter((r) => r.type === "hub").map((r) => ({ name: r.name, budget: Number(r.budget) })),
+      nodes: rows
+        .filter((r) => r.type === "node")
+        .map((r) => {
+          const costs = Array.from({ length: Number(r.max_tier) }, (_, i) => Number(r[`tier${i + 1}_cost`]));
+          const texts = r.category === "item" ? [r.description] : costs.map((_, i) => text[`${name} ${r.name} Tier ${i + 1}`] ?? "");
+          return { name: r.name, ...(r.parent !== "N/A" && { parent: r.parent }), costs, texts, effects: texts.map(effectOf) };
+        }),
+    };
+  });
+}
+
 // Katalog ile wiki marka adları biraz farklı yazılıyor ("Golan Gear Ltd" / "Golan Gear", "Ceska" / "Česká").
 // Aksan ve noktalama atılır, biri ötekinin başıysa aynı marka sayılır.
 const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");

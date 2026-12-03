@@ -13,6 +13,28 @@ const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
   Pistol: "pistolDamage",
 };
 
+// Spec merkezinin toplam puan sınırı; veride yok, div2hub README'sinden (oyunda 165)
+export const SPEC_POINTS = 165;
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+// shortcut: üst düğüm alınmadan alt düğüm alınabiliyor (ağaç sırası kontrol edilmiyor); gerekirse burada uyar
+export function specSummary(build: Build, game: GameData) {
+  const sel = build.specialization;
+  const spec = sel && game.specializations?.find((s) => s.id === sel.id);
+  if (!sel || !spec) return undefined;
+  const nodes = spec.nodes.map((node) => {
+    const tier = Math.min(sel.tiers[node.name] ?? 0, node.costs.length);
+    return { node, tier, cost: sum(node.costs.slice(0, tier)) };
+  });
+  return {
+    spec,
+    nodes,
+    points: sum(nodes.map((n) => n.cost)),
+    hubs: spec.hubs.map((h) => ({ ...h, used: sum(nodes.filter((n) => n.node.parent === h.name).map((n) => n.cost)) })),
+    effects: nodes.flatMap((n) => (n.tier ? n.node.effects[n.tier - 1] : [])),
+  };
+}
+
 // Build'de en az bir parçası olan setler (önce gear setler, sonra markalar) ve parça sayıları
 export function activeSets(build: Build, game: GameData) {
   return ([[game.gearSets, "gearSet"], [game.brands, "brand"]] as const).flatMap(([defs, key]) =>
@@ -44,6 +66,9 @@ export function aggregate(build: Build, game: GameData) {
 
   for (const { def, pieces } of activeSets(build, game))
     for (const b of def.bonuses) if (pieces >= b.pieces) add(`${def.name} (${b.pieces})`, b.effects);
+
+  const spec = specSummary(build, game);
+  if (spec) add(`Specialization (${spec.spec.name})`, spec.effects);
 
   for (const o of build.other) add(o.source, o.stats);
 

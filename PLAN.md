@@ -146,7 +146,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 | v0.2 | UI: 6 yuva + silah seçimi, attribute düzenleme, recal "what-if" | Bitti (katalog yok, bkz. bölüm 3) |
 | v0.3 | DPS tahmini + Striker stack simülasyonu + augment etkileri (Echo/Paradox/Quantum) | Bitti (değerler tahmin, bkz. bölüm 3) |
 | v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Bitti (bkz. 3.1) |
-| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Kısmen: 37 marka, 30 gear set (4 parça yetenekleri hariç), 291 silah ve 519 gear parçalık katalog ve oyun modu bitti; specialization değerleri eksik (bkz. 3.1, 3.4) |
+| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Kısmen: 37 marka, 30 gear set (4 parça yetenekleri hariç), 291 silah ve 519 gear parçalık katalog , 6 specialization ağacı ve oyun modu bitti; yetenek etkileri eksik (bkz. 3.1, 3.4) |
 
 ### 2.8 Açık sorular
 
@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 55 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 60 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -176,7 +176,7 @@ v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear par
 - Marka verisi: 37 markanın 1/2/3 parça bonusu thedivision.fandom.com/wiki/Brand_Sets tablosundan (3 Aralık 2026). Tablo güncel görünüyor (2026 markaları var) ve eski, hafızadaki değerlerden farklı; hafıza yerine wiki kullanıldı. Fenris bu yüzden %10 → %12 AR hasarı oldu ve baz hasar yeniden kalibre edildi.
 - Yeni stat'ların çoğu (skill, armor, direnç) sadece toplanıp gösteriliyor. DPS'e giren tek yenisi şarjör yüzdesi.
 - Oyun modu: `assumptions.mode`. Raid, Incursion, Dark Zone ve Conflict'te augment'ler DPS'e sayılmıyor (1.3'teki bilgi). Başka mod etkisi (PvP hasar çarpanı vb.) yok.
-- Specialization: wiki'de sayısal değer bulunamadı, uydurulmadı. Bunun yerine "gear ve silah dışı kaynaklar" tamamen düzenlenebilir oldu (kaynak ve satır ekle/sil, ad değiştir); specialization oyundaki değerleriyle elle giriliyor.
+- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'e specialization seçilmedi: oyundan bilinmiyor, kalibrasyon satırı (AR +15,4) aynı kaldı.
 - SHD Watch ayrı bir özellik olmadı; aynı düzenlenebilir kaynaklardan biri olarak kaldı.
 
 ### 3.2 Oyundan doğrulanması gereken değerler
@@ -190,7 +190,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
 | Silahın 3. attribute'u | girilmedi | – |
 | Maske/göğüs/çanta gear mod'ları | girilmedi | – |
-| Specialization | girilmedi | E.M.I Tier 3 (%15 AR) olabilir, bkz. 3.1 |
+| Specialization | seçilmedi | Ağaç arayüzden seçilebilir. E.M.I Tier 3 (%15 AR) olabilir; seçilirse kalibrasyondaki AR +15,4 silinmeli |
 | Kalibrasyon farkı | AR +15,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki kalemler muhtemelen bunu açıklıyor |
 | Reload süresi | 2,24 sn | div2hub kataloğu |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
@@ -231,7 +231,7 @@ Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu y
 ### 3.4 Modelde olmayanlar
 
 - Striker dışındaki gear setlerin 4 parça yetenekleri: setler katalogdan seçilebiliyor, metni "Set ve marka bonusları" kartında gösteriliyor ("hesaba girmiyor" etiketiyle), ama etkisi DPS'e girmiyor
-- Specialization için hazır veri: div2hub'da 6 ağacın talent metinleri var ama projeye bağlanmadı; değerler elle giriliyor
+- Specialization'ın koşullu talent'ları (One in the Head gibi) ve item'ları (bomba, imza silahı): metin olarak görünüyor, hesaba girmiyor; ağaç sırası kontrolü yok
 - Silah seçerken seçilebilir mod ve 3. attribute listesi: katalogdaki mod'lar ve attribute aralıkları henüz seçim listesi olarak sunulmuyor
 - SHD Watch'ın seviyeye göre hesabı: örnek build'de tam değerler var (3.3), ama düşük seviyeli bir oyuncu puanlarını elle girer
 - Gear talent'larının ve exotic yeteneklerinin etkisi (Coyote's Mask Pack Instincts, Memento Kill Confirmed vb.): parça kartında adı ve oyundaki metni görünüyor, etkisi hesaba girmiyor

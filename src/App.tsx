@@ -4,7 +4,7 @@ import { catalogGame as game, catalogGear, catalogTalents, catalogWeapons } from
 import { dps } from "../engine/dps";
 import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
-import { activeSets, aggregate, delta } from "../engine/stats";
+import { SPEC_POINTS, activeSets, aggregate, delta, specSummary } from "../engine/stats";
 const baseline = Build.parse(buildJson);
 
 const STORE = "d2bp.builds";
@@ -247,6 +247,12 @@ export default function App() {
   const a = build.assumptions;
   const mode = game.modes.find((m) => m.id === a.mode) ?? game.modes[0];
   const sets = activeSets(build, game);
+  const spec = specSummary(build, game);
+  // Görünüm için: düğümün üst zincirindeki düğüm sayısı (hub'lar sayılmaz)
+  const depth = (name?: string): number => {
+    const parent = spec?.spec.nodes.find((n) => n.name === name);
+    return parent ? 1 + depth(parent.parent) : 0;
+  };
 
   return (
     <div className="layout">
@@ -601,6 +607,78 @@ export default function App() {
             );
           })}
         </div>
+
+        <section className="card">
+          <header>
+            <span className="slot">Specialization</span>
+          </header>
+          <select
+            aria-label="Specialization ağacı"
+            value={build.specialization?.id ?? ""}
+            onChange={(e) =>
+              edit((b) => {
+                if (e.target.value) b.specialization = { id: e.target.value, tiers: {} };
+                else delete b.specialization;
+              })
+            }
+          >
+            <option value="">Specialization yok</option>
+            {game.specializations?.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          {spec && (
+            <>
+              <p className={spec.points > SPEC_POINTS ? "warn" : "hint"}>
+                Puan {spec.points} / {SPEC_POINTS}
+                {spec.hubs.map((h) => (
+                  <span key={h.name} className={h.used > h.budget ? "warn" : undefined}>
+                    {" "}· {h.name} {h.used} / {h.budget}
+                  </span>
+                ))}
+              </p>
+              <ul className="spec">
+                {spec.nodes.map(({ node, tier }) => {
+                  const fx = tier ? node.effects[tier - 1] : [];
+                  return (
+                    <li key={node.name} style={{ marginLeft: `${depth(node.parent) * 1.25}rem` }} className={tier ? "on" : "off"}>
+                      <label className="row">
+                        <span>{node.name}</span>
+                        <select
+                          aria-label={`${node.name} kademesi`}
+                          value={tier}
+                          onChange={(e) =>
+                            edit((b) => {
+                              const v = Number(e.target.value);
+                              if (v) b.specialization!.tiers[node.name] = v;
+                              else delete b.specialization!.tiers[node.name];
+                            })
+                          }
+                        >
+                          {[0, ...node.costs.map((_, i) => i + 1)].map((t) => (
+                            <option key={t} value={t}>
+                              {t === 0 ? "Alınmadı" : `Kademe ${t} (${node.costs.slice(0, t).reduce((a, c) => a + c, 0)} puan)`}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <p className="talent">
+                        {fx.length > 0 && <span className="tag">{fx.map(effect).join(", ")}</span>}
+                        <span lang="en"> {node.texts[Math.max(0, tier - 1)]}</span>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="hint">
+                Sadece "Increases … by N%" kademeleri stat'a eklenir; diğerleri metin olarak durur. Kalibrasyon satırına specialization'dan gelen bir
+                değer koyduysan oradan düş.
+              </p>
+            </>
+          )}
+        </section>
 
         <section className="card">
           <header>

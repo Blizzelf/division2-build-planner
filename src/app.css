@@ -119,6 +119,12 @@ input[type="text"] { text-align: left; }
 .set .need { font-weight: 600; text-align: center; border: 1px solid currentColor; height: 1.5rem; line-height: 1.4rem; }
 .set li.off { color: var(--muted); }
 .set li.off .need { border-style: dashed; }
+.spec { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.6rem; }
+.spec li { padding-left: 0.6rem; border-left: 2px solid var(--ink); }
+.spec li.off { border-left-style: dashed; border-left-color: var(--line); }
+.spec li.off .row > span, .spec li.off .talent { color: var(--muted); }
+.spec .row { grid-template-columns: minmax(0, 1fr) 11rem; }
+main .warn { color: var(--core-red); }
 
 .gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.25rem; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 1.5rem; }
