@@ -6,12 +6,13 @@ Sunucu yok, hesap yok. Her şey tarayıcında çalışır.
 
 > Hayran projesidir. Ubisoft ya da Massive Entertainment ile bağlantısı yoktur.
 
-![Sol panelde referans build ile düzenlenen build arasındaki DPS ve stat farkları, sağda silah, varsayımlar ve gear kartları](docs/screenshot.png)
+![Build ekranı: solda menü, ortada silah ve altı gear yuvasının kutucukları, sağda DPS, Critical Hit Chance sınır çubuğu, ana stat'lar ve recal önerisi](docs/screenshots/build-tr.jpg)
 
-Görüntüde göğüsteki Critical Hit Chance, Critical Hit Damage'a çevrildi ve dizliğe %5 Echo takıldı: DPS +500.065.
+Kutucuğun sol kenarındaki renk parçanın nadirliğini söyler. Sağ panel her ekranda durur; bir değeri değiştirince etkisini orada görürsün.
 
 ## Ne yapar
 
+- **Recal önerisi.** Recal edilebilen parçalarda en çok DPS kazandıran değişiklikleri sıralar; "Uygula" build'e yazar.
 - **Stat toplama.** 6 gear yuvası, silah, mod'lar, set ve marka bonusları. Hangi sayının hangi kaynaktan geldiği motorda tek tek tutulur.
 - **Sınır uyarısı.** Critical Hit Chance 60'ı geçince kaç puanın boşa gittiğini gösterir.
 - **What-if.** Bir değeri değiştir; DPS ve her stat için referans build'e göre farkı anında gör.
@@ -19,6 +20,15 @@ Görüntüde göğüsteki Critical Hit Chance, Critical Hit Damage'a çevrildi v
 - **Oyun modu.** Raid, Incursion, Dark Zone ve Conflict'te augment'ler sayılmaz.
 - **Kaydet ve paylaş.** Build'ler tarayıcıda saklanır. "Bağlantıyı kopyala" build'i adresin içine gömer; açan kişi aynı build'i görür.
 - **Karşılaştır.** Kayıtlı herhangi bir build'i referans yap, farkı tabloda gör.
+- **Dışa ve içe aktar.** Kayıtlı build'leri tek JSON dosyası olarak yedekle ya da başka tarayıcıya taşı.
+- **Kütüphane.** Attribute üst değerleri, marka ve set bonusları ve yetenek metinleri tek aramayla.
+- **Türkçe ve İngilizce.** Dil Ayarlar ekranından değişir. Stat, parça ve yetenek adları iki dilde de oyundaki İngilizce haliyle kalır.
+
+## Uygulama olarak kurma
+
+Uygulama kurulabilir bir web uygulamasıdır. Yayınlandığı adresi Edge ya da Chrome'da aç, adres çubuğundaki "Uygulamayı yükle" simgesine bas. Masaüstünde simgesi olur, kendi penceresinde açılır ve ilk açılıştan sonra internetsiz çalışır.
+
+Kayıtlı build'ler tarayıcıda ve açıldığı adrese bağlı durur. Başka bir adresteki kayıtlarını Kayıtlar ekranındaki "Dışa aktar" ve "İçe aktar" ile taşırsın.
 
 ## Çalıştırma
 
@@ -34,7 +44,8 @@ Sonra tarayıcıda `http://localhost:5173` adresini aç.
 ```bash
 npm test          # motor testleri
 npm run typecheck # tip kontrolü
-npm run build     # dağıtılabilir statik dosyalar (dist/)
+npm run build     # dağıtılabilir statik dosyalar (dist/), service worker dahil
+npx vite preview  # derlenmiş hali dener: http://localhost:4173/division2-build-planner/
 ```
 
 ## Kendi build'ini girmek
@@ -42,9 +53,11 @@ npm run build     # dağıtılabilir statik dosyalar (dist/)
 Sayfa `builds/blizzelf-striker.json` dosyasındaki örnek build ile açılır. Kendi build'in için iki yol var:
 
 1. **Arayüzden:** değerleri oyundaki ekranına göre değiştir, bir ad ver, "Kaydet" de.
-2. **Dosyadan:** örnek dosyayı kopyalayıp düzenle ve `src/App.tsx` içindeki içe aktarmayı kendi dosyana çevir.
+2. **Dosyadan:** örnek dosyayı kopyalayıp düzenle ve `src/state.tsx` içindeki içe aktarmayı kendi dosyana çevir.
 
-Specialization "Specialization" kartından ağaç ve kademe seçilerek girilir. Gear mod'u, mod yuvası olan parçanın kartından listeden seçilir. Silah mod'ları silah kartındaki Optics, Magazine, Muzzle ve Underbarrel listelerinden seçilir; listede sadece o silaha uyan mod'lar çıkar. Silahın 3. attribute'u da aynı karttan listeden seçilir. SHD Watch gibi diğer gear dışı bonuslar "Gear ve silah dışı kaynaklar" kartından satır satır eklenir.
+Build ekranında bir kutucuğa basınca altında düzenleyicisi açılır. Specialization kutucuğundan ağaç ve kademe seçilir. Gear mod'u, mod yuvası olan parçanın düzenleyicisinden listeden seçilir. Silah mod'ları silah düzenleyicisindeki Optics, Magazine, Muzzle ve Underbarrel listelerinden seçilir; listede sadece o silaha uyan mod'lar çıkar. Silahın 3. attribute'u da aynı yerden seçilir. SHD Watch gibi gear dışı bonuslar "Kaynaklar" kutucuğundan satır satır eklenir. İsabet, kafa vuruşu oranı ve oyun modu "Varsayımlar" kutucuğundadır.
+
+Bir attribute'u recal ettiysen satırındaki "recal" kutusunu işaretle: öneri motoru o parçada yalnız o attribute'u değiştirmeyi dener (oyunda parça başına tek recal yuvası var).
 
 ## Sayılara ne kadar güvenilir
 
@@ -55,6 +68,7 @@ Kısa cevap: iki build'i **birbirine göre** karşılaştırmak için iyi, mutla
 - Augment yüzdeleri, isabet ve kafa vuruşu oranları **varsayımdır** ve arayüzden değiştirilebilir.
 - DPS, stack'ler oturduktan sonraki sürekli ateş içindir. Çatışma başındaki tırmanış sayılmaz.
 - Hasar formülü topluluk modelidir (kritik ve kafa vuruşu hasarı toplanır).
+- Recal önerisinin kuralları (prototype ve exotic parçalar recal edilemez, parça başına tek yuva) Ubisoft'un yardım sayfası ve yama notlarından alındı, oyun içinden doğrulanmadı. Prototype Schematics modellenmedi.
 - Oyun değerleri Aralık 2026 (Year 8) dönemine aittir; yamalarla değişir.
 
 Neyin doğrulandığı, neyin tahmin olduğu ve modelde nelerin eksik olduğu [PLAN.md](PLAN.md) bölüm 3'te listelenir.
@@ -71,11 +85,12 @@ Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear talent'lar�
 
 | Klasör | İçerik |
 |---|---|
-| `engine/` | Arayüzden bağımsız hesap motoru: şema, stat toplama, DPS, paylaşım kodu. Testler aynı klasörde. |
+| `engine/` | Arayüzden bağımsız hesap motoru: şema, stat toplama, DPS, recal önerisi, paylaşım kodu. Testler aynı klasörde. |
 | `data/y8/` | Sezon verisi: sınırlar, oyun modları, Striker seti ve marka bonusları. |
 | `data/div2hub/` | div2hub/game-data CSV'lerinin değiştirilmemiş kopyası (CC BY 4.0). `npm run data:sync` ile güncellenir. |
 | `builds/` | Örnek build. Aynı zamanda motorun golden testi. |
-| `src/` | React arayüzü. Hesap yapmaz, motoru çağırır. |
+| `src/` | React arayüzü: kabuk, beş ekran (`screens/`), düzenleyiciler (`editors/`), sağ panel, tr/en sözlük (`i18n.ts`). Hesap yapmaz, motoru çağırır. |
+| `public/` | Uygulama simgesi. `node scripts/make-icons.mjs` ile üretilir. |
 
 TypeScript, React, Vite, Zod ve Vitest ile yazıldı.
 

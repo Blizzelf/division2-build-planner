@@ -167,7 +167,9 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ---
 
-## 3. Durum (3 Aralık 2026)
+## 3. Durum (4 Aralık 2026)
+
+**Masaüstü uygulama (4 Aralık 2026):** arayüz kabuk + beş ekran (Build, Karşılaştır, Kayıtlar, Kütüphane, Ayarlar) + sabit sağ panel olarak yeniden yazıldı; Türkçe ve İngilizce; recal önerisi motorda (`engine/recal.ts`); kayıtlar dışa/içe aktarılıyor; kurulabilir web uygulaması (manifest, service worker, depoda barınan yazı tipleri). 90 test ve typecheck geçiyor. Tasarım ve plan: `docs/superpowers/`. GitHub Pages yayını kullanıcı onayını bekliyor. Sonraki projeler (ayrı): Prototype Schematics verisi, yapay zekâ build danışmanı, Remotion tanıtım videosu.
 
 v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor; gear ve silah mod'ları ve silahın 3. attribute'u listeden seçiliyor. 68 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
@@ -203,6 +205,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Kalibrasyon farkı | CHC +25,0, CHD +50,0, Reload Speed +25,0, Magazine Size % +25,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
 | Reload süresi | baz 2,24 sn, efektif 1,40 sn | Baz div2hub kataloğundan. Efektif = baz / (1 + (Weapon Handling + Reload Speed) / 100); stat ekranındaki 1,4 sn ve %60 bonusla tutuyor. Bonusun 25'i Breakdown'da görünmüyor, kalibrasyon kovasında |
 | Gizli şarjör yüzdesi | %25 (kalibrasyon kovasında) | Kural oyundan doğrulandı (3.3), kaynağı bilinmiyor: Breakdown'da görünmüyor. Elenenler: SHD Ammo Capacity (yedek cephane), Library'deki Magazine Size %12,5 (3. attribute'un üst değeri, pasif değil), Insulated Magazine (+40) |
+| Maske ve göğüsteki Protection from Elites 12,0 | build dosyasında `attributes` içinde | div2hub'da PfE yalnız gear mod'u (üst değer 13). Büyük olasılıkla mod yuvasındaki mod attribute olarak yazılmış; toplamı değiştirmez. Parça kartından bakılabilir |
+| Prototype parçalar recal edilebiliyor mu | hayır (öneri motoru atlıyor) | Ubisoft Y8 yama notları (web). Recalibration Station'da dizlik denenerek bakılabilir |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
 | Risk Management stack değeri | %0,9 | div2hub gear_talents.csv ile aynı (0,65 → 0,9) |
 | Silah ve gear set kataloğu | `data/div2hub/` | Topluluk verisi; oyundan doğrulanmadı |
