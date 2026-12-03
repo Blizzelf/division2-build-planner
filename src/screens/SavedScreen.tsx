@@ -1,18 +1,36 @@
+import { useRef } from "react";
 import { dps } from "../../engine/dps";
 import { game, useApp } from "../state";
 
 export function SavedScreen() {
-  const { build, saved, reference, open, setReference, remove, save, share, t, fmt } = useApp();
+  const { build, saved, reference, open, setReference, remove, save, share, exportSaved, importSaved, t, fmt } = useApp();
+  const file = useRef<HTMLInputElement>(null);
   return (
     <section className="card">
-      <header>
-        <h2>{t("nav.saved")}</h2>
-      </header>
       <p className="hint">{t("saved.why")}</p>
       <div className="actions">
         <button type="button" onClick={share}>
           {t("share.copy")}
         </button>
+        <button type="button" disabled={saved.length === 0} onClick={exportSaved}>
+          {t("saved.export")}
+        </button>
+        <button type="button" onClick={() => file.current?.click()}>
+          {t("saved.import")}
+        </button>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) importSaved(await f.text());
+          }}
+        />
       </div>
       {saved.length === 0 ? (
         <div className="empty">

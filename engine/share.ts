@@ -22,6 +22,25 @@ export function decodeBuild(code: string): Build | null {
   }
 }
 
+// İçe aktarma: kayıtlar ada göre birleşir. Dosyada aynı ad iki kez geçerse sonuncusu sayılır.
+export function mergeBuilds(current: Build[], incoming: Build[], overwrite: boolean) {
+  const list = [...current];
+  let added = 0;
+  let replaced = 0;
+  let skipped = 0;
+  for (const b of new Map(incoming.map((x) => [x.name, x])).values()) {
+    const i = list.findIndex((x) => x.name === b.name);
+    if (i < 0) {
+      list.push(b);
+      added++;
+    } else if (overwrite) {
+      list[i] = b;
+      replaced++;
+    } else skipped++;
+  }
+  return { list, added, replaced, skipped };
+}
+
 // localStorage içeriği: bozuk tek kayıt listenin geri kalanını düşürmesin
 export function parseSavedBuilds(raw: string | null): Build[] {
   try {

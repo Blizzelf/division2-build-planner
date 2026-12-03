@@ -10,9 +10,6 @@ export function CompareScreen() {
   const same = JSON.stringify(build) === JSON.stringify(reference);
   return (
     <section className="card">
-      <header>
-        <h2>{t("nav.compare")}</h2>
-      </header>
       <p className="hint">{t("compare.hint")}</p>
       <div className="actions">
         <label className="stack name">

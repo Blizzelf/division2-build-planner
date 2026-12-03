@@ -3,7 +3,7 @@ import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame } from "../engine/div2hub";
 import { dps } from "../engine/dps";
 import { Build } from "../engine/schema";
-import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
+import { decodeBuild, encodeBuild, mergeBuilds, parseSavedBuilds } from "../engine/share";
 import { aggregate } from "../engine/stats";
 import { LANG_STORE, dict, fmtNumber, makeT, pickLang, type Key, type Lang } from "./i18n";
 import type { Gear } from "./labels";
@@ -86,6 +86,22 @@ function useAppState() {
     setBuild(b);
     setNote({ key: "saved.opened", vars: { name: b.name } });
   };
+  const exportSaved = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "d2bp-builds.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  // Dosya dışarıdan gelir: parseSavedBuilds şemadan geçirir, bozuk kayıtları atlar
+  const importSaved = (text: string) => {
+    const incoming = parseSavedBuilds(text);
+    if (incoming.length === 0) return setNote({ key: "saved.importInvalid" });
+    const clash = new Set(incoming.map((b) => b.name).filter((n) => saved.some((s) => s.name === n))).size;
+    const r = mergeBuilds(saved, incoming, clash > 0 && confirm(t("saved.confirmOverwrite", { n: clash })));
+    persist(r.list, { key: "saved.imported", vars: { added: r.added, replaced: r.replaced, skipped: r.skipped } });
+  };
   const share = async () => {
     const url = `${location.origin}${location.pathname}#b=${encodeBuild(build)}`;
     history.replaceState(null, "", url);
@@ -105,7 +121,7 @@ function useAppState() {
 
   return {
     build, reference, baseline, saved, exists, message: note ? t(note.key, note.vars) : "",
-    edit, open, setBuild, setReference, save, remove, share, persist,
+    edit, open, setBuild, setReference, save, remove, share, exportSaved, importSaved,
     now, nowDps, ref,
     lang, setLang, t, fmt, percent, modeName,
     screen, setScreen, selected, setSelected,

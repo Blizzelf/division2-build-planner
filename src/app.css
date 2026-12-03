@@ -223,6 +223,8 @@ td { font-family: var(--font-num); font-size: 16px; }
 .lib li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .lib li strong { font: 600 16px var(--font-num); }
 .lib li span { color: var(--text-2); }
+.lib-line { display: block; }
+input[type="search"] { max-width: 480px; }
 .about { display: grid; gap: 6px; max-width: 640px; }
 .about a { color: var(--text); text-underline-offset: 3px; }
 
