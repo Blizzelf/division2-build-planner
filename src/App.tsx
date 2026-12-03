@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame as game, catalogGear, catalogGearMods, catalogTalents, catalogWeapons } from "../engine/div2hub";
+import { catalogGame as game, catalogGear, catalogGearMods, catalogTalents, catalogWeaponMods, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
 import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
@@ -136,6 +136,7 @@ const MOD_GROUPS: [string, string][] = [
   ["skill", "Skill"],
 ];
 const MOD_SLOTS = new Set<Gear["slot"]>(["mask", "chest", "backpack"]);
+const WEAPON_SLOT = { optics: "Optics", magazine: "Magazine", muzzle: "Muzzle", underbarrel: "Underbarrel" };
 
 const fmt = (n: number, digits: number) =>
   n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -447,6 +448,34 @@ export default function App() {
                 <RollRow key={`c${j}`} roll={r} onChange={(r) => edit((b) => void (b.weapon.coreAttrs[j] = r))} />
               ))}
               {w.attribute && <RollRow roll={w.attribute} onChange={(r) => edit((b) => void (b.weapon.attribute = r))} />}
+              {w.modSlots?.map((s, j) => (
+                <label key={s.slot} className="row">
+                  <span>{WEAPON_SLOT[s.slot]}</span>
+                  <select
+                    aria-label={`${WEAPON_SLOT[s.slot]} mod`}
+                    value={s.mod?.name ?? ""}
+                    onChange={(e) =>
+                      edit((b) => {
+                        const m = catalogWeaponMods.find((m) => m.name === e.target.value);
+                        const slot = b.weapon.modSlots![j];
+                        if (m) slot.mod = { name: m.name, stats: structuredClone(m.stats) };
+                        else delete slot.mod;
+                      })
+                    }
+                  >
+                    <option value="">Mod yok</option>
+                    {catalogWeaponMods.map(
+                      (m) =>
+                        m.category === s.slot &&
+                        m.compatibility.includes(s.type) && (
+                          <option key={m.name} value={m.name}>
+                            {m.name}: {m.stats.map(effect).join(", ") || "modelde karşılığı yok"}
+                          </option>
+                        ),
+                    )}
+                  </select>
+                </label>
+              ))}
               {w.mods.map((r, j) => (
                 <RollRow
                   key={`m${j}`}

@@ -5,7 +5,7 @@ import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeaponMods, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
@@ -47,6 +47,42 @@ describe("div2hub silah kataloğu", () => {
         { stat: "weaponHandling", value: 10 },
       ]),
     );
+    expect(c.weapon.modSlots).toEqual([]);
+  });
+});
+
+describe("div2hub silah mod'ları", () => {
+  it("91 seçilebilir mod; sabit (named/exotic) mod'lar listede yok", () => {
+    expect(catalogWeaponMods).toHaveLength(91);
+    expect(catalogWeaponMods.find((m) => m.name === "Sturdy Extended 5.56 Mag")).toEqual({
+      name: "Sturdy Extended 5.56 Mag",
+      category: "magazine",
+      compatibility: ["mag-5.56"],
+      stats: [
+        { stat: "magazineSize", value: 20 },
+        { stat: "reloadSpeed", value: -10 },
+      ],
+    });
+    expect(catalogWeaponMods.some((m) => m.name === "Insulated Magazine")).toBe(false);
+  });
+
+  it("silahın boş mod yuvaları ve uyumlu tipleri gelir", () => {
+    expect(catalogWeapons.find((x) => x.weapon.name === "ACR")!.weapon.modSlots).toEqual([
+      { slot: "optics", type: "optics-normal" },
+      { slot: "magazine", type: "mag-5.56" },
+      { slot: "muzzle", type: "muzzle-5.56" },
+      { slot: "underbarrel", type: "underbarrel-long" },
+    ]);
+  });
+
+  it("yuvaya takılan mod'un stat'ları toplama girer", () => {
+    const base = Build.parse(buildJson);
+    const b = structuredClone(base);
+    b.weapon.modSlots = [
+      { slot: "magazine", type: "mag-5.56", mod: { name: "Tactical 5.56 Mag", stats: [{ stat: "criticalHitDamage", value: 10 }] } },
+    ];
+    const diff = aggregate(b, catalogGame).totals.criticalHitDamage! - aggregate(base, catalogGame).totals.criticalHitDamage!;
+    expect(diff).toBeCloseTo(10, 5);
   });
 });
 

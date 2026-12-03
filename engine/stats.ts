@@ -60,7 +60,7 @@ export function aggregate(build: Build, game: GameData) {
   }
 
   const w = build.weapon;
-  add(w.name, [...w.coreAttrs, ...(w.attribute ? [w.attribute] : []), ...w.mods]);
+  add(w.name, [...w.coreAttrs, ...(w.attribute ? [w.attribute] : []), ...w.mods, ...(w.modSlots ?? []).flatMap((s) => s.mod?.stats ?? [])]);
   // PLAN 2.4.3: expertise additive WD havuzunda (topluluk modeli, doğrulanmalı)
   if (w.expertise) add(`${w.name} (expertise)`, [{ stat: "weaponDamage", value: w.expertise }]);
 

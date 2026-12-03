@@ -115,6 +115,16 @@ const Weapon = z.object({
   attribute: Roll.optional(),
   talent: z.string().optional(),
   mods: z.array(Roll),
+  // Seçilebilir mod yuvaları (katalog silahı); type uyumlu mod'ları süzer, takılı mod'un stat'ları toplanır
+  modSlots: z
+    .array(
+      z.object({
+        slot: z.enum(["optics", "magazine", "muzzle", "underbarrel"]),
+        type: z.string(),
+        mod: z.object({ name: z.string(), stats: z.array(Roll) }).optional(),
+      }),
+    )
+    .optional(),
   expertise: z.number().optional(),
   note: z.string().optional(),
 });

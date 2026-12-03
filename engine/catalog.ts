@@ -71,6 +71,14 @@ const TYPES: [WeaponType, string][] = [
   ["Pistol", "pistols"],
 ];
 
+const MOD_SLOTS = ["optics", "magazine", "muzzle", "underbarrel"] as const;
+
+// weapon_mods.csv'deki seçilebilir mod'lar; uyumluluğu N/A olanlar sadece named/exotic'e sabit takılı
+export const readWeaponMods = (csv: string) =>
+  parseCsv(csv)
+    .filter((r) => r.compatibility !== "N/A")
+    .map((r) => ({ name: r.name, category: r.category, compatibility: r.compatibility.split("|"), stats: rolls(r.stats) }));
+
 // csv: attributes, weapon_mods ve TYPES'taki dosya adları → dosya metni
 export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
   const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
@@ -84,10 +92,11 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
         const roll = a && toRoll(a.stat_id, a.range_max);
         return roll ? [roll] : [];
       });
-      const fixedMods = ["optics", "magazine", "muzzle", "underbarrel"].flatMap((c) => {
+      const fixedMods = MOD_SLOTS.flatMap((c) => {
         const m = mods.get(fixed(r[c]));
         return m ? rolls(m.stats) : [];
       });
+      const modSlots = MOD_SLOTS.flatMap((slot) => (r[slot].startsWith("type:") ? [{ slot, type: r[slot].slice(5) }] : []));
       const talent = fixed(r.talent_slot);
       return {
         rarity: r.is_exotic === "TRUE" ? "exotic" : r.is_named === "TRUE" ? "named" : "highEnd",
@@ -101,8 +110,9 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
           reloadSec: Number(r.base_reload_time),
           coreAttrs,
           mods: fixedMods,
+          modSlots,
           ...(talent && { talent }),
-          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod ve 3. attribute boş.",
+          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod'lar yuvalardan seçilir, 3. attribute boş.",
         },
       };
     }),
