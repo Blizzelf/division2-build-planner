@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
+import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
+import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
 import { catalogGame, catalogGear, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
@@ -114,6 +116,15 @@ describe("div2hub yetenek metinleri", () => {
     expect(catalogTalents["Kill Confirmed"]).toBeTruthy();
     for (const s of catalogSets) for (const b of s.bonuses) if (b.talent) expect(catalogTalents[b.talent], b.talent).toBeTruthy();
     for (const g of catalogGear) if (g.talent) expect(catalogTalents[g.talent], g.talent).toBeTruthy();
+  });
+
+  it("silah yeteneklerinin metni de bulunur, gear yetenekleriyle ad çakışması yok", () => {
+    const gearNames = parseCsv(gearTalentsCsv).map((r) => r.name);
+    const weaponNames = new Set(parseCsv(weaponTalentsCsv).map((r) => r.name));
+    expect(gearNames.filter((n) => weaponNames.has(n))).toEqual([]);
+    expect(catalogTalents["Actum Est"]).toMatch(/shock ammo/);
+    expect(catalogTalents["Perfect Ranger"]).toMatch(/every 3m/);
+    for (const c of catalogWeapons) if (c.weapon.talent) expect(catalogTalents[c.weapon.talent], c.weapon.talent).toBeTruthy();
   });
 });
 

@@ -24,6 +24,7 @@ const FILES = [
   "weapons/shotguns.csv",
   "weapons/smgs.csv",
   "weapons/weapon_mods.csv",
+  "weapons/weapon_talents.csv",
 ];
 const out = join(import.meta.dirname, "..", "data", "div2hub");
 

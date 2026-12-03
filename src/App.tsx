@@ -385,8 +385,8 @@ export default function App() {
           <header>
             <span className="slot">Silah, {w.type}</span>
             <h2>{w.name}</h2>
-            {w.talent && <span className="tag">{w.talent}</span>}
           </header>
+          {w.talent && <Talent name={w.talent} note="hesaba girmiyor" />}
           <label className="stack">
             <span>Katalogdan silah seç</span>
             <select

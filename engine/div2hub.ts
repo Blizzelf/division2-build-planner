@@ -17,13 +17,15 @@ import rifles from "../data/div2hub/weapons/rifles.csv?raw";
 import shotguns from "../data/div2hub/weapons/shotguns.csv?raw";
 import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
+import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import { readGear, readGearSets, readTalents, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogSets = readGearSets(gear_sets);
-export const catalogTalents = readTalents(gear_talents);
+// Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
+export const catalogTalents = { ...readTalents(gear_talents), ...readTalents(weapon_talents) };
 // Oyun verisi + katalogdaki 29 set; arayüz bunu kullanır
 export const catalogGame = withCatalogSets(GameData.parse(gameJson), catalogSets);
 export const catalogGear = readGear(

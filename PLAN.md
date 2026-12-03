@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu bağlandı; set ve parça yeteneklerinin metni gösteriliyor. 54 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 55 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -238,7 +238,7 @@ Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu y
 - Gear mod'ları ve prototype parçalar: katalogda gear mod aralıkları var, seçim listesi yok; prototype nadirliği katalogda ayrı satır değil
 - Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)
-- Memento Kill Confirmed buff'ı, Actum Est şok mermisi
+- Memento Kill Confirmed buff'ı, Actum Est şok mermisi ve diğer silah yetenekleri: metinleri kartlarda görünüyor, etkisi hesaba girmiyor
 - Echo, Paradox, Quantum dışındaki augment'ler
 - Out-of-cover hasarı, armor hesabı (prototype expertise +%30 armor saklanıyor ama toplanmıyor)
 - Kaydedilmemiş değişiklik uyarısı: "Aç" düğmesi o anki düzenlemeyi sormadan değiştirir
