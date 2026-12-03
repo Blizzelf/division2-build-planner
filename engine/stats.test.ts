@@ -100,7 +100,7 @@ describe("marka verisi", () => {
     b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
     const r = aggregate({ ...b, other: [] }, game);
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15); // + silahın AR core'u + E.M.I
-    expect(r.totals.magazineSizePercent).toBe(30);
+    expect(r.totals.magazineSizePercent).toBe(32);
     expect(r.totals.stability).toBeUndefined();
   });
 

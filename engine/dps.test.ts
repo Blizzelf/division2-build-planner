@@ -116,12 +116,12 @@ describe("dps", () => {
     expect(withMode("yok-boyle-mod")).toBeCloseTo(87 / (1 - 0.06), 5);
   });
 
-  it("şarjör yüzdesi (2 Fenris, +%30) gizli %25'e eklenir, oyundaki gibi aşağı yuvarlanır", () => {
+  it("şarjör yüzdesi (2 Fenris, +%32) gizli %25'e eklenir: oyunda 109", () => {
     const b = vary((b) => {
       noAugments(b);
       piece(b, "backpack").brand = "fenris";
     });
-    expect(dps(b, game).magazine).toBe(108); // aşağı((30 + 40) × 1,55)
+    expect(dps(b, game).magazine).toBe(109); // aşağı((30 + 40) × 1,57); çarpılsaydı 115
   });
 
   it("şarjör (baz + mod) × yüzde, aşağı yuvarlanır: ACR 30 + 15 mod, %25 → 56", () => {

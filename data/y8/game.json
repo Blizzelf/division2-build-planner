@@ -1,7 +1,7 @@
 {
   "season": "y8",
   "notes": [
-    "brands: thedivision.fandom.com/wiki/Brand_Sets tablosu, 3 Aralık 2026'da okundu. Oyun içinden doğrulanmadı.",
+    "brands: thedivision.fandom.com/wiki/Brand_Sets tablosu, 3 Aralık 2026'da okundu. Oyun içinden doğrulanmadı; istisna Fenris 2 parça: wiki %30, oyunda %32 (kullanıcı, 4 Aralık 2026).",
     "modes: augment'lerin kapalı olduğu modlar PLAN.md 1.3'ten.",
     "gearSets: burada sadece Striker, stacking hesabıyla elle yazıldı. Diğer 29 set arayüzde data/div2hub/gear/gear_sets.csv'den eklenir; 2 ve 3 parça stat bonusları sayılır, 4 parça yetenekleri hesaba girmez."
   ],
@@ -95,7 +95,7 @@
       { "pieces": 3, "effects": [{ "stat": "skillEfficiency", "value": 8 }] } ] },
     { "id": "fenris", "name": "Fenris Group AB", "bonuses": [
       { "pieces": 1, "effects": [{ "stat": "assaultRifleDamage", "value": 12 }] },
-      { "pieces": 2, "effects": [{ "stat": "magazineSizePercent", "value": 30 }] },
+      { "pieces": 2, "effects": [{ "stat": "magazineSizePercent", "value": 32 }] },
       { "pieces": 3, "effects": [{ "stat": "stability", "value": 50 }] } ] },
     { "id": "gila", "name": "Gila Guard", "bonuses": [
       { "pieces": 1, "effects": [{ "stat": "totalArmor", "value": 5 }] },

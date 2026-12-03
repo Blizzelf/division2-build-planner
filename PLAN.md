@@ -208,7 +208,6 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Silah ve gear set kataloğu | `data/div2hub/` | Topluluk verisi; oyundan doğrulanmadı |
 | İsabet / kafa / cana giden pay | %85 / %20 / %25 | Keyfi başlangıç |
 | Diğer 36 markanın bonusları | `data/y8/game.json` | Wiki; oyundan doğrulanmadı |
-| Şarjör yüzdeleri birbirine ekleniyor mu | toplanıp tek çarpan | Varsayım; Fenris 2 parça (+%30) gizli %25 ile çarpılıyor da olabilir |
 
 ### 3.3 Oyundan doğrulananlar
 
@@ -218,6 +217,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - Firewall'da alınan silah düğümleri: E.M.I 3 (%15 AR), Running the Gun 3 (%15 Shotgun), Gunslinger 3 (%15 Pistol). This is my Rifle, Depleted Rounds, Onslaught, Spray and Pray alınmamış. Diğer bütün düğümler "Fully upgraded"; maliyetleri katalogla toplam 165 tutuyor. Ağaçta katalogda olmayan bir item düğümü daha var: Tactical Short Grip.
 - St. Elmo's: 3. attribute Accuracy %12, expertise 10 (+%10 Weapon Damage), core'lar AR %15 ve Health Damage %21, mod'lar Conductor Rail (+%15 CHD), Insulated Grip (+%10 Weapon Handling), Overcharged Muzzle (+%15 CHC), Insulated Magazine (+40 Rounds; Weapon Modding ekranındaki mod kartı, 4 Aralık 2026). Aynı ekranda MAG 87, RPM 978, Total DMG 143,19k (Stats sekmesindeki 129.118'den yüksek; sebebi bakılmadı).
 - Şarjör kuralı (Weapon Modding videosu, 4 Aralık 2026): şarjör = aşağı((katalog bazı + mag mod'u) × 1,25). ACR, Born Great ve Carbine 7 (katalogda 30) mod'suz 37, Light Extended 5.56 Mag (+15) ile 56 (+19) gösteriyor; St. Elmo (30 + 40) 87. M1911/The Mop 7 → 8 de tutuyor. Yani yüzde baz + mod toplamına uygulanıyor ve aşağı yuvarlanıyor. Aynı videoda Infantry 5.56 Mag (+%70 Optimal Range) 31 → 53.
+- Şarjör yüzdeleri toplanıyor (kullanıcı, 4 Aralık 2026): Fenris 2 parça bonusu oyunda +%32 (wiki %30 diyordu) ve St. Elmo'yu 109 yaptı = aşağı(70 × (1 + 0,25 + 0,32)). Çarpılsaydı 115 olurdu.
 - Paradox augment: Striker's Holster ve Striker's Mask'ta, her biri %1,5, toplam %3.
 
 **Gear kartları ve Stats sekmesi** (2 oyun videosu daha, 3 Aralık 2026): 6 parçanın kartı ve Stats sekmesinin silah bölümü Breakdown'larıyla okundu; 1.1 ve 1.2 bu videolara göre yazıldı, golden test yeniden kuruldu.
