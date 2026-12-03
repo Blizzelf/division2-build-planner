@@ -6,6 +6,10 @@ Sunucu yok, hesap yok. Her şey tarayıcında çalışır.
 
 > Hayran projesidir. Ubisoft ya da Massive Entertainment ile bağlantısı yoktur.
 
+![Sol panelde referans build ile düzenlenen build arasındaki DPS ve stat farkları, sağda silah, varsayımlar ve gear kartları](docs/screenshot.png)
+
+Görüntüde göğüsteki Critical Hit Chance, Critical Hit Damage'a çevrildi ve dizliğe %5 Echo takıldı: DPS +500.065.
+
 ## Ne yapar
 
 - **Stat toplama.** 6 gear yuvası, silah, mod'lar, set ve marka bonusları. Hangi sayının hangi kaynaktan geldiği motorda tek tek tutulur.
@@ -77,3 +81,7 @@ TypeScript, React, Vite, Zod ve Vitest ile yazıldı.
 Oyun içinden doğrulanmış değer en değerli katkıdır: bir bonusun gerçek sayısı, bir silahın baz hasarı, bir set yeteneğinin tam metni. Issue açarken değeri nereden okuduğunu (ekran, yama sürümü) yaz.
 
 Kod değişikliklerinde motor için önce test yazılır. Kurallar [CLAUDE.md](CLAUDE.md) dosyasında.
+
+## Lisans
+
+[MIT](LICENSE). Lisans bu depodaki kodu kapsar. The Division 2, oyundaki adlar ve değerler Ubisoft'a aittir.
