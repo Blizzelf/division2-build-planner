@@ -197,7 +197,7 @@ function Field({ label, value, onChange }: { label: string; value: number; onCha
   );
 }
 
-function Compare({ label, before, after, digits }: { label: string; before: number; after: number; digits: number }) {
+function Compare({ label, before, after, digits, lowerIsBetter }: { label: string; before: number; after: number; digits: number; lowerIsBetter?: boolean }) {
   const diff = after - before;
   const zero = Math.abs(diff) < 0.5 / 10 ** digits;
   return (
@@ -205,7 +205,7 @@ function Compare({ label, before, after, digits }: { label: string; before: numb
       <th scope="row">{label}</th>
       <td>{fmt(before, digits)}</td>
       <td>{fmt(after, digits)}</td>
-      <td className={`delta ${zero ? "zero" : diff > 0 ? "up" : "down"}`}>
+      <td className={`delta ${zero ? "zero" : diff > 0 !== !!lowerIsBetter ? "up" : "down"}`}>
         {zero ? "0" : `${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff), digits)}`}
       </td>
     </tr>
@@ -329,6 +329,7 @@ export default function App() {
             <Compare label="Silah hasarı" before={baseSummary.weapon.damage} after={now.weapon.damage} digits={0} />
             <Compare label="RPM" before={baseSummary.weapon.rpm} after={now.weapon.rpm} digits={0} />
             <Compare label="Şarjör, efektif" before={baseDps.magazine} after={nowDps.magazine} digits={1} />
+            <Compare label="Reload, sn" before={baseSummary.weapon.reloadSec} after={now.weapon.reloadSec} digits={2} lowerIsBetter />
             <Compare label="Stack, ortalama" before={baseDps.avgStacks} after={nowDps.avgStacks} digits={1} />
             <Compare label="Stack sınırı" before={baseDps.maxStacks} after={nowDps.maxStacks} digits={0} />
           </tbody>
@@ -440,7 +441,7 @@ export default function App() {
               <Field label="Baz hasar" value={w.baseDamage} onChange={(v) => edit((b) => void (b.weapon.baseDamage = v))} />
               <Field label="Baz RPM" value={w.rpm} onChange={(v) => edit((b) => void (b.weapon.rpm = v))} />
               <Field label="Baz şarjör" value={w.magSize} onChange={(v) => edit((b) => void (b.weapon.magSize = Math.max(0, v)))} />
-              <Field label="Reload, saniye" value={w.reloadSec} onChange={(v) => edit((b) => void (b.weapon.reloadSec = Math.max(0, v)))} />
+              <Field label="Baz reload, saniye" value={w.reloadSec} onChange={(v) => edit((b) => void (b.weapon.reloadSec = Math.max(0, v)))} />
               <Field label="Expertise %" value={w.expertise ?? 0} onChange={(v) => edit((b) => void (b.weapon.expertise = v))} />
             </div>
             <div>

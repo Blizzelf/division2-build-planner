@@ -199,8 +199,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's baz hasar | 46.917,5 | div2hub kataloğu |
 | Fenris 1 parça AR hasarı | %12 | Wiki. Eldivenin marka satırından bakılabilir |
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
-| Kalibrasyon farkı | CHC +25,0, CHD +50,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
-| Reload süresi | 2,24 sn | div2hub kataloğu |
+| Kalibrasyon farkı | CHC +25,0, CHD +50,0, Reload Speed +25,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
+| Reload süresi | baz 2,24 sn, efektif 1,40 sn | Baz div2hub kataloğundan. Efektif = baz / (1 + (Weapon Handling + Reload Speed) / 100); stat ekranındaki 1,4 sn ve %60 bonusla tutuyor. Bonusun 25'i Breakdown'da görünmüyor, kalibrasyon kovasında |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
 | Risk Management stack değeri | %0,9 | div2hub gear_talents.csv ile aynı (0,65 → 0,9) |
@@ -256,7 +256,7 @@ Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu y
 - SHD Watch'ın seviyeye göre hesabı: örnek build'de tam değerler var (3.3), ama düşük seviyeli bir oyuncu puanlarını elle girer
 - Gear talent'larının ve exotic yeteneklerinin etkisi (Coyote's Mask Pack Instincts, Memento Kill Confirmed vb.): parça kartında adı ve oyundaki metni görünüyor, etkisi hesaba girmiyor
 - Prototype parçalar: prototype nadirliği katalogda ayrı satır değil
-- Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
+- Accuracy ve Stability'nin isabete etkisi: isabet elle girilen varsayım. (Reload Speed ve Weapon Handling reload süresine giriyor.)
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)
 - Memento Kill Confirmed buff'ı, Actum Est şok mermisi ve diğer silah yetenekleri: metinleri kartlarda görünüyor, etkisi hesaba girmiyor
 - Echo, Paradox, Quantum dışındaki augment'ler

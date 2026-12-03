@@ -136,7 +136,8 @@
       "calibrated": true,
       "stats": [
         { "stat": "criticalHitChance", "value": 25.0 },
-        { "stat": "criticalHitDamage", "value": 50.0 }
+        { "stat": "criticalHitDamage", "value": 50.0 },
+        { "stat": "reloadSpeed", "value": 25.0 }
       ]
     }
   ],

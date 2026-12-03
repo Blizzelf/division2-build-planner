@@ -87,6 +87,8 @@ export function aggregate(build: Build, game: GameData) {
     weapon: {
       damage: w.baseDamage * (1 + (t("weaponDamage") + t(TYPE_DAMAGE[w.type])) / 100),
       rpm: Math.floor((w.rpm * (100 + t("rateOfFire"))) / 100),
+      // Oyunun Reload Speed Bonus'u Weapon Handling + Reload Speed; stat ekranında 2,24 / 1,6 = 1,4 tutuyor
+      reloadSec: w.reloadSec / (1 + (t("weaponHandling") + t("reloadSpeed")) / 100),
     },
   };
 }
@@ -102,6 +104,6 @@ export function delta(before: Summary, after: Summary) {
       const a = after.totals[stat] ?? 0;
       return { stat, before: b, after: a, delta: a - b };
     }),
-    weapon: { damage: d("damage"), rpm: d("rpm") },
+    weapon: { damage: d("damage"), rpm: d("rpm"), reloadSec: d("reloadSec") },
   };
 }

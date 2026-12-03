@@ -21,7 +21,7 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
     const watch = build.other.find((o) => o.source.startsWith("SHD Watch"))!;
     expect(watch.verified).toBe(true);
     expect(watch.stats).toHaveLength(17);
-    expect(r.totals.reloadSpeed).toBe(10);
+    expect(watch.stats.find((s) => s.stat === "reloadSpeed")?.value).toBe(10);
     expect(r.totals.ammoCapacity).toBe(20);
     expect(r.totals.health).toBe(34830);
   });
@@ -32,6 +32,11 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
 
   it("RPM 977 (850 baz + Striker 3 parça %15)", () => {
     expect(r.weapon.rpm).toBe(977);
+  });
+
+  it("reload 1,4 sn = 2,24 / (1 + %60); bonus Weapon Handling 25 + Reload Speed 35 (25'i Breakdown'da görünmüyor)", () => {
+    expect((r.totals.weaponHandling ?? 0) + (r.totals.reloadSpeed ?? 0)).toBeCloseTo(60, 5);
+    expect(r.weapon.reloadSec).toBeCloseTo(1.4, 5);
   });
 
   it("CHC sınırı aşılınca boşa giden miktarı uyarır", () => {

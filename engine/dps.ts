@@ -68,7 +68,7 @@ export function dps(build: Build, game: GameData) {
     const has = (slot: string) => worn.some((g) => g.slot === slot);
     perStack = (has("backpack") && set.backpackTalent?.perStack) || st.perStack;
     maxStacks = (has("chest") && set.chestTalent?.maxStacks) || st.maxStacks;
-    avgStacks = simulateStacks({ rps, magazine, reloadSec: w.reloadSec, accuracy: a.accuracy / 100, maxStacks, decay: st.decay });
+    avgStacks = simulateStacks({ rps, magazine, reloadSec: s.weapon.reloadSec, accuracy: a.accuracy / 100, maxStacks, decay: st.decay });
     break;
   }
 
@@ -82,7 +82,7 @@ export function dps(build: Build, game: GameData) {
     (1 + health * t("healthDamage") + (1 - health) * t("armorDamage")) *
     (1 + augment("echo"));
 
-  const cycleSec = magazine / rps + w.reloadSec;
+  const cycleSec = magazine / rps + s.weapon.reloadSec;
   return {
     dps: (bulletDamage * (a.accuracy / 100) * magazine) / cycleSec,
     bulletDamage,

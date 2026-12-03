@@ -52,7 +52,7 @@ describe("dps", () => {
     expect(r.perStack).toBe(0.65);
     const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.437);
     expect(r.bulletDamage).toBeCloseTo(bullet, 3);
-    expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + clean.weapon.reloadSec), 3);
+    expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + 1.4), 3);
   });
 
   it("kafa vuruşu oranı ve can hasarı payı çarpana girer", () => {
