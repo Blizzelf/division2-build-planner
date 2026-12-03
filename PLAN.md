@@ -146,7 +146,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 | v0.2 | UI: 6 yuva + silah seçimi, attribute düzenleme, recal "what-if" | Bitti (katalog yok, bkz. bölüm 3) |
 | v0.3 | DPS tahmini + Striker stack simülasyonu + augment etkileri (Echo/Paradox/Quantum) | Bitti (değerler tahmin, bkz. bölüm 3) |
 | v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Bitti (bkz. 3.1) |
-| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Kısmen: 37 marka ve oyun modu bitti; specialization değerleri ve diğer gear setler eksik (bkz. 3.1, 3.3) |
+| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Kısmen: 37 marka ve oyun modu bitti; specialization değerleri ve diğer gear setler eksik (bkz. 3.1, 3.4) |
 
 ### 2.8 Açık sorular
 
@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. 38 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. 39 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -190,7 +190,6 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Maske/göğüs/çanta gear mod'ları | girilmedi | – |
 | Specialization | girilmedi | – |
 | Kalibrasyon farkı | CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki dört kalem muhtemelen bunu açıklıyor |
-| SHD Watch | +10 WD, +10 CHC, +20 CHD, +20 HSD | Hafızadan, SHD 1000+ için |
 | Reload süresi | 2,4 sn | Tahmin, kaynak yok |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). Web 40 diyor; 7'lik fark açıklanmadı |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
@@ -199,10 +198,38 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Diğer 36 markanın bonusları | `data/y8/game.json` | Wiki; oyundan doğrulanmadı |
 | Şarjör yüzdesinin neye uygulandığı | baz + mod toplamına | Varsayım; oyunda sadece baza uygulanıyor olabilir |
 
-### 3.3 Modelde olmayanlar
+### 3.3 Oyundan doğrulananlar
+
+**SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
+
+| Kategori | Stat | Değer | Puan başı |
+|---|---|---|---|
+| Offensive | Weapon Damage | %10 | 0,2 |
+| Offensive | Critical Hit Chance | %10 | 0,2 |
+| Offensive | Critical Hit Damage | %20 | 0,4 |
+| Offensive | Headshot Damage | %20 | 0,4 |
+| Defensive | Total Armor | %10 | 0,2 |
+| Defensive | Total Health | %10 | 0,2 |
+| Defensive | Hazard Protection | %10 | 0,2 |
+| Defensive | Explosive Resistance | %10 | 0,2 |
+| Utility | Skill Damage | %10 | 0,2 |
+| Utility | Skill Repair | %10 | 0,2 |
+| Utility | Skill Haste | %10 | 0,2 |
+| Utility | Skill Duration | %20 | 0,4 |
+| Handling | Reload Speed | %10 | 0,2 |
+| Handling | Ammo Capacity | %20 | 0,4 |
+| Handling | Stability | %10 | 0,2 |
+| Handling | Accuracy | %10 | 0,2 |
+
+Ayrıca 1000 üstü SHD seviyelerinden gelen can bonusu: +34.830 Health.
+
+Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu yüzden kalibrasyon farkı değişmedi (CHC +25,0, CHD +76,0, HSD +41,3 hâlâ açıklanmayı bekliyor). Saldırı dışındaki 12 stat ve can bonusu sadece toplanıp gösteriliyor, DPS'e girmiyor.
+
+### 3.4 Modelde olmayanlar
 
 - Striker dışındaki gear setler: 4 parça yetenekleri ayrı mekanik istediği için eklenmedi
-- Specialization ve SHD Watch için hazır veri: değerler elle giriliyor
+- Specialization için hazır veri: değerler elle giriliyor
+- SHD Watch'ın seviyeye göre hesabı: örnek build'de tam değerler var (3.3), ama düşük seviyeli bir oyuncu puanlarını elle girer
 - Named ve exotic parça kataloğu (Contractor's Gloves, Fox's Prayer, Coyote's Mask vb.): parça elle düzenleniyor
 - Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)

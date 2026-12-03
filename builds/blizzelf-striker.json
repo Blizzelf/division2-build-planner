@@ -100,12 +100,26 @@
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
     {
-      "source": "SHD Watch",
+      "source": "SHD Watch (seviye 1161, tüm kategoriler 50/50)",
+      "verified": true,
       "stats": [
         { "stat": "weaponDamage", "value": 10 },
         { "stat": "criticalHitChance", "value": 10 },
         { "stat": "criticalHitDamage", "value": 20 },
-        { "stat": "headshotDamage", "value": 20 }
+        { "stat": "headshotDamage", "value": 20 },
+        { "stat": "totalArmor", "value": 10 },
+        { "stat": "totalHealth", "value": 10 },
+        { "stat": "hazardProtection", "value": 10 },
+        { "stat": "explosiveResistance", "value": 10 },
+        { "stat": "skillDamage", "value": 10 },
+        { "stat": "repairSkills", "value": 10 },
+        { "stat": "skillHaste", "value": 10 },
+        { "stat": "skillDuration", "value": 20 },
+        { "stat": "reloadSpeed", "value": 10 },
+        { "stat": "ammoCapacity", "value": 20 },
+        { "stat": "stability", "value": 10 },
+        { "stat": "accuracy", "value": 10 },
+        { "stat": "health", "value": 34830 }
       ]
     },
     {

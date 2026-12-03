@@ -67,6 +67,8 @@ const LABEL: Record<StatKey, string> = {
   optimalRange: "Optimal Range",
   ammoCapacity: "Ammo Capacity",
   totalArmor: "Total Armor %",
+  health: "Health",
+  totalHealth: "Total Health %",
   armorRegen: "Armor Regeneration",
   armorOnKill: "Armor on Kill",
   hazardProtection: "Hazard Protection",
@@ -82,7 +84,7 @@ const LABEL: Record<StatKey, string> = {
   skillEfficiency: "Skill Efficiency",
   repairSkills: "Repair Skills",
 };
-const FLAT = new Set<StatKey>(["armor", "skillTier", "magazineSize"]);
+const FLAT = new Set<StatKey>(["armor", "health", "skillTier", "magazineSize"]);
 
 const SLOTS: [Gear["slot"], string][] = [
   ["mask", "Maske"],
@@ -490,7 +492,10 @@ export default function App() {
             {build.other.map((o, i) => (
               <div key={i}>
                 <label className="stack">
-                  <span>Kaynak adı {o.calibrated && <span className="tag">kalibre, doğrulanmadı</span>}</span>
+                  <span>
+                    Kaynak adı {o.calibrated && <span className="tag">kalibre, doğrulanmadı</span>}
+                    {o.verified && <span className="tag">oyundan doğrulandı</span>}
+                  </span>
                   <input type="text" value={o.source} onChange={(e) => edit((b) => void (b.other[i].source = e.target.value))} />
                 </label>
                 {o.stats.map((r, j) => (

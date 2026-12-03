@@ -28,6 +28,8 @@ export const StatKey = z.enum([
   "optimalRange",
   "ammoCapacity",
   "totalArmor",
+  "health",
+  "totalHealth",
   "armorRegen",
   "armorOnKill",
   "hazardProtection",
@@ -119,7 +121,15 @@ export const Build = z.object({
   // mode: GameData.modes içinden bir kimlik; yoksa ya da bilinmiyorsa augment'ler açık sayılır
   assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional() }),
   // Gear/silah dışı kaynaklar: SHD watch, specialization, kalibrasyon farkı
-  other: z.array(z.object({ source: z.string(), stats: z.array(Roll), calibrated: z.boolean().optional() })),
+  // calibrated: stat ekranından geriye hesaplanan fark. verified: değerler oyun içinden okundu.
+  other: z.array(
+    z.object({
+      source: z.string(),
+      stats: z.array(Roll),
+      calibrated: z.boolean().optional(),
+      verified: z.boolean().optional(),
+    }),
+  ),
 });
 export type Build = z.infer<typeof Build>;
 

@@ -17,6 +17,15 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
     expect(r.totals.healthDamage).toBeCloseTo(21.0, 5);
   });
 
+  it("SHD Watch oyundan okunan 16 stat'ı ve can bonusunu taşır", () => {
+    const watch = build.other.find((o) => o.source.startsWith("SHD Watch"))!;
+    expect(watch.verified).toBe(true);
+    expect(watch.stats).toHaveLength(17);
+    expect(r.totals.reloadSpeed).toBe(10);
+    expect(r.totals.ammoCapacity).toBe(20);
+    expect(r.totals.health).toBe(34830);
+  });
+
   it("silah hasarı 129.540 (baz hasar kalibre, ±%0,01)", () => {
     expect(Math.abs(r.weapon.damage - 129540)).toBeLessThan(13);
   });
