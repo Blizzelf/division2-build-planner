@@ -2,6 +2,8 @@
 
 A build calculator for The Division 2 that runs in your browser. It adds up stats from gear, weapon, mods and augments, warns when you go over a cap, and estimates DPS. Its main job is to answer one question at once: "what happens if I recalibrate this attribute to that?"
 
+**Open the app: https://blizzelf.github.io/division2-build-planner/**
+
 No server, no account. Everything runs in your browser.
 
 > This is a fan project. It is not affiliated with Ubisoft or Massive Entertainment.
@@ -26,7 +28,7 @@ The colour on a tile's left edge is the piece's rarity. The right panel stays on
 
 ## Install as an app
 
-The planner is an installable web app. Open its address in Edge or Chrome and press the "Install app" icon in the address bar. It gets a desktop icon, opens in its own window, and works offline after the first visit.
+The planner is an installable web app. Open [the app](https://blizzelf.github.io/division2-build-planner/) in Edge or Chrome and press the "Install app" icon in the address bar. It gets a desktop icon, opens in its own window, and works offline after the first visit.
 
 Saved builds live in the browser and are tied to the address they were saved at. Use "Export" and "Import" on the Saved screen to move them.
 
