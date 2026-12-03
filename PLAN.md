@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu bağlandı. 52 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu bağlandı; set ve parça yeteneklerinin metni gösteriliyor. 54 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -230,11 +230,11 @@ Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu y
 
 ### 3.4 Modelde olmayanlar
 
-- Striker dışındaki gear setlerin 4 parça yetenekleri: setler katalogdan seçilebiliyor ama yetenek etkisi hesaba girmiyor, metni de gösterilmiyor (`data/div2hub/gear/gear_talents.csv`'de var)
+- Striker dışındaki gear setlerin 4 parça yetenekleri: setler katalogdan seçilebiliyor, metni "Set ve marka bonusları" kartında gösteriliyor ("hesaba girmiyor" etiketiyle), ama etkisi DPS'e girmiyor
 - Specialization için hazır veri: div2hub'da 6 ağacın talent metinleri var ama projeye bağlanmadı; değerler elle giriliyor
 - Silah seçerken seçilebilir mod ve 3. attribute listesi: katalogdaki mod'lar ve attribute aralıkları henüz seçim listesi olarak sunulmuyor
 - SHD Watch'ın seviyeye göre hesabı: örnek build'de tam değerler var (3.3), ama düşük seviyeli bir oyuncu puanlarını elle girer
-- Gear talent'larının ve exotic yeteneklerinin etkisi (Coyote's Mask Pack Instincts, Contractor's Gloves vb.): parça katalogdan seçiliyor ama yetenek sadece adıyla görünüyor
+- Gear talent'larının ve exotic yeteneklerinin etkisi (Coyote's Mask Pack Instincts, Memento Kill Confirmed vb.): parça kartında adı ve oyundaki metni görünüyor, etkisi hesaba girmiyor
 - Gear mod'ları ve prototype parçalar: katalogda gear mod aralıkları var, seçim listesi yok; prototype nadirliği katalogda ayrı satır değil
 - Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)

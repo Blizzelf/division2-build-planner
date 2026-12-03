@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame as game, catalogGear, catalogWeapons } from "../engine/div2hub";
+import { catalogGame as game, catalogGear, catalogTalents, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
 import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
-import { aggregate, delta } from "../engine/stats";
+import { activeSets, aggregate, delta } from "../engine/stats";
 const baseline = Build.parse(buildJson);
 
 const STORE = "d2bp.builds";
@@ -125,6 +125,20 @@ function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: 
 const fmt = (n: number, digits: number) =>
   n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const pct = (v: number) => Math.min(100, Math.max(0, v));
+const effect = (r: Roll) =>
+  `${LABEL[r.stat]} ${r.value < 0 ? "−" : "+"}${fmt(Math.abs(r.value), FLAT.has(r.stat) ? 0 : 1)}${FLAT.has(r.stat) ? "" : "%"}`;
+
+// Yetenek adı ve oyundaki metni; metin katalogda yoksa sadece ad
+function Talent({ name, note }: { name: string; note?: string }) {
+  const text = catalogTalents[name];
+  return (
+    <p className="talent">
+      <strong>{name}</strong>
+      {note && <span className="tag">{note}</span>}
+      {text && <span lang="en"> {text}</span>}
+    </p>
+  );
+}
 
 function Num({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
@@ -232,6 +246,7 @@ export default function App() {
   const w = build.weapon;
   const a = build.assumptions;
   const mode = game.modes.find((m) => m.id === a.mode) ?? game.modes[0];
+  const sets = activeSets(build, game);
 
   return (
     <div className="layout">
@@ -451,6 +466,34 @@ export default function App() {
           {!mode.augments && <p className="hint">{mode.name} modunda augment'ler kapalı. Paradox ve Echo DPS'e sayılmıyor.</p>}
         </section>
 
+        <section className="card">
+          <header>
+            <span className="slot">Set ve marka bonusları</span>
+          </header>
+          {sets.length === 0 && <p className="hint">Takılı parçalarda set ya da marka yok.</p>}
+          {sets.map(({ def, pieces, kind }) => (
+            <div key={def.id} className="set">
+              <h3>
+                {def.name} <span className="count">{pieces} parça</span>
+              </h3>
+              <ul>
+                {def.bonuses.map((b) => (
+                  <li key={b.pieces} className={pieces >= b.pieces ? "on" : "off"}>
+                    <span className="need">{b.pieces}</span>
+                    <div>
+                      {b.effects.map(effect).join(", ")}
+                      {b.talent && (
+                        <Talent name={b.talent} note={b.stacking ? "DPS'e giriyor" : kind === "gearSet" ? "hesaba girmiyor" : undefined} />
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p className="hint">Yetenek metinleri div2hub/game-data'dan, oyundaki İngilizce haliyle.</p>
+        </section>
+
         <div className="gear">
           {SLOTS.map(([slot, slotName]) => {
             const i = build.gear.findIndex((g) => g.slot === slot);
@@ -476,8 +519,8 @@ export default function App() {
                     {slotName}, {RARITY[g.rarity]}
                   </span>
                   <h2>{g.name}</h2>
-                  {g.talent && <span className="tag">{g.talent}</span>}
                 </header>
+                {g.talent && <Talent name={g.talent} />}
                 <GearPicker slot={slot} slotName={slotName} onPick={pick} />
                 <select
                   aria-label={`${slotName} set ya da marka`}

@@ -3,7 +3,7 @@ import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogSets, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogGear, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 
 describe("CSV okuma", () => {
@@ -104,6 +104,16 @@ describe("div2hub gear parça kataloğu", () => {
     const g = piece("Contractor's Gloves");
     expect(g).toMatchObject({ rarity: "named", brand: "petrov" });
     expect(g.attributes[0].stat).toBe("armorDamage");
+  });
+});
+
+describe("div2hub yetenek metinleri", () => {
+  it("set, göğüs/çanta ve exotic yeteneklerinin metni ada göre bulunur", () => {
+    expect(catalogTalents["Striker's Gamble"]).toMatch(/0\.65%.*100 times/);
+    expect(catalogTalents["Press the Advantage"]).toMatch(/from 100 to 200/);
+    expect(catalogTalents["Kill Confirmed"]).toBeTruthy();
+    for (const s of catalogSets) for (const b of s.bonuses) if (b.talent) expect(catalogTalents[b.talent], b.talent).toBeTruthy();
+    for (const g of catalogGear) if (g.talent) expect(catalogTalents[g.talent], g.talent).toBeTruthy();
   });
 });
 

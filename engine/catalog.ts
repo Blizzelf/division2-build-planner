@@ -125,6 +125,10 @@ export function readGearSets(csv: string): BonusSet[] {
   }));
 }
 
+// Yetenek adı → oyundaki İngilizce metni (gear_talents.csv)
+export const readTalents = (csv: string): Record<string, string> =>
+  Object.fromEntries(parseCsv(csv).map((r) => [r.name, r.description]));
+
 // Katalog ile wiki marka adları biraz farklı yazılıyor ("Golan Gear Ltd" / "Golan Gear", "Ceska" / "Česká").
 // Aksan ve noktalama atılır, biri ötekinin başıysa aynı marka sayılır.
 const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");

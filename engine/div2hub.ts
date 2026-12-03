@@ -4,6 +4,7 @@ import backpacks from "../data/div2hub/gear/backpacks.csv?raw";
 import brand_sets from "../data/div2hub/gear/brand_sets.csv?raw";
 import chests from "../data/div2hub/gear/chests.csv?raw";
 import gear_sets from "../data/div2hub/gear/gear_sets.csv?raw";
+import gear_talents from "../data/div2hub/gear/gear_talents.csv?raw";
 import gloves from "../data/div2hub/gear/gloves.csv?raw";
 import holsters from "../data/div2hub/gear/holsters.csv?raw";
 import knees from "../data/div2hub/gear/knees.csv?raw";
@@ -17,11 +18,12 @@ import shotguns from "../data/div2hub/weapons/shotguns.csv?raw";
 import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import gameJson from "../data/y8/game.json";
-import { readGear, readGearSets, readWeapons, withCatalogSets } from "./catalog";
+import { readGear, readGearSets, readTalents, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogSets = readGearSets(gear_sets);
+export const catalogTalents = readTalents(gear_talents);
 // Oyun verisi + katalogdaki 29 set; arayüz bunu kullanır
 export const catalogGame = withCatalogSets(GameData.parse(gameJson), catalogSets);
 export const catalogGear = readGear(

@@ -109,6 +109,17 @@ input[type="text"] { text-align: left; }
 .tag { font-size: 0.8125rem; padding: 0 0.4rem; border: 1px solid var(--line); color: var(--muted); font-weight: 400; }
 .hint { color: var(--muted); }
 
+.talent { margin: 0; font-size: 0.9375rem; color: var(--muted); }
+.talent strong { color: var(--ink); font-weight: 600; margin-right: 0.4rem; }
+.set + .set { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.set h3 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 600; }
+.set .count { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
+.set ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.set li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.5rem; }
+.set .need { font-weight: 600; text-align: center; border: 1px solid currentColor; height: 1.5rem; line-height: 1.4rem; }
+.set li.off { color: var(--muted); }
+.set li.off .need { border-style: dashed; }
+
 .gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.25rem; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 1.5rem; }
 .cols > div { display: grid; gap: 0.5rem; align-content: start; }

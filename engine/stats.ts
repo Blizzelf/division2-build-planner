@@ -13,6 +13,16 @@ const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
   Pistol: "pistolDamage",
 };
 
+// Build'de en az bir parçası olan setler (önce gear setler, sonra markalar) ve parça sayıları
+export function activeSets(build: Build, game: GameData) {
+  return ([[game.gearSets, "gearSet"], [game.brands, "brand"]] as const).flatMap(([defs, key]) =>
+    defs.flatMap((def) => {
+      const pieces = build.gear.filter((g) => g[key] === def.id).length;
+      return pieces ? [{ kind: key, def, pieces }] : [];
+    }),
+  );
+}
+
 export function aggregate(build: Build, game: GameData) {
   const contributions: Contribution[] = [];
   const add = (source: string, rolls: { stat: StatKey; value: number }[]) =>
@@ -32,11 +42,8 @@ export function aggregate(build: Build, game: GameData) {
   // PLAN 2.4.3: expertise additive WD havuzunda (topluluk modeli, doğrulanmalı)
   if (w.expertise) add(`${w.name} (expertise)`, [{ stat: "weaponDamage", value: w.expertise }]);
 
-  for (const [defs, key] of [[game.gearSets, "gearSet"], [game.brands, "brand"]] as const)
-    for (const def of defs) {
-      const pieces = build.gear.filter((g) => g[key] === def.id).length;
-      for (const b of def.bonuses) if (pieces >= b.pieces) add(`${def.name} (${b.pieces})`, b.effects);
-    }
+  for (const { def, pieces } of activeSets(build, game))
+    for (const b of def.bonuses) if (pieces >= b.pieces) add(`${def.name} (${b.pieces})`, b.effects);
 
   for (const o of build.other) add(o.source, o.stats);
 

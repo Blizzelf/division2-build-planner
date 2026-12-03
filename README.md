@@ -63,7 +63,7 @@ Neyin doğrulandığı, neyin tahmin olduğu ve modelde nelerin eksik olduğu [P
 
 Şu an tam modellenen: Striker's Battlegear, 37 marka, Echo ve Paradox augment'leri.
 
-Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar), 519 gear parçası (named ve exotic dahil; core'lar ve sabit attribute'lar üst değerinde) ve 30 gear set (2 ve 3 parça bonusları).
+Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar), 519 gear parçası (named ve exotic dahil; core'lar ve sabit attribute'lar üst değerinde) ve 30 gear set (2 ve 3 parça bonusları). Takılı set ve markaların bonusları, set ve parça yeteneklerinin oyundaki İngilizce metniyle birlikte gösterilir.
 
 Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear talent'larının ve exotic yeteneklerin (Memento, Coyote's Mask, Actum Est) etkisi, specialization için hazır veri.
 

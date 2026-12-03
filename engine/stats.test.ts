@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import { Build, GameData } from "./schema";
-import { aggregate, delta } from "./stats";
+import { activeSets, aggregate, delta } from "./stats";
 
 const game = GameData.parse(gameJson);
 const build = Build.parse(buildJson);
@@ -67,6 +67,15 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r2.totals.weaponHandling).toBe(25);
     expect(r2.totals.rateOfFire).toBeUndefined();
     expect(r2.weapon.rpm).toBe(850);
+  });
+});
+
+describe("aktif set ve markalar", () => {
+  it("referans build: 4 Striker, 1 Fenris; parçası olmayan set listelenmez", () => {
+    expect(activeSets(build, game).map((s) => [s.def.id, s.pieces])).toEqual([
+      ["striker", 4],
+      ["fenris", 1],
+    ]);
   });
 });
 
