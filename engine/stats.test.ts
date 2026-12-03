@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import buildJson from "../builds/blizzelf-striker.json";
+import gameJson from "../data/y8/game.json";
+import { Build, GameData } from "./schema";
+import { aggregate, delta } from "./stats";
+
+const game = GameData.parse(gameJson);
+const build = Build.parse(buildJson);
+
+describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
+  const r = aggregate(build, game);
+
+  it("yüzde stat'lar stat ekranıyla eşleşir", () => {
+    expect(r.totals.criticalHitChance).toBeCloseTo(70.6, 5);
+    expect(r.totals.criticalHitDamage).toBeCloseTo(169.7, 5);
+    expect(r.totals.headshotDamage).toBeCloseTo(83.2, 5);
+    expect(r.totals.healthDamage).toBeCloseTo(21.0, 5);
+  });
+
+  it("silah hasarı 129.540 (baz hasar kalibre, ±%0,01)", () => {
+    expect(Math.abs(r.weapon.damage - 129540)).toBeLessThan(13);
+  });
+
+  it("RPM 977 (850 baz + Striker 3 parça %15)", () => {
+    expect(r.weapon.rpm).toBe(977);
+  });
+
+  it("CHC sınırı aşılınca boşa giden miktarı uyarır", () => {
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]).toMatchObject({ stat: "criticalHitChance", cap: 60 });
+    expect(r.warnings[0].wasted).toBeCloseTo(10.6, 5);
+  });
+});
+
+describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
+  const r = aggregate({ ...build, other: [] }, game);
+
+  it("gear + silah mod'ları + set/brand bonusları", () => {
+    expect(r.totals.criticalHitChance).toBeCloseTo(5.9 + 8.7 + 6.0 + 15, 5);
+    expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15, 5);
+    expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
+    // 6 core (113.7) + silah expertise 10
+    expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
+    expect(r.totals.assaultRifleDamage).toBe(10); // Fenris 1 parça
+    expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
+    expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
+    expect(r.totals.protectionFromElites).toBe(24);
+    expect(r.totals.armor).toBe(170000);
+  });
+
+  it("sınırın altında uyarı vermez", () => {
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("set bonusu parça sayısı eşiğinin altında uygulanmaz", () => {
+    const twoStriker = build.gear.filter((g) => !["holster", "kneepads"].includes(g.slot));
+    const r2 = aggregate({ ...build, gear: twoStriker, other: [] }, game);
+    expect(r2.totals.weaponHandling).toBe(25);
+    expect(r2.totals.rateOfFire).toBeUndefined();
+    expect(r2.weapon.rpm).toBe(850);
+  });
+});
+
+describe("what-if: göğüs CHC 8.7 → CHD (PLAN.md 1.3 madde 5)", () => {
+  const changed = structuredClone(build);
+  changed.gear[1].attributes[0].stat = "criticalHitDamage";
+  const before = aggregate(build, game);
+  const after = aggregate(changed, game);
+  const d = delta(before, after);
+  const row = (stat: string) => d.stats.find((s) => s.stat === stat)!;
+
+  it("CHC 61.9'a iner, CHD 178.4'e çıkar", () => {
+    expect(row("criticalHitChance").after).toBeCloseTo(61.9, 5);
+    expect(row("criticalHitChance").delta).toBeCloseTo(-8.7, 5);
+    expect(row("criticalHitDamage").after).toBeCloseTo(178.4, 5);
+    expect(row("criticalHitDamage").delta).toBeCloseTo(8.7, 5);
+  });
+
+  it("değişmeyen stat'ın farkı sıfır", () => {
+    expect(row("headshotDamage").delta).toBe(0);
+    expect(d.weapon.damage).toBe(0);
+  });
+});
+
+describe("şema", () => {
+  it("bilinmeyen stat anahtarını reddeder", () => {
+    const bad = structuredClone(buildJson);
+    bad.gear[0].attributes[0].stat = "critChance";
+    expect(Build.safeParse(bad).success).toBe(false);
+  });
+
+  it("aynı yuvaya iki parçayı reddeder", () => {
+    const bad = structuredClone(buildJson);
+    bad.gear[1].slot = "mask";
+    expect(Build.safeParse(bad).success).toBe(false);
+  });
+});

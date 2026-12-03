@@ -1,0 +1,198 @@
+# Division 2 – Sohbet Özeti ve Build Planner Proje Planı
+
+> Bu dosya başka bir hesapta devam etmek için hazırlandı. Yeni sohbete ya da Code oturumuna ilk mesaj olarak yapıştır veya dosyayı ekle.
+> Not: Oyun değerleri Aralık 2026 (Year 8, Spearfall öncesi/PTS dönemi) itibarıyladır; patch'lerle değişebilir.
+
+---
+
+## 1. Bağlam
+
+- Oyuncu: Blizzelf, SHD 1161, solo PvE ağırlıklı (Heroic/Legendary hedefi)
+- Build: Striker's Battlegear (4/6) + St. Elmo's Engine, saf DPS (6 kırmızı core)
+
+### 1.1 Mevcut gear
+
+| Yuva | Parça | Augment | Core | Attribute'lar |
+|---|---|---|---|---|
+| Maske | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9, CHC 5.9 |
+| Göğüs | Striker's Harness (Prototype) – Press the Advantage | Quantum Lv1 | WD 20.2 | CHC 8.7, PfE 12.0 |
+| Holster | Striker's Holster (Prototype) | Paradox Lv1 | WD 21.0 | CHD 16.8 |
+| Dizlik | Striker's Kneepads (Prototype) | Atomize Lv1 | WD 21.4 | HSD 13.7 |
+| Eldiven | Tassar Fist Enhancers (Fenris Group AB, High-End) | – | WD 15.0 | CHC 6.0 (recal), HSD 8.2 |
+| Çanta | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | PfE 12.0 |
+
+- Prototype parçalarda Expertise: +30% Armor
+- Silah: St. Elmo's Engine (Exotic AR, Actum Est), expertise +10% WD
+  - Mod'lar: Conductor Rail (+15% CHD), Insulated Magazine (+40), Insulated Grip (+10% Weapon Handling), Overcharged Muzzle (+15% CHC)
+  - 977 RPM, 87 mermi şarjör
+
+### 1.2 Oyun içi stat ekranı (St. Elmo's Engine)
+
+| Stat | Değer |
+|---|---|
+| Weapon Damage | 129,540 |
+| PvP Weapon Damage | 51,764 |
+| Critical Hit Chance | 70.6% (sınır 60%, yaklaşık 10.6% boşa gidiyor) |
+| Critical Hit Damage | 169.7% |
+| Headshot Damage | 83.2% |
+| Armor Damage | 0.0% |
+| Health Damage | 21.0% |
+| Armor / Health | 893.6k / 335.3k |
+
+### 1.3 Konuşulanlar ve verilen kararlar
+
+1. **Augment'ler (Prototype Gear):** DPS için en iyileri Echo ve Paradox. Solo'da hayatta kalmak için 1–2 Quantum mantıklı. Augment'ler her yuvaya gelebiliyor ve üst üste biniyor. Raid, Incursion, Dark Zone ve Conflict'te augment'ler kapalı.
+2. **Set:** Striker'ın bonusları 4 parçada doluyor. 5. parça bir şey eklemiyor. Chest (Press the Advantage, max stack 100→200) ve backpack (Risk Management) talentleri setin çekirdeği.
+3. **Boş 2 yuva:** Saf DPS için Contractor's Gloves ve Fox's Prayer/Overlord dizlik. Solo dayanıklılık için Deathgrips ve Turmoil.
+4. **Deathgrips:** Dark Zone'a özel named 5.11 Tactical eldiven. DZ'de targeted loot gloves/5.11 iken farmlanır, PvP istemiyorsan Toxic Dark Zone (PvE). DZ vendor'larına haftalık bakılmalı.
+5. **Build incelemesi – yapılacaklar listesi:**
+   - [ ] Göğüs: CHC 8.7 → CHD (recal). CHC yaklaşık 61.9%'a iner.
+   - [ ] Dizlik: HSD 13.7 → CHD (recal)
+   - [ ] Atomize → Echo (reroll)
+   - [ ] Paradox ve Echo augment'lerini seviye atlat (hepsi Lv1, ilerleme 0%)
+   - [ ] Değerlendir: Memento yerine Striker's Pack (Risk Management). Bunu yaparsan dizliği bir DPS named'ine çevir.
+   - [ ] Hedef: CHD ~195–200%, CHC 60% sınırında
+   - [ ] Kontrol: Armor videoda 1.1M, stat ekranında 893k görünüyordu (loadout farkı?)
+
+---
+
+## 2. Proje: Division 2 Build Planner
+
+### 2.1 Amaç
+
+Gear, silah, mod ve augment'leri seçerek toplam stat'ları, sınır ihlallerini ve yaklaşık DPS'i gösteren, "şu attribute'u şuna recal edersem ne olur?" sorusuna anında cevap veren bir araç.
+
+### 2.2 Önerilen teknoloji
+
+- **TypeScript + React + Vite** (tek sayfa web uygulaması, sonra istenirse masaüstü için Tauri/Electron)
+- Veri: sürümlenmiş **JSON** dosyaları (`data/<sezon>/gear.json` vb.), şemayı **Zod** ile doğrula
+- Hesap motoru UI'dan bağımsız saf TS modülü olmalı (`/engine`). **Vitest** ile test et.
+- Kalıcılık: build'leri `localStorage` + JSON export/import, paylaşım için URL'e encode edilmiş build
+
+### 2.3 Veri modeli (taslak)
+
+```ts
+type Slot = "mask" | "chest" | "backpack" | "gloves" | "holster" | "kneepads";
+type Rarity = "highEnd" | "named" | "gearSet" | "exotic" | "prototype";
+type CoreType = "weaponDamage" | "armor" | "skillTier";
+
+interface AttributeRoll { stat: StatKey; value: number; recalibrated?: boolean }
+
+interface GearItem {
+  id: string; name: string; slot: Slot; rarity: Rarity;
+  brand?: string;            // brand set id
+  gearSet?: string;          // gear set id
+  core: { type: CoreType; value: number }[];
+  attributes: AttributeRoll[];
+  talent?: string;           // chest/backpack talent ya da named/exotic talent
+  mod?: AttributeRoll;
+  augment?: { id: AugmentId; level: number };
+  expertise?: number;
+}
+
+interface GearSetDef {
+  id: string; name: string;
+  bonuses: { pieces: 2 | 3 | 4; effects: Effect[] }[];
+  chestTalent?: Effect[]; backpackTalent?: Effect[];
+}
+
+interface BrandDef { id: string; name: string; bonuses: { pieces: 1 | 2 | 3; effects: Effect[] }[] }
+
+interface Weapon {
+  id: string; name: string; type: "AR" | "SMG" | "LMG" | "MMR" | "Rifle" | "Shotgun" | "Pistol";
+  baseDamage: number; rpm: number; magSize: number; reloadSec: number;
+  coreAttrs: AttributeRoll[]; attribute?: AttributeRoll; talent?: string;
+  mods: AttributeRoll[]; expertise?: number;
+}
+
+type AugmentId = "echo" | "paradox" | "quantum" | "amalgam" | "trapper" | "entropy" | "anomaly" | "synesthesia" | "atomize";
+```
+
+`Effect`'ler veriyle tanımlanmalı. Mesela `{ stat: "rateOfFire", value: 15 }` ya da koşullu/stack'li etkiler için `{ kind: "stacking", perStack, maxStacks, decay }`. Hesap motoru bunları yorumlamalı.
+
+### 2.4 Hesap motoru
+
+1. **Stat toplama:** core + attribute + mod + brand/set bonusu + expertise + specialization/SHD.
+2. **Sınırlar ve uyarılar:** CHC 60% sınırı (fazlasını göster), attribute'ların max roll'a göre yüzdesi (rarity'ye göre: Prototype max değerleri High-End'den yüksek, örn. WD 15 → 22.5, CHC 6 → 9).
+3. **Hasar formülü (topluluk modeli, doğrulanmalı):**
+   - Additive havuz: gear WD + silah tipi hasarı + brand WD + expertise
+   - "Total weapon damage" etkileri (Striker's Gamble vb.) ayrı çarpan
+   - Crit: beklenen çarpan = `1 + min(CHC, 0.6) * CHD` (headshot'ta HSD ile birlikte)
+   - Armor Damage / Health Damage / Damage to Targets Out of Cover ayrı çarpanlar
+4. **DPS tahmini:** mermi başı hasar × (RPM/60) × reload dahil uptime
+   - **Paradox:** mermi başı `p` şansla şarjöre 2 mermi ekliyor, efektif şarjör yaklaşık `mag / (1 - 2p)`
+   - **Echo:** beklenen ek hasar = şans × hasar (seviyeye göre değer tablosu)
+   - **Striker stack simülasyonu:** isabet başına +1 stack, max 100 (Press the Advantage ile 200), decay: 0–50 arası 1/sn, 50–100 arası 2/sn, 100–200 arası 3/sn. Reload ve ıskalama da dahil zaman adımlı simülasyonla ortalama stack hesapla.
+   - Risk Management'ın stack başı değeri kaynaklar arasında çelişkili (0.65 → 1% ya da 0.90%). **Oyun içinden doğrula.**
+5. **"What-if" motoru:** tek attribute/augment/parça değiştirildiğinde DPS ve stat farkı (Δ) tablosu.
+
+### 2.5 Doğrulama (golden test)
+
+Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değerler oyun içi stat ekranıyla eşleşmeli:
+- CHC 70.6%, CHD 169.7%, HSD 83.2%, Health Damage 21.0%, Weapon Damage 129,540
+- Specialization/SHD watch katkıları bilinmiyor. Fark çıkarsa buradan kalibre et.
+
+### 2.6 Veri kaynakları
+
+- Ubisoft'un açık API'si yok. Veri elle girilecek ya da topluluğun "Division 2 Gear Spreadsheet"inden (Division 2 Discord #build-advice) dönüştürülecek.
+- Her sezon için ayrı klasör ve patch notlarına göre değişiklik kaydı tut.
+- İlk sürüm için sadece kullanılan parçaları gir: Striker seti, Fenris, Memento, St. Elmo's, ilgili named'ler, augment tablosu.
+
+### 2.7 Yol haritası
+
+| Aşama | İçerik | Durum |
+|---|---|---|
+| v0.1 | Veri şeması + Striker/Fenris/Memento/St. Elmo verisi, stat toplama, CHC sınır uyarısı, golden test | Bitti |
+| v0.2 | UI: 6 yuva + silah seçimi, attribute düzenleme, recal "what-if" | Bitti (katalog yok, bkz. bölüm 3) |
+| v0.3 | DPS tahmini + Striker stack simülasyonu + augment etkileri (Echo/Paradox/Quantum) | Bitti (değerler tahmin, bkz. bölüm 3) |
+| v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Sırada |
+| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | – |
+
+### 2.8 Açık sorular
+
+- Platform: sadece web mi, masaüstü uygulaması da olacak mı?
+- DPS modeli: basit beklenen değer mi yeterli, yoksa zaman adımlı simülasyon mu?
+- Veri girişi: elle mi, spreadsheet'ten otomatik dönüştürme script'i mi?
+
+---
+
+## 3. Durum (3 Aralık 2026)
+
+v0.1–v0.3 yazıldı. 25 test ve typecheck geçiyor. Git deposu açılmadı. Kod yapısı ve kurallar: `CLAUDE.md`.
+
+### 3.1 Verilen kararlar
+
+- Teknoloji: TypeScript + React + Vite + Zod + Vitest (2.2'deki öneri aynen).
+- Parçalar şimdilik build dosyasının içinde duruyor (`builds/blizzelf-striker.json`). Ayrı parça kataloğu (`gear.json`) yok; bu yüzden arayüzde listeden parça/silah seçimi yok, eldeki parça düzenleniyor ve yuva başına set/marka değiştirilebiliyor.
+- Augment seviye tablosu bilinmediği için augment değeri parçanın üstünde elle girilen yüzde (`augment.value`).
+- DPS modeli: stack'ler oturduktan sonraki sürekli ateş. Çatışma başındaki tırmanış sayılmıyor.
+- Hasar çarpanı: `1 + CHC×CHD + kafa oranı×HSD` (CHD ve HSD toplanıyor), Striker amplifikasyonu, hedef tipi ve Echo ayrı çarpan.
+- Expertise additive WD havuzunda sayılıyor (2.4.3'teki topluluk modeli).
+
+### 3.2 Oyundan doğrulanması gereken değerler
+
+Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazılacak ve kalibrasyon kovası küçültülecek.
+
+| Değer | Şu an | Nereden |
+|---|---|---|
+| St. Elmo's baz hasar | 53.155,5 | 129.540'tan geriye hesap (WD havuzu %143,7 varsayımıyla) |
+| St. Elmo's AR Damage core'u | girilmedi | Web'e göre en fazla %15; girilince baz hasar yeniden kalibre edilmeli |
+| Silahın 3. attribute'u | girilmedi | – |
+| Maske/göğüs/çanta gear mod'ları | girilmedi | – |
+| Specialization | girilmedi | – |
+| Kalibrasyon farkı | CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki dört kalem muhtemelen bunu açıklıyor |
+| SHD Watch | +10 WD, +10 CHC, +20 CHD, +20 HSD | Hafızadan, SHD 1000+ için |
+| Reload süresi | 2,4 sn | Tahmin, kaynak yok |
+| Baz şarjör | 47 | Oyundaki 87 − 40 (mod). Web 40 diyor; 7'lik fark açıklanmadı |
+| Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
+| Risk Management stack değeri | %0,9 | Kaynaklar çelişkili (bkz. 2.4.4) |
+| İsabet / kafa / cana giden pay | %85 / %20 / %25 | Keyfi başlangıç |
+| Fenris 2 ve 3 parça bonusu | Stability +50, Reload Speed +50 | Hafızadan; bu build'de etkisiz |
+
+### 3.3 Modelde olmayanlar
+
+- Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)
+- Memento Kill Confirmed buff'ı, Actum Est şok mermisi
+- Echo, Paradox, Quantum dışındaki augment'ler
+- Out-of-cover hasarı, armor hesabı (prototype expertise +%30 armor saklanıyor ama toplanmıyor)
+- Kaydetme: sayfa yenilenince değişiklikler gider (v0.4)

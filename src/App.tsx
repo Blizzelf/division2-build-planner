@@ -1,0 +1,332 @@
+import { useState } from "react";
+import buildJson from "../builds/blizzelf-striker.json";
+import gameJson from "../data/y8/game.json";
+import { dps } from "../engine/dps";
+import { AugmentId, Build, GameData, StatKey } from "../engine/schema";
+import { aggregate, delta } from "../engine/stats";
+
+const game = GameData.parse(gameJson);
+const baseline = Build.parse(buildJson);
+const baseSummary = aggregate(baseline, game);
+const baseDps = dps(baseline, game);
+
+type Gear = Build["gear"][number];
+type Roll = Gear["attributes"][number];
+
+// Oyundaki İngilizce adlar: stat ekranıyla birebir karşılaştırılabilsin
+const LABEL: Record<StatKey, string> = {
+  weaponDamage: "Weapon Damage",
+  armor: "Armor",
+  skillTier: "Skill Tier",
+  criticalHitChance: "Critical Hit Chance",
+  criticalHitDamage: "Critical Hit Damage",
+  headshotDamage: "Headshot Damage",
+  healthDamage: "Health Damage",
+  armorDamage: "Armor Damage",
+  protectionFromElites: "Protection from Elites",
+  weaponHandling: "Weapon Handling",
+  rateOfFire: "Rate of Fire",
+  magazineSize: "Magazine Size",
+  stability: "Stability",
+  reloadSpeed: "Reload Speed",
+  assaultRifleDamage: "Assault Rifle Damage",
+  smgDamage: "SMG Damage",
+  lmgDamage: "LMG Damage",
+  marksmanRifleDamage: "Marksman Rifle Damage",
+  rifleDamage: "Rifle Damage",
+  shotgunDamage: "Shotgun Damage",
+  pistolDamage: "Pistol Damage",
+};
+const FLAT = new Set<StatKey>(["armor", "skillTier", "magazineSize"]);
+
+const SLOTS: [Gear["slot"], string][] = [
+  ["mask", "Maske"],
+  ["chest", "Göğüs"],
+  ["backpack", "Çanta"],
+  ["gloves", "Eldiven"],
+  ["holster", "Holster"],
+  ["kneepads", "Dizlik"],
+];
+const RARITY: Record<Gear["rarity"], string> = {
+  highEnd: "High-End",
+  named: "Named",
+  gearSet: "Gear Set",
+  exotic: "Exotic",
+  prototype: "Prototype",
+};
+
+const fmt = (n: number, digits: number) =>
+  n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const pct = (v: number) => Math.min(100, Math.max(0, v));
+
+function Num({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <input
+      type="number"
+      step="0.1"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.valueAsNumber || 0)}
+    />
+  );
+}
+
+function RollRow({ roll, onChange }: { roll: Roll; onChange: (r: Roll) => void }) {
+  return (
+    <div className="row">
+      <select aria-label="Stat" value={roll.stat} onChange={(e) => onChange({ ...roll, stat: e.target.value as StatKey })}>
+        {StatKey.options.map((s) => (
+          <option key={s} value={s}>
+            {LABEL[s]}
+          </option>
+        ))}
+      </select>
+      <Num label={`${LABEL[roll.stat]} değeri`} value={roll.value} onChange={(value) => onChange({ ...roll, value })} />
+    </div>
+  );
+}
+
+function Field({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <label className="row">
+      <span>{label}</span>
+      <Num label={label} value={value} onChange={onChange} />
+    </label>
+  );
+}
+
+function Compare({ label, before, after, digits }: { label: string; before: number; after: number; digits: number }) {
+  const diff = after - before;
+  const zero = Math.abs(diff) < 0.5 / 10 ** digits;
+  return (
+    <tr>
+      <th scope="row">{label}</th>
+      <td>{fmt(before, digits)}</td>
+      <td>{fmt(after, digits)}</td>
+      <td className={`delta ${zero ? "zero" : diff > 0 ? "up" : "down"}`}>
+        {zero ? "0" : `${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff), digits)}`}
+      </td>
+    </tr>
+  );
+}
+
+export default function App() {
+  const [build, setBuild] = useState(baseline);
+  const edit = (fn: (b: Build) => void) =>
+    setBuild((prev) => {
+      const next = structuredClone(prev);
+      fn(next);
+      return next;
+    });
+
+  const now = aggregate(build, game);
+  const nowDps = dps(build, game);
+  const d = delta(baseSummary, now);
+  const chc = now.totals.criticalHitChance ?? 0;
+  const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
+  const w = build.weapon;
+  const a = build.assumptions;
+
+  return (
+    <div className="layout">
+      <aside className="panel" aria-live="polite">
+        <h1>{build.name}</h1>
+        <p className="hint">Sağdaki değerleri değiştir. Fark, kayıtlı build'e göre hesaplanır.</p>
+        <button type="button" disabled={build === baseline} onClick={() => setBuild(baseline)}>
+          Kayıtlı build'e dön
+        </button>
+
+        <div className="chc">
+          <div className="chc-label">
+            <span>Critical Hit Chance</span>
+            <span>
+              {fmt(chc, 1)} / sınır {cap}
+            </span>
+          </div>
+          <div className="chc-bar">
+            <div className="chc-fill" style={{ width: `${Math.max(0, Math.min(chc, cap))}%` }} />
+            <div className="chc-over" style={{ left: `${cap}%`, width: `${Math.max(0, Math.min(chc, 100) - cap)}%` }} />
+            <div className="chc-cap" style={{ left: `${cap}%` }} />
+          </div>
+          {now.warnings.map((x) => (
+            <p key={x.stat} className="warn">
+              {LABEL[x.stat]} sınırı {x.cap}. {fmt(x.wasted, 1)} puan boşa gidiyor.
+            </p>
+          ))}
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Stat</th>
+              <th scope="col">Kayıtlı</th>
+              <th scope="col">Şimdi</th>
+              <th scope="col">Fark</th>
+            </tr>
+          </thead>
+          <tbody className="headline">
+            <Compare label="DPS, sürekli ateş" before={baseDps.dps} after={nowDps.dps} digits={0} />
+            <Compare label="Mermi hasarı, ortalama" before={baseDps.bulletDamage} after={nowDps.bulletDamage} digits={0} />
+          </tbody>
+          <tbody className="group">
+            <Compare label="Silah hasarı" before={baseSummary.weapon.damage} after={now.weapon.damage} digits={0} />
+            <Compare label="RPM" before={baseSummary.weapon.rpm} after={now.weapon.rpm} digits={0} />
+            <Compare label="Şarjör, efektif" before={baseDps.magazine} after={nowDps.magazine} digits={1} />
+            <Compare label="Stack, ortalama" before={baseDps.avgStacks} after={nowDps.avgStacks} digits={1} />
+            <Compare label="Stack sınırı" before={baseDps.maxStacks} after={nowDps.maxStacks} digits={0} />
+          </tbody>
+          <tbody>
+            {StatKey.options.map((stat) => {
+              const row = d.stats.find((s) => s.stat === stat);
+              return row && <Compare key={stat} label={LABEL[stat]} before={row.before} after={row.after} digits={FLAT.has(stat) ? 0 : 1} />;
+            })}
+          </tbody>
+        </table>
+      </aside>
+
+      <main>
+        <section className="card weapon">
+          <header>
+            <span className="slot">Silah, {w.type}</span>
+            <h2>{w.name}</h2>
+            {w.talent && <span className="tag">{w.talent}</span>}
+          </header>
+          <div className="cols">
+            <div>
+              <Field label="Baz hasar" value={w.baseDamage} onChange={(v) => edit((b) => void (b.weapon.baseDamage = v))} />
+              <Field label="Baz RPM" value={w.rpm} onChange={(v) => edit((b) => void (b.weapon.rpm = v))} />
+              <Field label="Baz şarjör" value={w.magSize} onChange={(v) => edit((b) => void (b.weapon.magSize = Math.max(0, v)))} />
+              <Field label="Reload, saniye" value={w.reloadSec} onChange={(v) => edit((b) => void (b.weapon.reloadSec = Math.max(0, v)))} />
+              <Field label="Expertise %" value={w.expertise ?? 0} onChange={(v) => edit((b) => void (b.weapon.expertise = v))} />
+            </div>
+            <div>
+              {w.coreAttrs.map((r, j) => (
+                <RollRow key={`c${j}`} roll={r} onChange={(r) => edit((b) => void (b.weapon.coreAttrs[j] = r))} />
+              ))}
+              {w.attribute && <RollRow roll={w.attribute} onChange={(r) => edit((b) => void (b.weapon.attribute = r))} />}
+              {w.mods.map((r, j) => (
+                <RollRow key={`m${j}`} roll={r} onChange={(r) => edit((b) => void (b.weapon.mods[j] = r))} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="card">
+          <header>
+            <span className="slot">DPS varsayımları</span>
+          </header>
+          <p className="hint">Bunlar ölçüm değil, tahmin. Kendi oyununa göre değiştir. DPS, stack'ler oturduktan sonraki sürekli ateş içindir.</p>
+          <div className="cols">
+            <Field label="İsabet %" value={a.accuracy} onChange={(v) => edit((b) => void (b.assumptions.accuracy = pct(v)))} />
+            <Field label="Kafa vuruşu %" value={a.headshotRate} onChange={(v) => edit((b) => void (b.assumptions.headshotRate = pct(v)))} />
+            <Field label="Hasarın cana giden payı %" value={a.healthShare} onChange={(v) => edit((b) => void (b.assumptions.healthShare = pct(v)))} />
+          </div>
+        </section>
+
+        <div className="gear">
+          {SLOTS.map(([slot, slotName]) => {
+            const i = build.gear.findIndex((g) => g.slot === slot);
+            const g = build.gear[i];
+            if (!g)
+              return (
+                <section key={slot} className="card">
+                  <span className="slot">{slotName}</span>
+                  <p className="hint">Bu yuvada parça yok.</p>
+                </section>
+              );
+            return (
+              <section key={slot} className="card">
+                <header>
+                  <span className="slot">
+                    {slotName}, {RARITY[g.rarity]}
+                  </span>
+                  <h2>{g.name}</h2>
+                  {g.talent && <span className="tag">{g.talent}</span>}
+                </header>
+                <select
+                  aria-label={`${slotName} set ya da marka`}
+                  value={g.gearSet ? `gearSet:${g.gearSet}` : g.brand ? `brand:${g.brand}` : ""}
+                  onChange={(e) =>
+                    edit((b) => {
+                      const x = b.gear[i];
+                      delete x.gearSet;
+                      delete x.brand;
+                      const [kind, id] = e.target.value.split(":");
+                      if (id) x[kind as "gearSet" | "brand"] = id;
+                    })
+                  }
+                >
+                  <option value="">Set ya da marka yok</option>
+                  {game.gearSets.map((s) => (
+                    <option key={s.id} value={`gearSet:${s.id}`}>
+                      {s.name}
+                    </option>
+                  ))}
+                  {game.brands.map((s) => (
+                    <option key={s.id} value={`brand:${s.id}`}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                {g.core.map((c, j) => (
+                  <label key={c.type} className={`row core ${c.type}`}>
+                    <span>{LABEL[c.type]}</span>
+                    <Num label={`${slotName} ${LABEL[c.type]}`} value={c.value} onChange={(v) => edit((b) => void (b.gear[i].core[j].value = v))} />
+                  </label>
+                ))}
+                {g.attributes.map((r, j) => (
+                  <RollRow key={j} roll={r} onChange={(r) => edit((b) => void (b.gear[i].attributes[j] = r))} />
+                ))}
+                <div className="row augment">
+                  <select
+                    aria-label={`${slotName} augment`}
+                    value={g.augment?.id ?? ""}
+                    onChange={(e) =>
+                      edit((b) => {
+                        const x = b.gear[i];
+                        if (!e.target.value) delete x.augment;
+                        else x.augment = { level: 1, value: 0, ...x.augment, id: e.target.value as AugmentId };
+                      })
+                    }
+                  >
+                    <option value="">Augment yok</option>
+                    {AugmentId.options.map((id) => (
+                      <option key={id} value={id}>
+                        {id[0].toUpperCase() + id.slice(1)} augment
+                      </option>
+                    ))}
+                  </select>
+                  {g.augment && (
+                    <Num
+                      label={`${slotName} augment yüzdesi`}
+                      value={g.augment.value ?? 0}
+                      onChange={(v) => edit((b) => void (b.gear[i].augment!.value = Math.max(0, v)))}
+                    />
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <section className="card">
+          <header>
+            <span className="slot">Gear ve silah dışı kaynaklar</span>
+          </header>
+          <div className="cols">
+            {build.other.map((o, i) => (
+              <div key={o.source}>
+                <h3>
+                  {o.source} {o.calibrated && <span className="tag">kalibre, doğrulanmadı</span>}
+                </h3>
+                {o.stats.map((r, j) => (
+                  <RollRow key={j} roll={r} onChange={(r) => edit((b) => void (b.other[i].stats[j] = r))} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,46 @@
+{
+  "season": "y8",
+  "caps": [{ "stat": "criticalHitChance", "value": 60 }],
+  "base": [{ "stat": "criticalHitDamage", "value": 25 }],
+  "gearSets": [
+    {
+      "id": "striker",
+      "name": "Striker's Battlegear",
+      "bonuses": [
+        { "pieces": 2, "effects": [{ "stat": "weaponHandling", "value": 15 }] },
+        { "pieces": 3, "effects": [{ "stat": "rateOfFire", "value": 15 }] },
+        {
+          "pieces": 4,
+          "effects": [],
+          "talent": "Striker's Gamble",
+          "stacking": {
+            "perStack": 0.65,
+            "maxStacks": 100,
+            "decay": [
+              { "upTo": 50, "perSec": 1 },
+              { "upTo": 100, "perSec": 2 },
+              { "upTo": 200, "perSec": 3 }
+            ]
+          }
+        }
+      ],
+      "chestTalent": { "name": "Press the Advantage", "maxStacks": 200 },
+      "backpackTalent": {
+        "name": "Risk Management",
+        "perStack": 0.9,
+        "note": "Değer kaynaklarda çelişkili (0.9 ya da 1.0). Oyun içinden doğrulanmadı."
+      }
+    }
+  ],
+  "brands": [
+    {
+      "id": "fenris",
+      "name": "Fenris Group AB",
+      "bonuses": [
+        { "pieces": 1, "effects": [{ "stat": "assaultRifleDamage", "value": 10 }] },
+        { "pieces": 2, "effects": [{ "stat": "stability", "value": 50 }] },
+        { "pieces": 3, "effects": [{ "stat": "reloadSpeed", "value": 50 }] }
+      ]
+    }
+  ]
+}

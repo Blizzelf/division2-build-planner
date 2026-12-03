@@ -1,0 +1,121 @@
+{
+  "name": "Blizzelf – Striker + St. Elmo's Engine",
+  "gear": [
+    {
+      "id": "strikers-mask",
+      "name": "Striker's Mask",
+      "slot": "mask",
+      "rarity": "prototype",
+      "gearSet": "striker",
+      "core": [{ "type": "weaponDamage", "value": 21.1 }],
+      "attributes": [
+        { "stat": "criticalHitDamage", "value": 16.9 },
+        { "stat": "criticalHitChance", "value": 5.9 }
+      ],
+      "augment": { "id": "paradox", "level": 1, "value": 1.5 },
+      "expertise": 30
+    },
+    {
+      "id": "strikers-harness",
+      "name": "Striker's Harness",
+      "slot": "chest",
+      "rarity": "prototype",
+      "gearSet": "striker",
+      "core": [{ "type": "weaponDamage", "value": 20.2 }],
+      "attributes": [
+        { "stat": "criticalHitChance", "value": 8.7 },
+        { "stat": "protectionFromElites", "value": 12.0 }
+      ],
+      "talent": "Press the Advantage",
+      "augment": { "id": "quantum", "level": 1 },
+      "expertise": 30
+    },
+    {
+      "id": "strikers-holster",
+      "name": "Striker's Holster",
+      "slot": "holster",
+      "rarity": "prototype",
+      "gearSet": "striker",
+      "core": [{ "type": "weaponDamage", "value": 21.0 }],
+      "attributes": [{ "stat": "criticalHitDamage", "value": 16.8 }],
+      "augment": { "id": "paradox", "level": 1, "value": 1.5 },
+      "expertise": 30
+    },
+    {
+      "id": "strikers-kneepads",
+      "name": "Striker's Kneepads",
+      "slot": "kneepads",
+      "rarity": "prototype",
+      "gearSet": "striker",
+      "core": [{ "type": "weaponDamage", "value": 21.4 }],
+      "attributes": [{ "stat": "headshotDamage", "value": 13.7 }],
+      "augment": { "id": "atomize", "level": 1 },
+      "expertise": 30
+    },
+    {
+      "id": "tassar-fist-enhancers",
+      "name": "Tassar Fist Enhancers",
+      "slot": "gloves",
+      "rarity": "highEnd",
+      "brand": "fenris",
+      "core": [{ "type": "weaponDamage", "value": 15.0 }],
+      "attributes": [
+        { "stat": "criticalHitChance", "value": 6.0, "recalibrated": true },
+        { "stat": "headshotDamage", "value": 8.2 }
+      ]
+    },
+    {
+      "id": "memento",
+      "name": "Memento",
+      "slot": "backpack",
+      "rarity": "exotic",
+      "core": [
+        { "type": "weaponDamage", "value": 15.0 },
+        { "type": "armor", "value": 170000 },
+        { "type": "skillTier", "value": 1 }
+      ],
+      "attributes": [{ "stat": "protectionFromElites", "value": 12.0 }],
+      "talent": "Kill Confirmed"
+    }
+  ],
+  "weapon": {
+    "id": "st-elmos-engine",
+    "name": "St. Elmo's Engine",
+    "type": "AR",
+    "baseDamage": 53155.5,
+    "rpm": 850,
+    "magSize": 47,
+    "reloadSec": 2.4,
+    "coreAttrs": [{ "stat": "healthDamage", "value": 21.0 }],
+    "talent": "Actum Est",
+    "mods": [
+      { "stat": "criticalHitDamage", "value": 15 },
+      { "stat": "magazineSize", "value": 40 },
+      { "stat": "weaponHandling", "value": 10 },
+      { "stat": "criticalHitChance", "value": 15 }
+    ],
+    "expertise": 10,
+    "note": "baseDamage KALİBRE: 129.540 / (1 + %143,7 bilinen WD havuzu). Silah kartındaki beyaz baz hasar ve AR Damage core değeri girilince düzeltilecek. rpm 850 = 977 / 1,15 (Striker 3 parça). Health Damage 21 stat ekranından. magSize 47 = oyundaki 87 − 40 (mod). reloadSec 2.4 TAHMİN, oyundan ölçülmedi."
+  },
+  "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
+  "other": [
+    {
+      "source": "SHD Watch",
+      "stats": [
+        { "stat": "weaponDamage", "value": 10 },
+        { "stat": "criticalHitChance", "value": 10 },
+        { "stat": "criticalHitDamage", "value": 20 },
+        { "stat": "headshotDamage", "value": 20 }
+      ]
+    },
+    {
+      "source": "Kalibrasyon (bilinmeyen: specialization, gear mod'ları, silahın 3. attribute'u, AR baz HSD)",
+      "calibrated": true,
+      "stats": [
+        { "stat": "criticalHitChance", "value": 25.0 },
+        { "stat": "criticalHitDamage", "value": 76.0 },
+        { "stat": "headshotDamage", "value": 41.3 }
+      ]
+    }
+  ]
+}

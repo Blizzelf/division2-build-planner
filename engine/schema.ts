@@ -1,0 +1,142 @@
+import { z } from "zod";
+
+export const StatKey = z.enum([
+  "weaponDamage",
+  "armor",
+  "skillTier",
+  "criticalHitChance",
+  "criticalHitDamage",
+  "headshotDamage",
+  "healthDamage",
+  "armorDamage",
+  "protectionFromElites",
+  "weaponHandling",
+  "rateOfFire",
+  "magazineSize",
+  "stability",
+  "reloadSpeed",
+  "assaultRifleDamage",
+  "smgDamage",
+  "lmgDamage",
+  "marksmanRifleDamage",
+  "rifleDamage",
+  "shotgunDamage",
+  "pistolDamage",
+]);
+export type StatKey = z.infer<typeof StatKey>;
+
+const Roll = z.object({
+  stat: StatKey,
+  value: z.number(),
+  recalibrated: z.boolean().optional(),
+});
+
+const Slot = z.enum(["mask", "chest", "backpack", "gloves", "holster", "kneepads"]);
+
+export const AugmentId = z.enum([
+  "echo",
+  "paradox",
+  "quantum",
+  "amalgam",
+  "trapper",
+  "entropy",
+  "anomaly",
+  "synesthesia",
+  "atomize",
+]);
+export type AugmentId = z.infer<typeof AugmentId>;
+
+const GearItem = z.object({
+  id: z.string(),
+  name: z.string(),
+  slot: Slot,
+  rarity: z.enum(["highEnd", "named", "gearSet", "exotic", "prototype"]),
+  brand: z.string().optional(),
+  gearSet: z.string().optional(),
+  core: z.array(z.object({ type: z.enum(["weaponDamage", "armor", "skillTier"]), value: z.number() })),
+  attributes: z.array(Roll),
+  talent: z.string().optional(),
+  mod: Roll.optional(),
+  augment: z
+    .object({
+      id: AugmentId,
+      level: z.number().int().min(1),
+      // Parçanın augment satırında yazan yüzde; seviye tablosu bilinmediği için elle girilir
+      value: z.number().min(0).optional(),
+    })
+    .optional(),
+  expertise: z.number().optional(),
+});
+
+export const WeaponType = z.enum(["AR", "SMG", "LMG", "MMR", "Rifle", "Shotgun", "Pistol"]);
+export type WeaponType = z.infer<typeof WeaponType>;
+
+const Weapon = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: WeaponType,
+  baseDamage: z.number().positive(),
+  rpm: z.number().positive(),
+  magSize: z.number().min(0),
+  reloadSec: z.number().min(0),
+  coreAttrs: z.array(Roll),
+  attribute: Roll.optional(),
+  talent: z.string().optional(),
+  mods: z.array(Roll),
+  expertise: z.number().optional(),
+  note: z.string().optional(),
+});
+
+const Pct = z.number().min(0).max(100);
+
+export const Build = z.object({
+  name: z.string(),
+  gear: z
+    .array(GearItem)
+    .refine((g) => new Set(g.map((i) => i.slot)).size === g.length, "Aynı yuvada birden fazla parça"),
+  weapon: Weapon,
+  // DPS varsayımları, hepsi yüzde: isabet, kafa vuruşu oranı, hasarın cana giden payı
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct }),
+  // Gear/silah dışı kaynaklar: SHD watch, specialization, kalibrasyon farkı
+  other: z.array(z.object({ source: z.string(), stats: z.array(Roll), calibrated: z.boolean().optional() })),
+});
+export type Build = z.infer<typeof Build>;
+
+const SetTalent = z.object({
+  name: z.string(),
+  maxStacks: z.number().optional(),
+  perStack: z.number().optional(),
+  note: z.string().optional(),
+});
+
+const BonusSet = z.object({
+  id: z.string(),
+  name: z.string(),
+  bonuses: z.array(
+    z.object({
+      pieces: z.number().int().min(1).max(4),
+      effects: z.array(Roll),
+      talent: z.string().optional(),
+      // İsabet başına 1 stack, stack başına %perStack toplam silah hasarı; decay kademeleri stack/sn
+      stacking: z
+        .object({
+          perStack: z.number(),
+          maxStacks: z.number(),
+          decay: z.array(z.object({ upTo: z.number(), perSec: z.number() })).min(1),
+        })
+        .optional(),
+    }),
+  ),
+  // Set göğsü/çantası takılıyken stacking değerlerini ezer
+  chestTalent: SetTalent.optional(),
+  backpackTalent: SetTalent.optional(),
+});
+
+export const GameData = z.object({
+  season: z.string(),
+  caps: z.array(Roll),
+  base: z.array(Roll),
+  gearSets: z.array(BonusSet),
+  brands: z.array(BonusSet),
+});
+export type GameData = z.infer<typeof GameData>;
