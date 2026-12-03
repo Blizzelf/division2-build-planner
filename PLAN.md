@@ -57,7 +57,7 @@ Oyun videosundaki Stats sekmesinden (3 Aralık 2026). Golden test bu ekrana gör
 4. **Deathgrips:** Dark Zone'a özel named 5.11 Tactical eldiven. DZ'de targeted loot gloves/5.11 iken farmlanır, PvP istemiyorsan Toxic Dark Zone (PvE). DZ vendor'larına haftalık bakılmalı.
 5. **Build incelemesi – yapılacaklar listesi:**
    - [ ] Eldiven: recal'lı CHC 6.0 → CHD 12 (en iyisi, 3 Aralık 2026 hesabı): DPS +%2,5, CHC 58.7, CHD 155.7
-   - [ ] Alternatif: dizlik HSD 14.0 → CHD 12: DPS +%2,1 (HSD 83.2'ye iner)
+   - [ ] ~~Alternatif: dizlik HSD 14.0 → CHD 12~~ geri çekildi (4 Aralık 2026): dizlik prototype ve Ubisoft'un Y8 yama notlarına göre prototype parçalar recal edilemez (Y8S4'ten beri yerine Prototype Schematics var). Web kaynağı, oyundan doğrulanmadı
    - [ ] ~~Göğüs: CHC 8.7 → CHD~~ artık önerilmiyor: CHC 56.0'a iner, DPS sadece +%0,5
    - [x] Atomize → Entropy oldu (Echo değil)
    - [ ] Paradox ve Echo augment'lerini seviye atlat (hepsi Lv1, ilerleme 0%)
