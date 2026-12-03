@@ -177,7 +177,7 @@ v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear par
 - Marka verisi: 37 markanın 1/2/3 parça bonusu thedivision.fandom.com/wiki/Brand_Sets tablosundan (3 Aralık 2026). Tablo güncel görünüyor (2026 markaları var) ve eski, hafızadaki değerlerden farklı; hafıza yerine wiki kullanıldı. Fenris bu yüzden %10 → %12 AR hasarı oldu ve baz hasar yeniden kalibre edildi.
 - Yeni stat'ların çoğu (skill, armor, direnç) sadece toplanıp gösteriliyor. DPS'e giren tek yenisi şarjör yüzdesi.
 - Oyun modu: `assumptions.mode`. Raid, Incursion, Dark Zone ve Conflict'te augment'ler DPS'e sayılmıyor (1.3'teki bilgi). Başka mod etkisi (PvP hasar çarpanı vb.) yok.
-- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'e Sharpshooter E.M.I Tier 3 seçildi (kullanıcının onayıyla, 3 Aralık 2026; oyundan doğrulanmadı): AR kalibrasyonu %15,4'ten %0,4'e indi. E.M.I altı ağacın hepsinde aynı olduğu için ağaç seçimi hesabı değiştirmez. Golden test artık katalogla (`catalogGame`) birlikte koşuyor.
+- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'in specialization'ı oyun videosundan girildi (3 Aralık 2026): aktif ağaç Firewall, 165/165, bütün düğümleri tam (bkz. 3.3). AR kalibrasyonu %15,4'ten %0,4'e indi (E.M.I 3). Golden test artık katalogla (`catalogGame`) birlikte koşuyor.
 - SHD Watch ayrı bir özellik olmadı; aynı düzenlenebilir kaynaklardan biri olarak kaldı.
 
 ### 3.2 Oyundan doğrulanması gereken değerler
@@ -189,10 +189,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's baz hasar | 46.917,5 | div2hub kataloğu |
 | Fenris 1 parça AR hasarı | %12 | Wiki. Eldivenin marka satırından bakılabilir |
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
-| Silahın 3. attribute'u | girilmedi | – |
 | Maske/göğüs/çanta gear mod'ları | girilmedi | – |
-| Specialization | Sharpshooter, E.M.I Tier 3 (%15 AR) | Kullanıcı onayıyla seçildi, oyundan doğrulanmadı. Hangi ağaç ve diğer düğümler bilinmiyor |
-| Kalibrasyon farkı | AR +0,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar; yukarıdaki kalemler muhtemelen bunu açıklıyor |
+| Kalibrasyon farkı | AR +0,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar. Specialization ve 3. attribute artık oyundan geldi ve CHC/CHD/HSD vermiyor; kalan fark gear mod'ları ve yukarıdaki stat ekranı değerinin eskimesi olabilir |
 | Reload süresi | 2,24 sn | div2hub kataloğu |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
@@ -203,6 +201,14 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Şarjör yüzdesinin neye uygulandığı | baz + mod toplamına | Varsayım; oyunda sadece baza uygulanıyor olabilir |
 
 ### 3.3 Oyundan doğrulananlar
+
+**Specialization ve silah kartı** (YouTube'a yüklenen 8 oyun videosu, 3 Aralık 2026):
+
+- Aktif ağaç Firewall (hub'ında onay işareti). Altı ağacın hepsi 165/165, kullanılmayan puan 0.
+- Firewall'da alınan silah düğümleri: E.M.I 3 (%15 AR), Running the Gun 3 (%15 Shotgun), Gunslinger 3 (%15 Pistol). This is my Rifle, Depleted Rounds, Onslaught, Spray and Pray alınmamış. Diğer bütün düğümler "Fully upgraded"; maliyetleri katalogla toplam 165 tutuyor. Ağaçta katalogda olmayan bir item düğümü daha var: Tactical Short Grip.
+- St. Elmo's: 3. attribute Accuracy %12, expertise 10 (+%10 Weapon Damage), core'lar AR %15 ve Health Damage %21, mod'lar Conductor Rail (+%15 CHD), Insulated Grip (+%10 Weapon Handling), Overcharged Muzzle (+%15 CHC), Insulated Magazine.
+- Stat ekranının silah bölümü (videodaki an): Weapon Damage 129.118, PvP 51.595, CHC %64,7, CHD %143,7. Bu, 1.2'deki ekrandan (129.540, %70,6, %169,7) farklı; gear değişmiş olabilir. Golden test hâlâ 1.2'ye göre.
+- Paradox augment: Striker's Holster ve Striker's Mask'ta, her biri %1,5, toplam %3.
 
 **SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
 

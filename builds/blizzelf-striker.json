@@ -90,6 +90,7 @@
       { "stat": "assaultRifleDamage", "value": 15 },
       { "stat": "healthDamage", "value": 21.0 }
     ],
+    "attribute": { "stat": "accuracy", "value": 12 },
     "talent": "Actum Est",
     "mods": [
       { "stat": "criticalHitDamage", "value": 15 },
@@ -98,7 +99,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'e bağlandı (Sharpshooter; kullanıcı onayıyla seçildi, oyundan doğrulanmadı), 0,4 kalibrasyon kovasında. rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
+    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'ten (aktif ağaç Firewall, 165/165; oyun videosundan doğrulandı, 3 Aralık 2026), 0,4 kalibrasyon kovasında. 3. attribute Accuracy %12 oyundaki silah kartından. rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
@@ -126,7 +127,7 @@
       ]
     },
     {
-      "source": "Kalibrasyon (bilinmeyen: specialization, gear mod'ları, silahın 3. attribute'u, AR baz HSD)",
+      "source": "Kalibrasyon (bilinmeyen: gear mod'ları, AR baz HSD)",
       "calibrated": true,
       "stats": [
         { "stat": "assaultRifleDamage", "value": 0.4 },
@@ -136,5 +137,27 @@
       ]
     }
   ],
-  "specialization": { "id": "sharpshooter", "tiers": { "E.M.I": 3 } }
+  "specialization": {
+    "id": "firewall",
+    "tiers": {
+      "E.M.I": 3,
+      "Running the Gun": 3,
+      "Gunslinger": 3,
+      "Frontline Recovery": 3,
+      "Extracellular Matrix Mesh": 1,
+      "Enriched Magnesium Formula": 5,
+      "Signature Ammo Acquisition": 1,
+      "Signature Weapon Damage": 4,
+      "Group Signature Ammo Acquisition": 1,
+      "Cluster Grenade": 1,
+      "Firestarter": 1,
+      "Striker": 1,
+      "Shock Hardened Frame": 1,
+      "Macromolecular Coverings": 1,
+      "Firewall Tactical Link": 1,
+      "Bull Rush": 1,
+      "Vital Protection": 1,
+      "Fiery Response": 1
+    }
+  }
 }

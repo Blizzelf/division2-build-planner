@@ -252,10 +252,20 @@ describe("referans build katalogla tutarlı", () => {
     expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs);
   });
 
-  it("AR farkının 15'i Sharpshooter E.M.I 3'ten (kullanıcı onayı); kalibrasyonda sadece 0,4 kalır", () => {
+  it("aktif ağaç Firewall (oyun videosu), 165 puanın hepsi harcanmış; AR farkının 15'i E.M.I 3'ten, kalibrasyonda 0,4 kalır", () => {
     const build = Build.parse(buildJson);
-    expect(build.specialization).toEqual({ id: "sharpshooter", tiers: { "E.M.I": 3 } });
-    expect(specSummary(build, catalogGame)!.effects).toEqual([{ stat: "assaultRifleDamage", value: 15 }]);
+    const s = specSummary(build, catalogGame)!;
+    expect(s.spec.id).toBe("firewall");
+    expect(s.points).toBe(165);
+    for (const h of s.hubs) expect(h.used, h.name).toBeLessThanOrEqual(h.budget);
+    expect(s.effects).toEqual(
+      expect.arrayContaining([
+        { stat: "assaultRifleDamage", value: 15 },
+        { stat: "shotgunDamage", value: 15 },
+        { stat: "pistolDamage", value: 15 },
+      ]),
+    );
+    expect(build.weapon.attribute).toEqual({ stat: "accuracy", value: 12 });
     const cal = build.other.find((o) => o.calibrated)!;
     expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")?.value).toBeCloseTo(0.4, 5);
   });

@@ -50,7 +50,7 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
     // 6 core (113.7) + silah expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
-    // Fenris 1 parça (wiki) + silahın AR core'u (div2hub) + Sharpshooter E.M.I 3
+    // Fenris 1 parça (wiki) + silahın AR core'u (div2hub) + Firewall E.M.I 3
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15);
     expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
     expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
