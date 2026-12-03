@@ -56,8 +56,9 @@ Oyun videosundaki Stats sekmesinden (3 Aralık 2026). Golden test bu ekrana gör
 3. **Boş 2 yuva:** Saf DPS için Contractor's Gloves ve Fox's Prayer/Overlord dizlik. Solo dayanıklılık için Deathgrips ve Turmoil.
 4. **Deathgrips:** Dark Zone'a özel named 5.11 Tactical eldiven. DZ'de targeted loot gloves/5.11 iken farmlanır, PvP istemiyorsan Toxic Dark Zone (PvE). DZ vendor'larına haftalık bakılmalı.
 5. **Build incelemesi – yapılacaklar listesi:**
-   - [ ] Göğüs: CHC 8.7 → CHD (recal). CHC 56.0%'a iner (sınırın altına düşer).
-   - [ ] Dizlik: HSD 14.0 → CHD (recal)
+   - [ ] Eldiven: recal'lı CHC 6.0 → CHD 12 (en iyisi, 3 Aralık 2026 hesabı): DPS +%2,5, CHC 58.7, CHD 155.7
+   - [ ] Alternatif: dizlik HSD 14.0 → CHD 12: DPS +%2,1 (HSD 83.2'ye iner)
+   - [ ] ~~Göğüs: CHC 8.7 → CHD~~ artık önerilmiyor: CHC 56.0'a iner, DPS sadece +%0,5
    - [x] Atomize → Entropy oldu (Echo değil)
    - [ ] Paradox ve Echo augment'lerini seviye atlat (hepsi Lv1, ilerleme 0%)
    - [ ] Değerlendir: Memento yerine Striker's Pack (Risk Management). Bunu yaparsan dizliği bir DPS named'ine çevir.
