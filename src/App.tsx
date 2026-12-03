@@ -1,14 +1,40 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import { dps } from "../engine/dps";
 import { AugmentId, Build, GameData, StatKey } from "../engine/schema";
+import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
 import { aggregate, delta } from "../engine/stats";
 
 const game = GameData.parse(gameJson);
 const baseline = Build.parse(buildJson);
-const baseSummary = aggregate(baseline, game);
-const baseDps = dps(baseline, game);
+
+const STORE = "d2bp.builds";
+const readSaved = () => {
+  try {
+    return parseSavedBuilds(localStorage.getItem(STORE));
+  } catch {
+    return [];
+  }
+};
+const writeSaved = (list: Build[]) => {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Sayfa #b=<kod> ile açıldıysa o build yüklenir
+const start = (() => {
+  const code = new URLSearchParams(location.hash.slice(1)).get("b");
+  if (!code) return { build: baseline, message: "" };
+  const b = decodeBuild(code);
+  return b
+    ? { build: b, message: `Bağlantıdaki "${b.name}" açıldı.` }
+    : { build: baseline, message: "Bağlantıdaki build okunamadı. Dosyadaki build açıldı." };
+})();
 
 type Gear = Build["gear"][number];
 type Roll = Gear["attributes"][number];
@@ -111,13 +137,46 @@ function Compare({ label, before, after, digits }: { label: string; before: numb
 }
 
 export default function App() {
-  const [build, setBuild] = useState(baseline);
+  const [build, setBuild] = useState(start.build);
+  const [reference, setReference] = useState(baseline);
+  const [saved, setSaved] = useState(readSaved);
+  const [message, setMessage] = useState(start.message);
   const edit = (fn: (b: Build) => void) =>
     setBuild((prev) => {
       const next = structuredClone(prev);
       fn(next);
       return next;
     });
+
+  const persist = (list: Build[], done: string) => {
+    setSaved(list);
+    setMessage(writeSaved(list) ? done : "Tarayıcı depolaması kapalı. Kayıt sadece bu sekme açıkken durur.");
+  };
+  const exists = saved.some((b) => b.name === build.name);
+  const save = () => persist([...saved.filter((b) => b.name !== build.name), build], `"${build.name}" kaydedildi.`);
+  const remove = (name: string) => {
+    if (!confirm(`"${name}" silinsin mi? Bu geri alınamaz.`)) return;
+    if (reference.name === name && reference !== baseline) setReference(baseline);
+    persist(
+      saved.filter((b) => b.name !== name),
+      `"${name}" silindi.`,
+    );
+  };
+  const share = async () => {
+    const url = `${location.origin}${location.pathname}#b=${encodeBuild(build)}`;
+    history.replaceState(null, "", url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage("Bağlantı kopyalandı. Açan kişi bu build'i görür.");
+    } catch {
+      setMessage("Kopyalanamadı. Bağlantı adres çubuğunda, oradan kopyala.");
+    }
+  };
+
+  const ref = useMemo(() => ({ s: aggregate(reference, game), d: dps(reference, game) }), [reference]);
+  const baseSummary = ref.s;
+  const baseDps = ref.d;
+  const same = JSON.stringify(build) === JSON.stringify(reference);
 
   const now = aggregate(build, game);
   const nowDps = dps(build, game);
@@ -131,9 +190,23 @@ export default function App() {
     <div className="layout">
       <aside className="panel" aria-live="polite">
         <h1>{build.name}</h1>
-        <p className="hint">Sağdaki değerleri değiştir. Fark, kayıtlı build'e göre hesaplanır.</p>
-        <button type="button" disabled={build === baseline} onClick={() => setBuild(baseline)}>
-          Kayıtlı build'e dön
+        <p className="hint">Sağdaki değerleri değiştir. Fark, seçtiğin referans build'e göre hesaplanır.</p>
+        <label className="stack">
+          <span>Referans build</span>
+          <select
+            value={reference === baseline ? "" : reference.name}
+            onChange={(e) => setReference(saved.find((b) => b.name === e.target.value) ?? baseline)}
+          >
+            <option value="">Dosyadaki build</option>
+            {saved.map((b) => (
+              <option key={b.name} value={b.name}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" disabled={same} onClick={() => setBuild(reference)}>
+          Referansa dön
         </button>
 
         <div className="chc">
@@ -159,8 +232,8 @@ export default function App() {
           <thead>
             <tr>
               <th scope="col">Stat</th>
-              <th scope="col">Kayıtlı</th>
-              <th scope="col">Şimdi</th>
+              <th scope="col">Referans</th>
+              <th scope="col">Bu build</th>
               <th scope="col">Fark</th>
             </tr>
           </thead>
@@ -185,6 +258,67 @@ export default function App() {
       </aside>
 
       <main>
+        <section className="card">
+          <header>
+            <span className="slot">Kaydet ve paylaş</span>
+          </header>
+          <div className="actions">
+            <label className="stack name">
+              <span>Build adı</span>
+              <input type="text" value={build.name} onChange={(e) => edit((b) => void (b.name = e.target.value))} />
+            </label>
+            <button type="button" className="primary" disabled={!build.name.trim()} onClick={save}>
+              {exists ? "Üzerine kaydet" : "Kaydet"}
+            </button>
+            <button type="button" onClick={share}>
+              Bağlantıyı kopyala
+            </button>
+          </div>
+          <p className="hint" role="status">
+            {message}
+          </p>
+          {saved.length === 0 ? (
+            <p className="hint">Kayıtlı build yok. Kaydettiklerin bu tarayıcıda durur.</p>
+          ) : (
+            <table className="saved">
+              <thead>
+                <tr>
+                  <th scope="col">Kayıtlı build</th>
+                  <th scope="col">DPS</th>
+                  <th scope="col">
+                    <span className="sr-only">İşlemler</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {saved.map((b) => (
+                  <tr key={b.name}>
+                    <th scope="row">{b.name}</th>
+                    <td>{fmt(dps(b, game).dps, 0)}</td>
+                    <td className="buttons">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBuild(b);
+                          setMessage(`"${b.name}" açıldı.`);
+                        }}
+                      >
+                        Aç
+                      </button>
+                      <button type="button" disabled={reference === b} onClick={() => setReference(b)}>
+                        Referans yap
+                      </button>
+                      <button type="button" onClick={() => remove(b.name)}>
+                        Sil
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
         <section className="card weapon">
           <header>
             <span className="slot">Silah, {w.type}</span>

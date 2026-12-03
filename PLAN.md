@@ -145,8 +145,8 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 | v0.1 | Veri şeması + Striker/Fenris/Memento/St. Elmo verisi, stat toplama, CHC sınır uyarısı, golden test | Bitti |
 | v0.2 | UI: 6 yuva + silah seçimi, attribute düzenleme, recal "what-if" | Bitti (katalog yok, bkz. bölüm 3) |
 | v0.3 | DPS tahmini + Striker stack simülasyonu + augment etkileri (Echo/Paradox/Quantum) | Bitti (değerler tahmin, bkz. bölüm 3) |
-| v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Sırada |
-| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | – |
+| v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Bitti (bkz. 3.1) |
+| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Sırada |
 
 ### 2.8 Açık sorular
 
@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.3 yazıldı. 25 test ve typecheck geçiyor. Git deposu açılmadı. Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 yazıldı. 31 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -168,6 +168,9 @@ v0.1–v0.3 yazıldı. 25 test ve typecheck geçiyor. Git deposu açılmadı. Ko
 - DPS modeli: stack'ler oturduktan sonraki sürekli ateş. Çatışma başındaki tırmanış sayılmıyor.
 - Hasar çarpanı: `1 + CHC×CHD + kafa oranı×HSD` (CHD ve HSD toplanıyor), Striker amplifikasyonu, hedef tipi ve Echo ayrı çarpan.
 - Expertise additive WD havuzunda sayılıyor (2.4.3'teki topluluk modeli).
+- Kayıt: build'ler tarayıcının localStorage'ında (`d2bp.builds`), ada göre; aynı ad üzerine yazar. JSON dosya dışa/içe aktarma yok.
+- Paylaşım: build JSON'u URL-güvenli base64 olarak adresin `#b=` kısmında (~4 KB). Sunucu yok, sıkıştırma yok, sürüm yok: şema değişirse eski bağlantılar açılmaz.
+- Karşılaştırma: ayrı iki sütunlu ekran yerine fark tablosunun referansı seçilebilir (dosyadaki build ya da herhangi bir kayıtlı build).
 
 ### 3.2 Oyundan doğrulanması gereken değerler
 
@@ -195,4 +198,4 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - Memento Kill Confirmed buff'ı, Actum Est şok mermisi
 - Echo, Paradox, Quantum dışındaki augment'ler
 - Out-of-cover hasarı, armor hesabı (prototype expertise +%30 armor saklanıyor ama toplanmıyor)
-- Kaydetme: sayfa yenilenince değişiklikler gider (v0.4)
+- Kaydedilmemiş değişiklik uyarısı: "Aç" düğmesi o anki düzenlemeyi sormadan değiştirir

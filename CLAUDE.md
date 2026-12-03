@@ -12,7 +12,7 @@ Gear, silah, mod ve augment'lerden stat toplamı, sınır uyarısı ve DPS tahmi
 
 ## Yapı
 
-- `engine/` — UI'dan bağımsız saf TS. `schema.ts` (Zod şemaları ve tipler), `stats.ts` (stat toplama, sınır uyarısı, fark), `dps.ts` (stack simülasyonu, DPS). Testler aynı klasörde.
+- `engine/` — UI'dan bağımsız saf TS. `schema.ts` (Zod şemaları ve tipler), `stats.ts` (stat toplama, sınır uyarısı, fark), `dps.ts` (stack simülasyonu, DPS), `share.ts` (bağlantı kodu, kayıt listesi okuma). Testler aynı klasörde.
 - `data/y8/game.json` — sezon verisi: sınırlar, baz stat'lar, gear set ve marka bonusları.
 - `builds/blizzelf-striker.json` — kayıtlı build; aynı zamanda golden test verisi.
 - `src/` — React arayüzü. Hesap yapmaz, sadece `engine/` çağırır.
@@ -25,3 +25,5 @@ Gear, silah, mod ve augment'lerden stat toplamı, sınır uyarısı ve DPS tahmi
 - Golden test (`engine/stats.test.ts`) PLAN.md 1.2'deki stat ekranıyla eşleşmeli. Kalibrasyon değeri değişirse toplam yine tutmalı.
 - Arayüz metni Türkçe, stat adları oyundaki İngilizce haliyle (stat ekranıyla karşılaştırılabilsin). Sayılar `tr-TR` biçiminde.
 - Yüzde değerler her yerde 0–100 olarak saklanır, oran (0–1) olarak değil.
+- Dışarıdan gelen build (bağlantı, localStorage) her zaman Zod şemasından geçer; bozuksa hata fırlatmadan atlanır.
+- `Build` şemasını değiştirmek eski paylaşım bağlantılarını ve tarayıcıdaki kayıtları geçersiz kılar. Yeni alan eklerken `.optional()` ya da varsayılan değer düşün.
