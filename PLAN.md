@@ -201,7 +201,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
 | Kalibrasyon farkı | CHC +25,0, CHD +50,0, Reload Speed +25,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
 | Reload süresi | baz 2,24 sn, efektif 1,40 sn | Baz div2hub kataloğundan. Efektif = baz / (1 + (Weapon Handling + Reload Speed) / 100); stat ekranındaki 1,4 sn ve %60 bonusla tutuyor. Bonusun 25'i Breakdown'da görünmüyor, kalibrasyon kovasında |
-| Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
+| Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner. Elenenler: SHD Ammo Capacity (yedek cephane), Library'deki Magazine Size %12,5 (3. attribute'un üst değeri, pasif değil; St. Elmo'da Accuracy var). İpucu: +%25 hem 70 → 87'yi hem M1911/The Mop 7 → 8'i aşağı yuvarlamayla veriyor; kaynağı bilinmiyor |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
 | Risk Management stack değeri | %0,9 | div2hub gear_talents.csv ile aynı (0,65 → 0,9) |
 | Silah ve gear set kataloğu | `data/div2hub/` | Topluluk verisi; oyundan doğrulanmadı |
@@ -223,6 +223,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - Weapon Damage 129.118 kalibrasyonsuz tutuyor; eski ekrandan farkı dizliğin WD'sinin 21,4 → 20,9 olması.
 - HSD 97,2 = St. Elmo'nun baz HSD'si 55 (div2hub `hsd`) + 8,2 + 14,0 + saat 20. HSD kalibrasyonu kalktı.
 - CHC'deki 5,9 düşüş maskenin CHC'sinin PfE ile değişmesinden. CHC'de listelenmeyen +25 ve CHD'de listelenmeyen +50 (eskiden 76) kaynağı oyunda görünmüyor.
+
+**Tinkering Station Library** (2 oyun videosu, 3 Aralık 2026): silah ve gear attribute'larının en yüksek değerleri ve yetenek metinleri [data/y8/library.md](data/y8/library.md) içinde. Attribute'larda div2hub ile tek fark silah 3. attribute'unda Health Damage (%9,5, div2hub %10). Yeteneklerde 5 sayısal fark var: Soft Spot (%27 / 10 sn, div2hub %19 / 15 sn), Pumped Up (%1, div2hub %1,2), Empathic Resolve (20 sn, div2hub 10 sn), Tech Support (20 sn, div2hub 25 sn), Clutch (yeni mekanik). Arayüz hâlâ div2hub metnini gösteriyor; yetenekler zaten hesaba girmiyor.
 
 **SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
 
