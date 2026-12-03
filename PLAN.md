@@ -209,6 +209,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - St. Elmo's: 3. attribute Accuracy %12, expertise 10 (+%10 Weapon Damage), core'lar AR %15 ve Health Damage %21, mod'lar Conductor Rail (+%15 CHD), Insulated Grip (+%10 Weapon Handling), Overcharged Muzzle (+%15 CHC), Insulated Magazine.
 - Stat ekranının silah bölümü (videodaki an): Weapon Damage 129.118, PvP 51.595, CHC %64,7, CHD %143,7. Bu, 1.2'deki ekrandan (129.540, %70,6, %169,7) farklı; gear değişmiş olabilir. Golden test hâlâ 1.2'ye göre.
 - Paradox augment: Striker's Holster ve Striker's Mask'ta, her biri %1,5, toplam %3.
+- Envanter ekranı: Striker 4/6, 4 prototype parça (expertise 30), exotic çanta ve high-end eldiven (expertise 10); Armor 1,1M, Health 395,0k. Parçaların attribute renkleri 1.1 ile aynı, maske hariç: maskede 1.1'deki iki kırmızı attribute'un biri artık mavi (savunma). Maskedeki CHC 5,9 gittiyse CHC tam 70,6 − 5,9 = 64,7 tutuyor. CHD'deki −26 ve Weapon Damage'daki −422 açıklanamadı; parça detay kartları videoda yok (sadece holster açılıyor), golden test bu yüzden yeniden kurulmadı.
 
 **SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
 
