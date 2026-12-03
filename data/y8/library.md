@@ -2,7 +2,7 @@
 
 Kaynak: kullanıcının 2 oyun videosu (3 Aralık 2026). Library, recalibration ve crafting için çıkarılmış en iyi değerleri tutar; buradaki "Max" o attribute'un alabileceği en yüksek değerdir. **Pasif bonus değildir**: bir değer ancak silah ya da parça o attribute'u taşıyorsa geçerlidir.
 
-Assault Rifles videoda yok (Overview'da açılmamış görünüyor).
+Assault Rifles ayrı bir videodan eklendi (3 Aralık 2026).
 
 ## Silahlar
 
@@ -10,6 +10,7 @@ Core attribute'lar (sınıfa göre):
 
 | Sınıf | Core 1 | Core 2 |
 |---|---|---|
+| Assault Rifles | Assault Rifle Damage %15 | Health Damage %21 |
 | Rifles | Rifle Damage %15 | Critical Hit Damage %34 |
 | Marksman Rifles | Marksman Rifle Damage %15 | Headshot Damage %111 |
 | LMGs | LMG Damage %15 | DMG to target out of cover %12 |
@@ -17,7 +18,7 @@ Core attribute'lar (sınıfa göre):
 | Shotguns | Shotgun Damage %15 | Damage to Armor %12 |
 | Pistols | Pistol Damage %15 | — |
 
-3. attribute (weapon minor) en yüksek değerleri, bütün sınıflarda aynı. Sınıfın core'unda olan stat bu listede yok (Rifle'da CHD, MMR'da HSD, LMG'de DTOC, SMG'de CHC, Shotgun'da Damage to Armor; Pistol 13 attribute'un hepsini taşır):
+3. attribute (weapon minor) en yüksek değerleri, bütün sınıflarda aynı. Sınıfın core'unda olan stat bu listede yok (AR'de Health Damage, Rifle'da CHD, MMR'da HSD, LMG'de DTOC, SMG'de CHC, Shotgun'da Damage to Armor; Pistol 13 attribute'un hepsini taşır):
 
 | Attribute | Max | div2hub `range_max` |
 |---|---|---|
@@ -47,6 +48,48 @@ div2hub ile tek fark Armor'da 170.000 → 170.001 (yuvarlama).
 ## Yetenekler (talents)
 
 Oyundaki metin, sağdaki panelden aynen. "dimmed" = listede gri (henüz Library'de değil); "red" = panel kırmızı, REQUIRES satırlı. Sonda div2hub CSV'leriyle farklar var. Arayüz bu metni [talents.json](talents.json) üzerinden gösterir (div2hub metninin yerine); bu tablo değişirse JSON'u da güncelle.
+
+### Assault Rifles — counter (35/35)
+
+35 talents, hepsi Library'de. Ayrı videodan (3 Aralık 2026). Ortak yeteneklerin metni diğer sınıflarla aynı; yalnız AR'ye özel olanlar: Near Sighted, On Empty, Overflowing (div2hub ile aynı).
+
+| # | Talent | Description (in game) | State |
+|---|---|---|---|
+| 1 | Breadbasket | Landing body shots adds a stack of bonus +55% headshot damage to the next headshot for 10s. Max stack is 3. |  |
+| 2 | Killer | Killing an enemy with a critical hit grants +70% critical hit damage for 10s. |  |
+| 3 | Preservation | Killing an enemy repairs 10% armor over 5s. Headshot kills improve the repair by an additional 10%. |  |
+| 4 | Optimist | Weapon damage is increased by +3.5% for every 10% ammo missing from the magazine. |  |
+| 5 | Strained | Gain +10% critical hit damage for every 0.5s you are firing. Stacks up to 5 times. |  |
+| 6 | Close & Personal | Killing a target within 7m grants +30% weapon damage for 10s. |  |
+| 7 | Fast Hands | Critical hits add a stack of 3% reload speed bonus. Max stack is 40. |  |
+| 8 | Sadist | Amplifies weapon damage by 30% to bleeding enemies. After 4 kills, applies bleed to the next enemy you hit. |  |
+| 9 | Vindictive | Killing an enemy with a status effect applied grants you and all allies within 15m 16% critical hit chance and 16% critical hit damage for 20s. |  |
+| 10 | Ranger | Amplifies weapon damage by 2% for every 4m you are away from your target. |  |
+| 11 | Steady Handed | Hits grant a stack of +1% Accuracy and Stability. At 100 stacks, consumes them to refill the magazine. |  |
+| 12 | Spike | Headshots grant +20% skill damage for 15s. |  |
+| 13 | Eyeless | Amplifies weapon damage by 30% to blinded enemies. After 4 kills, applies blind to the next enemy you hit. |  |
+| 14 | Ignited | Amplifies weapon damage by 25% to burning enemies. After 4 kills, applies burn to the next enemy you hit. |  |
+| 15 | Perpetuation | Headshots grant +75% status effect damage and duration to the next status effect you apply. Cooldown: 20s |  |
+| 16 | Reformation | Headshots grant +60% skill repair for 15s. |  |
+| 17 | In Sync | Hitting an enemy grants +15% skill damage for 5s. Using a non-shield skill or damaging an enemy with a skill grants +15% weapon damage for 5s. Damage increases are doubled while both buffs are active at the same time. |  |
+| 18 | Future Perfect | Weapon kills grant +1 skill tier for 15s. Stacks up to 3 times. Weapon kills at skill tier 6 grant overcharge for 15s. Overcharge cooldown: 90s |  |
+| 19 | Flatline | Amplifies weapon damage by 15% to pulsed enemies. After 4 kills, applies pulse to the next enemy you hit. |  |
+| 20 | Sledgehammer | Dealing damage with a grenade applies a mark on target. Targets with mark will take 15% more damage to armor from the agent that applied the mark and have a -20% movement speed. Mark will disappear after 10 seconds. |  |
+| 21 | Thunder Strike | Amplifies weapon damage by 30% to shocked enemies. After 4 kills, applies shock to the next enemy you hit. |  |
+| 22 | Pressure Point | Amplifies weapon damage by 15% to enemies under Status Effects. |  |
+| 23 | Streamline | Increase Weapon Damage by 42% when no Skills are on cooldown. |  |
+| 24 | Soft Spot | Destroying a Weakpoint grants +27% Weapon Damage for 10s. |  |
+| 25 | Head Scratcher | Amplifies weapon damage by 30% to confused enemies. After 4 kills, applies Confuse to the next enemy you hit. |  |
+| 26 | Immobilize | Amplifies weapon damage by 20% to ensnared enemies. After 4 kills, applies Ensnare to the next enemy you hit. |  |
+| 27 | Technophobia | Deal +30% Amplified Damage to Skill Proxies and Mechanical Enemies. |  |
+| 28 | Near Sighted | Receive +80% stability at the cost of -35% optimal range. |  |
+| 29 | Measured | The top half of the magazine has 25% rate of fire and -25% weapon damage. The bottom half of the magazine has -18% rate of fire and 30% total weapon damage. |  |
+| 30 | On Empty | Reloading from empty grants +60% weapon handling for 10s. |  |
+| 31 | Stabilize | Firing your weapon increases Weapon Accuracy by 1% and Weapon Stability by 1% per shot, up to 60%. If you stop firing, the bonuses reset after 4 seconds. |  |
+| 32 | Overflowing | Every 3 reloads from empty increases your base magazine capacity by 100%. |  |
+| 33 | Back and Forth | Swapping to this weapon grants +10% Rate of Fire and +9% Weapon Damage for 10s. Swapping from this weapon grants +5% Rate of Fire and +4.5% Weapon Damage for 10s. Receiving one of the bonus groups will remove the other if it's still active. Two instances of this Talent will not function at the same time. |  |
+| 34 | Precision Strike | Killing enemies farther than 20m builds up stacks. Max stack is 3. Hitting an enemy within 20m will use all stacks to provide +20% Amplified Damage to enemies within 20m for 5s. |  |
+| 35 | Boiling Point | The first 53% of your magazine will have -100% Critical Hit Chance. The rest will have 100%. |  |
 
 ### Rifles — counter (31/34 at start, 33/34 after the player extracted two internals)
 

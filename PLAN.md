@@ -224,7 +224,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - HSD 97,2 = St. Elmo'nun baz HSD'si 55 (div2hub `hsd`) + 8,2 + 14,0 + saat 20. HSD kalibrasyonu kalktı.
 - CHC'deki 5,9 düşüş maskenin CHC'sinin PfE ile değişmesinden. CHC'de listelenmeyen +25 ve CHD'de listelenmeyen +50 (eskiden 76) kaynağı oyunda görünmüyor.
 
-**Tinkering Station Library** (2 oyun videosu, 3 Aralık 2026): silah ve gear attribute'larının en yüksek değerleri ve yetenek metinleri [data/y8/library.md](data/y8/library.md) içinde. Attribute'larda div2hub ile tek fark silah 3. attribute'unda Health Damage (%9,5, div2hub %10). Yeteneklerde 5 sayısal fark var: Soft Spot (%27 / 10 sn, div2hub %19 / 15 sn), Pumped Up (%1, div2hub %1,2), Empathic Resolve (20 sn, div2hub 10 sn), Tech Support (20 sn, div2hub 25 sn), Clutch (yeni mekanik). Oyunda okunan 95 yeteneğin metni arayüzde div2hub metninin yerine geçer (`data/y8/talents.json`); yetenekler hâlâ hesaba girmiyor.
+**Tinkering Station Library** (2 oyun videosu, 3 Aralık 2026): silah ve gear attribute'larının en yüksek değerleri ve yetenek metinleri [data/y8/library.md](data/y8/library.md) içinde. Attribute'larda div2hub ile tek fark silah 3. attribute'unda Health Damage (%9,5, div2hub %10). Yeteneklerde 5 sayısal fark var: Soft Spot (%27 / 10 sn, div2hub %19 / 15 sn), Pumped Up (%1, div2hub %1,2), Empathic Resolve (20 sn, div2hub 10 sn), Tech Support (20 sn, div2hub 25 sn), Clutch (yeni mekanik). Oyunda okunan 98 yeteneğin metni (AR sayfası dahil) arayüzde div2hub metninin yerine geçer (`data/y8/talents.json`); yetenekler hâlâ hesaba girmiyor.
 
 **SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
 
