@@ -10,7 +10,7 @@
       "core": [{ "type": "weaponDamage", "value": 21.1 }],
       "attributes": [
         { "stat": "criticalHitDamage", "value": 16.9 },
-        { "stat": "criticalHitChance", "value": 5.9 }
+        { "stat": "protectionFromElites", "value": 12.0 }
       ],
       "augment": { "id": "paradox", "level": 1, "value": 1.5 },
       "expertise": 30
@@ -47,9 +47,9 @@
       "slot": "kneepads",
       "rarity": "prototype",
       "gearSet": "striker",
-      "core": [{ "type": "weaponDamage", "value": 21.4 }],
-      "attributes": [{ "stat": "headshotDamage", "value": 13.7 }],
-      "augment": { "id": "atomize", "level": 1 },
+      "core": [{ "type": "weaponDamage", "value": 20.9 }],
+      "attributes": [{ "stat": "headshotDamage", "value": 14.0 }],
+      "augment": { "id": "entropy", "level": 1 },
       "expertise": 30
     },
     {
@@ -74,7 +74,7 @@
         { "type": "armor", "value": 170000 },
         { "type": "skillTier", "value": 1 }
       ],
-      "attributes": [{ "stat": "protectionFromElites", "value": 12.0 }],
+      "attributes": [],
       "talent": "Kill Confirmed"
     }
   ],
@@ -99,7 +99,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'ten (aktif ağaç Firewall, 165/165; oyun videosundan doğrulandı, 3 Aralık 2026), 0,4 kalibrasyon kovasında. 3. attribute Accuracy %12 oyundaki silah kartından. rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
+    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). Stat ekranındaki 129.118, WD 133,2 + AR 42 (Fenris 12, core 15, Firewall E.M.I 3 15) ile kalibrasyonsuz tutuyor (oyun videosu, 3 Aralık 2026). 3. attribute Accuracy %12 oyundaki silah kartından. rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
@@ -127,13 +127,16 @@
       ]
     },
     {
-      "source": "Kalibrasyon (bilinmeyen: gear mod'ları, AR baz HSD)",
+      "source": "St. Elmo's baz Headshot Damage (div2hub hsd sütunu; stat ekranı Breakdown toplamıyla doğrulandı)",
+      "verified": true,
+      "stats": [{ "stat": "headshotDamage", "value": 55 }]
+    },
+    {
+      "source": "Kalibrasyon (stat ekranının Breakdown listesinde görünmeyen kısım)",
       "calibrated": true,
       "stats": [
-        { "stat": "assaultRifleDamage", "value": 0.4 },
         { "stat": "criticalHitChance", "value": 25.0 },
-        { "stat": "criticalHitDamage", "value": 76.0 },
-        { "stat": "headshotDamage", "value": 41.3 }
+        { "stat": "criticalHitDamage", "value": 50.0 }
       ]
     }
   ],

@@ -12,32 +12,42 @@
 
 ### 1.1 Mevcut gear
 
+Oyun videosundaki parça kartlarından (3 Aralık 2026). İlk yazımdan farkı: maskede CHC 5.9 yerine PfE 12.0, dizlik WD 21.4 → 20.9 ve HSD 13.7 → 14.0, dizlik augment'i Atomize → Entropy, Memento'da PfE yok.
+
 | Yuva | Parça | Augment | Core | Attribute'lar |
 |---|---|---|---|---|
-| Maske | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9, CHC 5.9 |
+| Maske | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9, PfE 12.0 |
 | Göğüs | Striker's Harness (Prototype) – Press the Advantage | Quantum Lv1 | WD 20.2 | CHC 8.7, PfE 12.0 |
 | Holster | Striker's Holster (Prototype) | Paradox Lv1 | WD 21.0 | CHD 16.8 |
-| Dizlik | Striker's Kneepads (Prototype) | Atomize Lv1 | WD 21.4 | HSD 13.7 |
+| Dizlik | Striker's Kneepads (Prototype) | Entropy Lv1 | WD 20.9 | HSD 14.0 |
 | Eldiven | Tassar Fist Enhancers (Fenris Group AB, High-End) | – | WD 15.0 | CHC 6.0 (recal), HSD 8.2 |
-| Çanta | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | PfE 12.0 |
+| Çanta | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | – (gear mod yuvası boş) |
 
-- Prototype parçalarda Expertise: +30% Armor
-- Silah: St. Elmo's Engine (Exotic AR, Actum Est), expertise +10% WD
+- Prototype parçalarda Expertise: +30% Armor; eldiven ve çantada +10% Armor
+- Prototype parça kartlarında gear mod yuvası görünmüyor
+- Silah: St. Elmo's Engine (Exotic AR, Actum Est), expertise +10% WD, 3. attribute Accuracy 12%
   - Mod'lar: Conductor Rail (+15% CHD), Insulated Magazine (+40), Insulated Grip (+10% Weapon Handling), Overcharged Muzzle (+15% CHC)
-  - 977 RPM, 87 mermi şarjör
+  - 977 RPM, 87 mermi şarjör, reload 1.4 sn (Reload Speed Bonus 60%)
+- Specialization: Firewall (aktif), 165/165
 
 ### 1.2 Oyun içi stat ekranı (St. Elmo's Engine)
 
-| Stat | Değer |
-|---|---|
-| Weapon Damage | 129,540 |
-| PvP Weapon Damage | 51,764 |
-| Critical Hit Chance | 70.6% (sınır 60%, yaklaşık 10.6% boşa gidiyor) |
-| Critical Hit Damage | 169.7% |
-| Headshot Damage | 83.2% |
-| Armor Damage | 0.0% |
-| Health Damage | 21.0% |
-| Armor / Health | 893.6k / 335.3k |
+Oyun videosundaki Stats sekmesinden (3 Aralık 2026). Golden test bu ekrana göre.
+
+| Stat | Değer | Breakdown'daki kaynaklar |
+|---|---|---|
+| Weapon Damage | 129,118 | 6 core, saat, St. Elmo AR core, E.M.I 3, Fenris |
+| PvP Weapon Damage | 51,595 | |
+| Critical Hit Chance | 64.7% (sınır 60%, 4.7% boşa) | Eldiven, göğüs, Overcharged Muzzle, saat (toplam 39.7; 25'i listede yok) |
+| Critical Hit Damage | 143.7% | Holster, maske, Conductor Rail, saat (toplam 68.7; baz 25 dışında 50'si listede yok) |
+| Headshot Damage | 97.2% | Eldiven, dizlik, saat + silahın baz HSD'si 55 |
+| Armor Damage | 0.0% | |
+| Health Damage | 21.0% | St. Elmo |
+| Reload Time / Reload Speed Bonus | 1.4 sn / 60.0% | Insulated Grip, Striker 2 parça, saat |
+| Accuracy / Stability / Weapon Handling | 47.0% / 35.0% / 25.0% | |
+| Armor / Health | 1.1M / 395.0k | |
+
+İlk yazımdaki eski ekran: WD 129,540, CHC 70.6%, CHD 169.7%, HSD 83.2%, Armor/Health 893.6k / 335.3k.
 
 ### 1.3 Konuşulanlar ve verilen kararlar
 
@@ -46,9 +56,9 @@
 3. **Boş 2 yuva:** Saf DPS için Contractor's Gloves ve Fox's Prayer/Overlord dizlik. Solo dayanıklılık için Deathgrips ve Turmoil.
 4. **Deathgrips:** Dark Zone'a özel named 5.11 Tactical eldiven. DZ'de targeted loot gloves/5.11 iken farmlanır, PvP istemiyorsan Toxic Dark Zone (PvE). DZ vendor'larına haftalık bakılmalı.
 5. **Build incelemesi – yapılacaklar listesi:**
-   - [ ] Göğüs: CHC 8.7 → CHD (recal). CHC yaklaşık 61.9%'a iner.
-   - [ ] Dizlik: HSD 13.7 → CHD (recal)
-   - [ ] Atomize → Echo (reroll)
+   - [ ] Göğüs: CHC 8.7 → CHD (recal). CHC 56.0%'a iner (sınırın altına düşer).
+   - [ ] Dizlik: HSD 14.0 → CHD (recal)
+   - [x] Atomize → Entropy oldu (Echo değil)
    - [ ] Paradox ve Echo augment'lerini seviye atlat (hepsi Lv1, ilerleme 0%)
    - [ ] Değerlendir: Memento yerine Striker's Pack (Risk Management). Bunu yaparsan dizliği bir DPS named'ine çevir.
    - [ ] Hedef: CHD ~195–200%, CHC 60% sınırında
@@ -129,8 +139,8 @@ type AugmentId = "echo" | "paradox" | "quantum" | "amalgam" | "trapper" | "entro
 ### 2.5 Doğrulama (golden test)
 
 Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değerler oyun içi stat ekranıyla eşleşmeli:
-- CHC 70.6%, CHD 169.7%, HSD 83.2%, Health Damage 21.0%, Weapon Damage 129,540
-- Specialization/SHD watch katkıları bilinmiyor. Fark çıkarsa buradan kalibre et.
+- CHC 64.7%, CHD 143.7%, HSD 97.2%, Health Damage 21.0%, Weapon Damage 129,118 (1.2'deki güncel ekran)
+- Fark çıkarsa buradan kalibre et.
 
 ### 2.6 Veri kaynakları
 
@@ -166,7 +176,7 @@ v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear par
 - Parçalar build dosyasının içinde duruyor (`builds/blizzelf-striker.json`). Her gear kartında katalogdan parça seçilebiliyor (yuva başına Exotic / Named / Gear Set / High-End grupları, 519 parça). Seçince parça tamamen değişir: core markanın/setin varsayılan core'u, üst değerde; sabit attribute'lar (named, exotic) üst değerde ya da katalogdaki kilitli değerde; seçilebilir attribute'lar boş gelir ("Attribute ekle" ile girilir); expertise, augment ve gear mod'u sıfırlanır. Katalogdaki marka adları wiki adlarına aksansız önek eşleşmesiyle bağlanır ("Golan Gear Ltd" → Golan Gear); bonussuz "Improvised" markası bağlanmaz.
 - Gear mod'u: mod yuvası olan parçada (katalogdaki `mod_N` sütunu; maske, göğüs, çanta ve Improvised eldiven/holster/dizlik) 17 mod'dan biri seçilir (`gear/gear_mods.csv`, Offensive / Defensive / Skill grupları). Seçilen mod üst değerinde gelir (CHC 6, CHD 12, HSD 10...), değer elle düzeltilebilir. Elle yazılmış parçada mod yuvası bilgisi yoksa maske/göğüs/çanta varsayılır. Status direnç mod'ları için 7 direnç stat'ı ve Incoming Repairs eklendi; bunlar sadece toplanır, DPS'e girmez.
 - Katalog kaynağı: [div2hub/game-data](https://github.com/div2hub/game-data) (CC BY 4.0, 3 Aralık 2026'da bulundu). CSV'ler `data/div2hub/` altına sabit bir commit'ten değiştirilmeden kopyalanıyor (`npm run data:sync`), çeviri `engine/catalog.ts`'te. Silah seçici 291 silahı (hasarsız Cooler hariç) yükler: baz hasar, RPM, şarjör, reload, sabit core'lar üst değerinde, sabit mod'lar. Seçilebilir mod yuvaları (Optics, Magazine, Muzzle, Underbarrel) silahın uyumlu tipine göre süzülmüş listeden seçilir (`weapons/weapon_mods.csv`, 91 mod; negatif stat'larıyla). Takılı mod `weapon.modSlots` içinde adı ve stat'larıyla saklanır. Elle girilen mod satırları ("Mod ekle") ayrıca durur. 3. attribute: 8 named silahta katalogdaki sabit değeriyle gelir; diğerlerinde boş gelir ve 11 seçenekten biri üst değerinde seçilir (`attributes.csv`, weapon-minor; DTOC ve swap speed modelde yok). Sabit attribute arayüzde kilitli değil, elle değiştirilebilir. Gear setler: Striker elle yazılan haliyle kalır, diğer 29 set katalogdan eklenir; 2 ve 3 parça stat bonusları sayılır, 4 parça yetenekleri sayılmaz. Modelde karşılığı olmayan stat'lar (DTOC, swap speed, shield health vb.) atlanır.
-- St. Elmo's referans build'i katalogla hizalandı: baz hasar 52.722,8 (kalibre) → 46.917,5, reload 2,4 (tahmin) → 2,24, AR Damage core %15 eklendi. 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'e taşındı (aşağıdaki specialization maddesi), %0,4 kalibrasyon kovasında.
+- St. Elmo's referans build'i katalogla hizalandı: baz hasar 52.722,8 (kalibre) → 46.917,5, reload 2,4 (tahmin) → 2,24, AR Damage core %15 eklendi. Güncel stat ekranındaki 129.118, WD 133,2 + AR 42 (Fenris 12, core 15, E.M.I 3 15) ile kalibrasyonsuz tutuyor.
 - Augment seviye tablosu bilinmediği için augment değeri parçanın üstünde elle girilen yüzde (`augment.value`).
 - DPS modeli: stack'ler oturduktan sonraki sürekli ateş. Çatışma başındaki tırmanış sayılmıyor.
 - Hasar çarpanı: `1 + CHC×CHD + kafa oranı×HSD` (CHD ve HSD toplanıyor), Striker amplifikasyonu, hedef tipi ve Echo ayrı çarpan.
@@ -177,7 +187,7 @@ v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear par
 - Marka verisi: 37 markanın 1/2/3 parça bonusu thedivision.fandom.com/wiki/Brand_Sets tablosundan (3 Aralık 2026). Tablo güncel görünüyor (2026 markaları var) ve eski, hafızadaki değerlerden farklı; hafıza yerine wiki kullanıldı. Fenris bu yüzden %10 → %12 AR hasarı oldu ve baz hasar yeniden kalibre edildi.
 - Yeni stat'ların çoğu (skill, armor, direnç) sadece toplanıp gösteriliyor. DPS'e giren tek yenisi şarjör yüzdesi.
 - Oyun modu: `assumptions.mode`. Raid, Incursion, Dark Zone ve Conflict'te augment'ler DPS'e sayılmıyor (1.3'teki bilgi). Başka mod etkisi (PvP hasar çarpanı vb.) yok.
-- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'in specialization'ı oyun videosundan girildi (3 Aralık 2026): aktif ağaç Firewall, 165/165, bütün düğümleri tam (bkz. 3.3). AR kalibrasyonu %15,4'ten %0,4'e indi (E.M.I 3). Golden test artık katalogla (`catalogGame`) birlikte koşuyor.
+- Specialization: div2hub'daki 6 ağaç bağlandı (`Build.specialization`: ağaç kimliği ve düğüm adı → kademe; isteğe bağlı alan, eski bağlantılar açılır). Kademe seçilir, puan 165 sınırına ve hub bütçelerine göre sayılır, aşılırsa kırmızı yazar. Sadece "Increases <Stat> by N%" cümleleri stat'a eklenir (silah türü hasarları, stability vb.); koşullu cümleler ("... with Rifles and Marksman Rifles") ve item düğümleri sadece metin. Ağaç sırası (üst düğüm alınmadan alt düğüm) kontrol edilmiyor. Örnek build'in specialization'ı oyun videosundan girildi (3 Aralık 2026): aktif ağaç Firewall, 165/165, bütün düğümleri tam (bkz. 3.3). Golden test artık katalogla (`catalogGame`) birlikte koşuyor.
 - SHD Watch ayrı bir özellik olmadı; aynı düzenlenebilir kaynaklardan biri olarak kaldı.
 
 ### 3.2 Oyundan doğrulanması gereken değerler
@@ -189,8 +199,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's baz hasar | 46.917,5 | div2hub kataloğu |
 | Fenris 1 parça AR hasarı | %12 | Wiki. Eldivenin marka satırından bakılabilir |
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
-| Maske/göğüs/çanta gear mod'ları | girilmedi | – |
-| Kalibrasyon farkı | AR +0,4, CHC +25,0, CHD +76,0, HSD +41,3 | Stat ekranı − bilinen kaynaklar. Specialization ve 3. attribute artık oyundan geldi ve CHC/CHD/HSD vermiyor; kalan fark gear mod'ları ve yukarıdaki stat ekranı değerinin eskimesi olabilir |
+| Kalibrasyon farkı | CHC +25,0, CHD +50,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
 | Reload süresi | 2,24 sn | div2hub kataloğu |
 | Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
@@ -207,9 +216,13 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - Aktif ağaç Firewall (hub'ında onay işareti). Altı ağacın hepsi 165/165, kullanılmayan puan 0.
 - Firewall'da alınan silah düğümleri: E.M.I 3 (%15 AR), Running the Gun 3 (%15 Shotgun), Gunslinger 3 (%15 Pistol). This is my Rifle, Depleted Rounds, Onslaught, Spray and Pray alınmamış. Diğer bütün düğümler "Fully upgraded"; maliyetleri katalogla toplam 165 tutuyor. Ağaçta katalogda olmayan bir item düğümü daha var: Tactical Short Grip.
 - St. Elmo's: 3. attribute Accuracy %12, expertise 10 (+%10 Weapon Damage), core'lar AR %15 ve Health Damage %21, mod'lar Conductor Rail (+%15 CHD), Insulated Grip (+%10 Weapon Handling), Overcharged Muzzle (+%15 CHC), Insulated Magazine.
-- Stat ekranının silah bölümü (videodaki an): Weapon Damage 129.118, PvP 51.595, CHC %64,7, CHD %143,7. Bu, 1.2'deki ekrandan (129.540, %70,6, %169,7) farklı; gear değişmiş olabilir. Golden test hâlâ 1.2'ye göre.
 - Paradox augment: Striker's Holster ve Striker's Mask'ta, her biri %1,5, toplam %3.
-- Envanter ekranı: Striker 4/6, 4 prototype parça (expertise 30), exotic çanta ve high-end eldiven (expertise 10); Armor 1,1M, Health 395,0k. Parçaların attribute renkleri 1.1 ile aynı, maske hariç: maskede 1.1'deki iki kırmızı attribute'un biri artık mavi (savunma). Maskedeki CHC 5,9 gittiyse CHC tam 70,6 − 5,9 = 64,7 tutuyor. CHD'deki −26 ve Weapon Damage'daki −422 açıklanamadı; parça detay kartları videoda yok (sadece holster açılıyor), golden test bu yüzden yeniden kurulmadı.
+
+**Gear kartları ve Stats sekmesi** (2 oyun videosu daha, 3 Aralık 2026): 6 parçanın kartı ve Stats sekmesinin silah bölümü Breakdown'larıyla okundu; 1.1 ve 1.2 bu videolara göre yazıldı, golden test yeniden kuruldu.
+
+- Weapon Damage 129.118 kalibrasyonsuz tutuyor; eski ekrandan farkı dizliğin WD'sinin 21,4 → 20,9 olması.
+- HSD 97,2 = St. Elmo'nun baz HSD'si 55 (div2hub `hsd`) + 8,2 + 14,0 + saat 20. HSD kalibrasyonu kalktı.
+- CHC'deki 5,9 düşüş maskenin CHC'sinin PfE ile değişmesinden. CHC'de listelenmeyen +25 ve CHD'de listelenmeyen +50 (eskiden 76) kaynağı oyunda görünmüyor.
 
 **SHD Watch** (oyun içi ekran videosu, 3 Aralık 2026; SHD seviye 1161, her stat 50/50, Scavenging 240 puan):
 

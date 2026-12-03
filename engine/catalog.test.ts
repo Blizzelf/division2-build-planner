@@ -252,7 +252,7 @@ describe("referans build katalogla tutarlı", () => {
     expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs);
   });
 
-  it("aktif ağaç Firewall (oyun videosu), 165 puanın hepsi harcanmış; AR farkının 15'i E.M.I 3'ten, kalibrasyonda 0,4 kalır", () => {
+  it("aktif ağaç Firewall (oyun videosu), 165 puanın hepsi harcanmış; AR'nin 15'i E.M.I 3'ten, kalibrasyonda AR kalmaz", () => {
     const build = Build.parse(buildJson);
     const s = specSummary(build, catalogGame)!;
     expect(s.spec.id).toBe("firewall");
@@ -267,7 +267,7 @@ describe("referans build katalogla tutarlı", () => {
     );
     expect(build.weapon.attribute).toEqual({ stat: "accuracy", value: 12 });
     const cal = build.other.find((o) => o.calibrated)!;
-    expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")?.value).toBeCloseTo(0.4, 5);
+    expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")).toBeUndefined();
   });
 });
 

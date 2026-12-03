@@ -11,9 +11,9 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
   const r = aggregate(build, game);
 
   it("yüzde stat'lar stat ekranıyla eşleşir", () => {
-    expect(r.totals.criticalHitChance).toBeCloseTo(70.6, 5);
-    expect(r.totals.criticalHitDamage).toBeCloseTo(169.7, 5);
-    expect(r.totals.headshotDamage).toBeCloseTo(83.2, 5);
+    expect(r.totals.criticalHitChance).toBeCloseTo(64.7, 5);
+    expect(r.totals.criticalHitDamage).toBeCloseTo(143.7, 5);
+    expect(r.totals.headshotDamage).toBeCloseTo(97.2, 5);
     expect(r.totals.healthDamage).toBeCloseTo(21.0, 5);
   });
 
@@ -26,8 +26,8 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
     expect(r.totals.health).toBe(34830);
   });
 
-  it("silah hasarı 129.540 (baz hasar div2hub, fark kalibrasyon kovasında, ±%0,01)", () => {
-    expect(Math.abs(r.weapon.damage - 129540)).toBeLessThan(13);
+  it("silah hasarı 129.118 (baz hasar div2hub, fark kalibrasyon kovasında, ±%0,01)", () => {
+    expect(Math.abs(r.weapon.damage - 129118)).toBeLessThan(13);
   });
 
   it("RPM 977 (850 baz + Striker 3 parça %15)", () => {
@@ -37,7 +37,7 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
   it("CHC sınırı aşılınca boşa giden miktarı uyarır", () => {
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toMatchObject({ stat: "criticalHitChance", cap: 60 });
-    expect(r.warnings[0].wasted).toBeCloseTo(10.6, 5);
+    expect(r.warnings[0].wasted).toBeCloseTo(4.7, 5);
   });
 });
 
@@ -45,11 +45,11 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
   const r = aggregate({ ...build, other: [] }, game);
 
   it("gear + silah mod'ları + set/brand bonusları", () => {
-    expect(r.totals.criticalHitChance).toBeCloseTo(5.9 + 8.7 + 6.0 + 15, 5);
+    expect(r.totals.criticalHitChance).toBeCloseTo(8.7 + 6.0 + 15, 5);
     expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15, 5);
-    expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
-    // 6 core (113.7) + silah expertise 10
-    expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
+    expect(r.totals.headshotDamage).toBeCloseTo(14.0 + 8.2, 5);
+    // 6 core (113.2) + silah expertise 10
+    expect(r.totals.weaponDamage).toBeCloseTo(123.2, 5);
     // Fenris 1 parça (wiki) + silahın AR core'u (div2hub) + Firewall E.M.I 3
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15);
     expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
@@ -122,10 +122,10 @@ describe("what-if: göğüs CHC 8.7 → CHD (PLAN.md 1.3 madde 5)", () => {
   const d = delta(before, after);
   const row = (stat: string) => d.stats.find((s) => s.stat === stat)!;
 
-  it("CHC 61.9'a iner, CHD 178.4'e çıkar", () => {
-    expect(row("criticalHitChance").after).toBeCloseTo(61.9, 5);
+  it("CHC 56.0'a iner, CHD 152.4'e çıkar", () => {
+    expect(row("criticalHitChance").after).toBeCloseTo(56.0, 5);
     expect(row("criticalHitChance").delta).toBeCloseTo(-8.7, 5);
-    expect(row("criticalHitDamage").after).toBeCloseTo(178.4, 5);
+    expect(row("criticalHitDamage").after).toBeCloseTo(152.4, 5);
     expect(row("criticalHitDamage").delta).toBeCloseTo(8.7, 5);
   });
 

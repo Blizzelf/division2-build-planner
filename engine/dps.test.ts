@@ -50,7 +50,7 @@ describe("dps", () => {
     expect(r.magazine).toBe(87);
     expect(r.maxStacks).toBe(200);
     expect(r.perStack).toBe(0.65);
-    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.697);
+    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.437);
     expect(r.bulletDamage).toBeCloseTo(bullet, 3);
     expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + clean.weapon.reloadSec), 3);
   });
@@ -61,7 +61,7 @@ describe("dps", () => {
       b.assumptions = { accuracy: 100, headshotRate: 50, healthShare: 100 };
     });
     const ratio = dps(b, game).bulletDamage / dps(clean, game).bulletDamage;
-    expect(ratio).toBeCloseTo(((1 + 0.6 * 1.697 + 0.5 * 0.832) * 1.21) / (1 + 0.6 * 1.697), 5);
+    expect(ratio).toBeCloseTo(((1 + 0.6 * 1.437 + 0.5 * 0.972) * 1.21) / (1 + 0.6 * 1.437), 5);
   });
 
   it("sınırın altındaki CHC olduğu gibi kullanılır", () => {
@@ -71,7 +71,7 @@ describe("dps", () => {
       b.other = [];
     });
     const r = dps(b, game);
-    const expected = aggregate(b, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.356 * 0.737);
+    const expected = aggregate(b, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.297 * 0.737);
     expect(r.bulletDamage).toBeCloseTo(expected, 3);
   });
 
