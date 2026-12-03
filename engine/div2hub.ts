@@ -3,6 +3,7 @@ import attributes from "../data/div2hub/attributes.csv?raw";
 import backpacks from "../data/div2hub/gear/backpacks.csv?raw";
 import brand_sets from "../data/div2hub/gear/brand_sets.csv?raw";
 import chests from "../data/div2hub/gear/chests.csv?raw";
+import gear_mods from "../data/div2hub/gear/gear_mods.csv?raw";
 import gear_sets from "../data/div2hub/gear/gear_sets.csv?raw";
 import gear_talents from "../data/div2hub/gear/gear_talents.csv?raw";
 import gloves from "../data/div2hub/gear/gloves.csv?raw";
@@ -27,11 +28,12 @@ import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
-import { readGear, readGearSets, readSpecializations, readTalents, readWeapons, withCatalogSets } from "./catalog";
+import { readGear, readGearMods, readGearSets, readSpecializations, readTalents, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogSets = readGearSets(gear_sets);
+export const catalogGearMods = readGearMods(gear_mods);
 // Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
 export const catalogTalents = { ...readTalents(gear_talents), ...readTalents(weapon_talents) };
 // Oyun verisi + katalogdaki 29 set ve 6 specialization ağacı; arayüz bunu kullanır

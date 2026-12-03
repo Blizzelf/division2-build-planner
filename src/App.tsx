@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame as game, catalogGear, catalogTalents, catalogWeapons } from "../engine/div2hub";
+import { catalogGame as game, catalogGear, catalogGearMods, catalogTalents, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
 import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
@@ -72,6 +72,14 @@ const LABEL: Record<StatKey, string> = {
   hazardProtection: "Hazard Protection",
   explosiveResistance: "Explosive Resistance",
   pulseResistance: "Pulse Resistance",
+  burnResistance: "Burn Resistance",
+  bleedResistance: "Bleed Resistance",
+  shockResistance: "Shock Resistance",
+  disruptResistance: "Disrupt Resistance",
+  blindDeafResistance: "Blind/Deaf Resistance",
+  disorientResistance: "Disorient Resistance",
+  ensnareResistance: "Ensnare Resistance",
+  incomingRepairs: "Incoming Repairs",
   threat: "Threat",
   explosiveDamage: "Explosive Damage",
   statusEffects: "Status Effects",
@@ -121,6 +129,13 @@ function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: 
     </select>
   );
 }
+
+const MOD_GROUPS: [string, string][] = [
+  ["offensive", "Offensive"],
+  ["defensive", "Defensive"],
+  ["skill", "Skill"],
+];
+const MOD_SLOTS = new Set<Gear["slot"]>(["mask", "chest", "backpack"]);
 
 const fmt = (n: number, digits: number) =>
   n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -576,6 +591,33 @@ export default function App() {
                     Attribute ekle
                   </button>
                 </div>
+                {(g.modSlot ?? MOD_SLOTS.has(slot)) && (
+                  <div className="row augment">
+                    <select
+                      aria-label={`${slotName} gear mod`}
+                      value={g.mod?.stat ?? ""}
+                      onChange={(e) =>
+                        edit((b) => {
+                          const m = catalogGearMods.find((m) => m.roll.stat === e.target.value);
+                          if (m) b.gear[i].mod = { ...m.roll };
+                          else delete b.gear[i].mod;
+                        })
+                      }
+                    >
+                      <option value="">Gear mod yok</option>
+                      {MOD_GROUPS.map(([cat, name]) => (
+                        <optgroup key={cat} label={name}>
+                          {catalogGearMods.map(
+                            (m) => m.category === cat && <option key={m.roll.stat} value={m.roll.stat}>{effect(m.roll)}</option>,
+                          )}
+                        </optgroup>
+                      ))}
+                    </select>
+                    {g.mod && (
+                      <Num label={`${slotName} gear mod değeri`} value={g.mod.value} onChange={(v) => edit((b) => void (b.gear[i].mod!.value = v))} />
+                    )}
+                  </div>
+                )}
                 <div className="row augment">
                   <select
                     aria-label={`${slotName} augment`}
@@ -685,7 +727,7 @@ export default function App() {
             <span className="slot">Gear ve silah dışı kaynaklar</span>
           </header>
           <p className="hint">
-            Specialization, SHD Watch, gear mod'ları gibi kaynakları buraya oyundaki değerleriyle ekle. Eklediğin kadarını kalibrasyon satırlarından düş.
+            SHD Watch gibi kaynakları buraya oyundaki değerleriyle ekle. Eklediğin kadarını kalibrasyon satırlarından düş.
           </p>
           <div className="cols">
             {build.other.map((o, i) => (

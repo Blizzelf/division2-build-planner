@@ -35,6 +35,14 @@ export const StatKey = z.enum([
   "hazardProtection",
   "explosiveResistance",
   "pulseResistance",
+  "burnResistance",
+  "bleedResistance",
+  "shockResistance",
+  "disruptResistance",
+  "blindDeafResistance",
+  "disorientResistance",
+  "ensnareResistance",
+  "incomingRepairs",
   "threat",
   "explosiveDamage",
   "statusEffects",
@@ -79,6 +87,8 @@ const GearItem = z.object({
   attributes: z.array(Roll),
   talent: z.string().optional(),
   mod: Roll.optional(),
+  // Katalog parçasında var; elle yazılmış parçada yoksa yuvaya göre (maske/göğüs/çanta) varsayılır
+  modSlot: z.boolean().optional(),
   augment: z
     .object({
       id: AugmentId,

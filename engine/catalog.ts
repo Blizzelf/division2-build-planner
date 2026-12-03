@@ -223,10 +223,18 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
         core,
         attributes,
         ...(talent && { talent }),
+        modSlot: ["mod_1", "mod_2", "mod_3"].some((c) => r[c] === "type:gear-mod"),
       };
     }),
   );
 }
+
+// gear_mods.csv: her mod üst değerinde; category offensive/defensive/skill
+export const readGearMods = (csv: string) =>
+  parseCsv(csv).flatMap((r) => {
+    const roll = toRoll(r.stat_id, r.range_max);
+    return roll ? [{ category: r.category, roll }] : [];
+  });
 
 // Elle yazılmış set kalır; aynı isimli katalog seti eklenmez
 export function withCatalogSets(game: GameData, sets: BonusSet[]): GameData {

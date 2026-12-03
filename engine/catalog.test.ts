@@ -5,7 +5,7 @@ import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
@@ -107,6 +107,24 @@ describe("div2hub gear parça kataloğu", () => {
     const g = piece("Contractor's Gloves");
     expect(g).toMatchObject({ rarity: "named", brand: "petrov" });
     expect(g.attributes[0].stat).toBe("armorDamage");
+  });
+
+  it("mod yuvası: maske/göğüs/çantada var, eldivende yok; Improvised eldivende var", () => {
+    expect(piece("Fenris Group AB Mask").modSlot).toBe(true);
+    expect(piece("Fenris Group AB Gloves").modSlot).toBe(false);
+    expect(piece("Improvised Gloves").modSlot).toBe(true);
+  });
+});
+
+describe("div2hub gear mod'ları", () => {
+  it("17 mod, hepsi modelde bir stat'a çevrilir, üst değerinde", () => {
+    expect(catalogGearMods).toHaveLength(17);
+    expect(catalogGearMods.find((m) => m.roll.stat === "criticalHitDamage")).toEqual({
+      category: "offensive",
+      roll: { stat: "criticalHitDamage", value: 12 },
+    });
+    expect(catalogGearMods.find((m) => m.roll.stat === "armorOnKill")?.roll.value).toBe(18935);
+    expect(new Set(catalogGearMods.map((m) => m.category))).toEqual(new Set(["offensive", "defensive", "skill"]));
   });
 });
 

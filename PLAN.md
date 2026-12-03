@@ -158,12 +158,13 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor. 61 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. div2hub/game-data silah, gear parça ve gear set kataloğu ve specialization ağaçları bağlandı; set, parça ve silah yeteneklerinin metni gösteriliyor; gear mod'u listeden seçiliyor. 63 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
 - Teknoloji: TypeScript + React + Vite + Zod + Vitest (2.2'deki öneri aynen).
 - Parçalar build dosyasının içinde duruyor (`builds/blizzelf-striker.json`). Her gear kartında katalogdan parça seçilebiliyor (yuva başına Exotic / Named / Gear Set / High-End grupları, 519 parça). Seçince parça tamamen değişir: core markanın/setin varsayılan core'u, üst değerde; sabit attribute'lar (named, exotic) üst değerde ya da katalogdaki kilitli değerde; seçilebilir attribute'lar boş gelir ("Attribute ekle" ile girilir); expertise, augment ve gear mod'u sıfırlanır. Katalogdaki marka adları wiki adlarına aksansız önek eşleşmesiyle bağlanır ("Golan Gear Ltd" → Golan Gear); bonussuz "Improvised" markası bağlanmaz.
+- Gear mod'u: mod yuvası olan parçada (katalogdaki `mod_N` sütunu; maske, göğüs, çanta ve Improvised eldiven/holster/dizlik) 17 mod'dan biri seçilir (`gear/gear_mods.csv`, Offensive / Defensive / Skill grupları). Seçilen mod üst değerinde gelir (CHC 6, CHD 12, HSD 10...), değer elle düzeltilebilir. Elle yazılmış parçada mod yuvası bilgisi yoksa maske/göğüs/çanta varsayılır. Status direnç mod'ları için 7 direnç stat'ı ve Incoming Repairs eklendi; bunlar sadece toplanır, DPS'e girmez.
 - Katalog kaynağı: [div2hub/game-data](https://github.com/div2hub/game-data) (CC BY 4.0, 3 Aralık 2026'da bulundu). CSV'ler `data/div2hub/` altına sabit bir commit'ten değiştirilmeden kopyalanıyor (`npm run data:sync`), çeviri `engine/catalog.ts`'te. Silah seçici 291 silahı (hasarsız Cooler hariç) yükler: baz hasar, RPM, şarjör, reload, sabit core'lar üst değerinde, sabit mod'lar. Seçilebilir mod ve 3. attribute boş gelir. Gear setler: Striker elle yazılan haliyle kalır, diğer 29 set katalogdan eklenir; 2 ve 3 parça stat bonusları sayılır, 4 parça yetenekleri sayılmaz. Modelde karşılığı olmayan stat'lar (DTOC, swap speed, shield health vb.) atlanır.
 - St. Elmo's referans build'i katalogla hizalandı: baz hasar 52.722,8 (kalibre) → 46.917,5, reload 2,4 (tahmin) → 2,24, AR Damage core %15 eklendi. 129.540'a kalan %15,4'ün 15'i specialization E.M.I Tier 3'e taşındı (aşağıdaki specialization maddesi), %0,4 kalibrasyon kovasında.
 - Augment seviye tablosu bilinmediği için augment değeri parçanın üstünde elle girilen yüzde (`augment.value`).
@@ -235,7 +236,7 @@ Dört Offensive değer daha önce hafızadan girilmişti ve aynı çıktı; bu y
 - Silah seçerken seçilebilir mod ve 3. attribute listesi: katalogdaki mod'lar ve attribute aralıkları henüz seçim listesi olarak sunulmuyor
 - SHD Watch'ın seviyeye göre hesabı: örnek build'de tam değerler var (3.3), ama düşük seviyeli bir oyuncu puanlarını elle girer
 - Gear talent'larının ve exotic yeteneklerinin etkisi (Coyote's Mask Pack Instincts, Memento Kill Confirmed vb.): parça kartında adı ve oyundaki metni görünüyor, etkisi hesaba girmiyor
-- Gear mod'ları ve prototype parçalar: katalogda gear mod aralıkları var, seçim listesi yok; prototype nadirliği katalogda ayrı satır değil
+- Prototype parçalar: prototype nadirliği katalogda ayrı satır değil
 - Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)
 - Memento Kill Confirmed buff'ı, Actum Est şok mermisi ve diğer silah yetenekleri: metinleri kartlarda görünüyor, etkisi hesaba girmiyor
