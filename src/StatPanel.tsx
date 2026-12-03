@@ -26,6 +26,7 @@ export function StatPanel() {
   const chc = total("criticalHitChance");
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE), [build]);
+  const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
   return (
@@ -34,7 +35,13 @@ export function StatPanel() {
         <span className="dps-label">{t("panel.dps")}</span>
         <strong className="dps-value">{fmt(nowDps.dps, 0)}</strong>
         <span className="dps-diff">
-          <Delta diff={(nowDps.dps / ref.d.dps - 1) * 100} digits={1} suffix="%" /> {t("panel.vsRef")}
+          {Math.abs(dpsDiff) < 0.05 ? (
+            t("panel.same")
+          ) : (
+            <>
+              <Delta diff={dpsDiff} digits={1} suffix="%" /> {t("panel.vsRef")}
+            </>
+          )}
         </span>
       </div>
 
@@ -52,7 +59,9 @@ export function StatPanel() {
         </div>
         {now.warnings.map((x) => (
           <p key={x.stat} className="warn">
-            {t("warn.cap", { stat: LABEL[x.stat], cap: x.cap, wasted: fmt(x.wasted, 1) })}
+            {x.stat === "criticalHitChance"
+              ? t("panel.wasted", { wasted: fmt(x.wasted, 1) })
+              : t("warn.cap", { stat: LABEL[x.stat], cap: x.cap, wasted: fmt(x.wasted, 1) })}
           </p>
         ))}
       </div>

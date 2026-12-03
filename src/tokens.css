@@ -1,0 +1,36 @@
+/* Görsel kimlik: docs/superpowers/specs/2026-12-04-masaustu-uygulama-design.md "Görsel yön".
+   Renk süs değil anlam: nadirlik, core türü, kazanç/kayıp, sınır aşımı. Vurgu yalnız seçili öğe ve ana eylemde. */
+:root {
+  --bg: #20241f;
+  --surface: #2a2f28;
+  --well: #1a1d19; /* giriş alanları, çubuk zemini */
+  --line: #3d443a;
+  --line-strong: #555d50; /* kontroller bir adım güçlü */
+  --active: #343a32; /* seçili menü öğesi, üzerine gelme */
+  --text: #ece7da;
+  --text-2: #a3a894;
+  --accent: #f0701a;
+  --on-accent: #1a1206;
+
+  --rarity-exotic: #e4572e;
+  --rarity-highEnd: #e0b13a;
+  --rarity-gearSet: #6faf5e;
+  --rarity-named: #c9972e;
+  --rarity-prototype: #8fb3c9;
+
+  /* Oyundaki core anlamı: kırmızı hasar, mavi zırh, sarı skill */
+  --core-weaponDamage: #d4553f;
+  --core-armor: #5b8dbe;
+  --core-skillTier: #d9b23c;
+
+  --gain: #8fc77a;
+  --loss: #ee8172;
+  --warn: #e9b44c;
+
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Barlow Condensed", "Barlow", "Segoe UI", system-ui, sans-serif;
+  --radius: 3px;
+  --gap: 12px;
+  --pad: 16px;
+  --control: 32px;
+}

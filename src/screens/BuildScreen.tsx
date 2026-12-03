@@ -6,7 +6,7 @@ import { SetsList } from "../editors/SetsList";
 import { SourcesEditor } from "../editors/SourcesEditor";
 import { SpecEditor } from "../editors/SpecEditor";
 import { WeaponEditor } from "../editors/WeaponEditor";
-import { LABEL, RARITY, SLOT_KEYS, brief } from "../labels";
+import { RARITY, SLOT_KEYS, brief } from "../labels";
 import { game, useApp, type Selected } from "../state";
 
 // Kutucuk: seçilince altında düzenleyicisi açılır. rarity sol kenardaki rengi belirler.
@@ -24,8 +24,9 @@ function Tile({ id, kind, title, rarity, children }: { id: Selected; kind: strin
 }
 
 export function BuildScreen() {
-  const { build, selected, t, fmt, now, nowDps } = useApp();
+  const { build, selected, t, fmt, now, nowDps, modeName } = useApp();
   const w = build.weapon;
+  const a = build.assumptions;
   const spec = specSummary(build, game);
   const groupName = (id?: string, list = [...game.gearSets, ...game.brands]) => list.find((s) => s.id === id)?.name;
   const slot = SLOT_KEYS.find(([s]) => s === selected);
@@ -34,17 +35,25 @@ export function BuildScreen() {
     <>
       <div className="tiles">
         <Tile id="weapon" kind={`${t("tile.weapon")}, ${w.type}`} title={w.name}>
-          <span className="tile-meta">
-            {fmt(now.weapon.rpm, 0)} RPM · {fmt(nowDps.magazine, 0)} · {fmt(now.weapon.reloadSec, 2)} s
-          </span>
           <span className="tile-meta">{[...w.coreAttrs, ...(w.attribute ? [w.attribute] : [])].map((r) => brief(r, fmt)).join(" · ")}</span>
+          <span className="tile-figs">
+            <span>
+              <b>{fmt(now.weapon.rpm, 0)}</b> RPM
+            </span>
+            <span>
+              <b>{fmt(nowDps.magazine, 0)}</b> {t("tile.rounds")}
+            </span>
+            <span>
+              <b>{fmt(now.weapon.reloadSec, 2)}</b> {t("tile.reload")}
+            </span>
+          </span>
         </Tile>
         {SLOT_KEYS.map(([s, key]) => {
           const g = build.gear.find((x) => x.slot === s);
           if (!g) return <Tile key={s} id={s} kind={t(key)} title={t("tile.empty")} />;
           return (
             <Tile key={s} id={s} kind={`${t(key)}, ${RARITY[g.rarity]}`} title={g.name} rarity={g.rarity}>
-              <span className="tile-meta">{groupName(g.gearSet ?? g.brand) ?? "–"}</span>
+              <span className="tile-meta">{groupName(g.gearSet ?? g.brand) ?? g.talent ?? "–"}</span>
               <span className="tile-meta">
                 {[...g.core.map((c) => brief({ stat: c.type, value: c.value }, fmt)), ...g.attributes.map((r) => brief(r, fmt))].join(" · ")}
               </span>
@@ -54,8 +63,12 @@ export function BuildScreen() {
         <Tile id="spec" kind={t("tile.spec")} title={spec?.spec.name ?? t("spec.none")}>
           {spec && <span className="tile-meta">{t("spec.points", { used: spec.points, total: SPEC_POINTS })}</span>}
         </Tile>
-        <Tile id="sources" kind={t("tile.sources")} title={build.other.map((o) => o.source).join(", ") || "–"} />
-        <Tile id="assumptions" kind={t("tile.assumptions")} title={`${LABEL.accuracy} ${fmt(build.assumptions.accuracy, 0)} · HS ${fmt(build.assumptions.headshotRate, 0)}`} />
+        <Tile id="sources" kind={t("tile.sources")} title={t("tile.sourcesCount", { n: build.other.length })}>
+          <span className="tile-meta">{build.other.map((o) => o.source).join(" · ") || "–"}</span>
+        </Tile>
+        <Tile id="assumptions" kind={t("tile.assumptions")} title={modeName(game.modes.find((m) => m.id === a.mode) ?? game.modes[0])}>
+          <span className="tile-meta">{t("tile.aim", { a: fmt(a.accuracy, 0), h: fmt(a.headshotRate, 0), s: fmt(a.healthShare, 0) })}</span>
+        </Tile>
       </div>
 
       {selected === "weapon" && <WeaponEditor />}

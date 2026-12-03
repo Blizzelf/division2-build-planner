@@ -78,7 +78,7 @@ export function Delta({ diff, digits, lowerIsBetter, suffix = "" }: { diff: numb
   const zero = Math.abs(diff) < 0.5 / 10 ** digits;
   return (
     <span className={`delta ${zero ? "zero" : diff > 0 !== !!lowerIsBetter ? "up" : "down"}`}>
-      {zero ? "0" : `${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff), digits)}${suffix}`}
+      {zero ? "–" : `${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff), digits)}${suffix}`}
     </span>
   );
 }

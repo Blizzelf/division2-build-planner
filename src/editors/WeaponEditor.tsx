@@ -39,7 +39,12 @@ export function WeaponEditor() {
           ))}
         </select>
       </label>
-      {w.note && <p className="hint">{w.note}</p>}
+      {w.note && (
+        <details className="hint">
+          <summary>{t("weapon.note")}</summary>
+          {w.note}
+        </details>
+      )}
       <div className="cols">
         <div>
           <Field label={t("weapon.baseDamage")} value={w.baseDamage} onChange={(v) => edit((b) => void (b.weapon.baseDamage = v))} />
