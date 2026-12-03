@@ -50,9 +50,9 @@ Specialization, SHD Watch ve gear mod'ları gibi gear dışı bonuslar "Gear ve 
 
 Kısa cevap: iki build'i **birbirine göre** karşılaştırmak için iyi, mutlak DPS için değil.
 
-- Örnek build'de silahın baz hasarı ve bazı stat'lar oyun içi stat ekranından geriye hesaplanarak **kalibre edildi**; kaynağı bilinmeyen kısım "Kalibrasyon" satırlarında açıkça durur.
-- Marka bonusları [Fandom wiki tablosundan](https://thedivision.fandom.com/wiki/Brand_Sets) alındı, oyun içinden doğrulanmadı.
-- Reload süresi, augment yüzdeleri, isabet ve kafa vuruşu oranları **varsayımdır** ve arayüzden değiştirilebilir.
+- Örnek build'deki bazı stat'lar oyun içi stat ekranından geriye hesaplanarak **kalibre edildi**; kaynağı bilinmeyen kısım "Kalibrasyon" satırlarında açıkça durur.
+- Silah baz değerleri ve gear set bonusları [div2hub/game-data](https://github.com/div2hub/game-data) topluluk verisinden, marka bonusları [Fandom wiki tablosundan](https://thedivision.fandom.com/wiki/Brand_Sets) alındı. İkisi de oyun içinden doğrulanmadı.
+- Augment yüzdeleri, isabet ve kafa vuruşu oranları **varsayımdır** ve arayüzden değiştirilebilir.
 - DPS, stack'ler oturduktan sonraki sürekli ateş içindir. Çatışma başındaki tırmanış sayılmaz.
 - Hasar formülü topluluk modelidir (kritik ve kafa vuruşu hasarı toplanır).
 - Oyun değerleri Aralık 2026 (Year 8) dönemine aittir; yamalarla değişir.
@@ -61,16 +61,19 @@ Neyin doğrulandığı, neyin tahmin olduğu ve modelde nelerin eksik olduğu [P
 
 ## Kapsam
 
-Şu an tam modellenen: Striker's Battlegear, 37 marka, St. Elmo's Engine, Echo ve Paradox augment'leri.
+Şu an tam modellenen: Striker's Battlegear, 37 marka, Echo ve Paradox augment'leri.
 
-Henüz yok: diğer gear setlerin 4 parça yetenekleri, named ve exotic parça kataloğu, specialization için hazır veri, exotic yeteneklerin (Memento, Actum Est) etkisi.
+Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar) ve 30 gear set (2 ve 3 parça bonusları).
+
+Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear parça kataloğu (named ve exotic dahil), specialization için hazır veri, exotic yeteneklerin (Memento, Actum Est) etkisi.
 
 ## Yapı
 
 | Klasör | İçerik |
 |---|---|
 | `engine/` | Arayüzden bağımsız hesap motoru: şema, stat toplama, DPS, paylaşım kodu. Testler aynı klasörde. |
-| `data/y8/` | Sezon verisi: sınırlar, oyun modları, set ve marka bonusları. |
+| `data/y8/` | Sezon verisi: sınırlar, oyun modları, Striker seti ve marka bonusları. |
+| `data/div2hub/` | div2hub/game-data CSV'lerinin değiştirilmemiş kopyası (CC BY 4.0). `npm run data:sync` ile güncellenir. |
 | `builds/` | Örnek build. Aynı zamanda motorun golden testi. |
 | `src/` | React arayüzü. Hesap yapmaz, motoru çağırır. |
 
@@ -85,3 +88,5 @@ Kod değişikliklerinde motor için önce test yazılır. Kurallar [CLAUDE.md](C
 ## Lisans
 
 [MIT](LICENSE). Lisans bu depodaki kodu kapsar. The Division 2, oyundaki adlar ve değerler Ubisoft'a aittir.
+
+`data/div2hub/` klasörü MIT kapsamında değildir: [div2hub/game-data](https://github.com/div2hub/game-data) katkıcılarının derlemesidir ve [CC BY 4.0](data/div2hub/LICENSE) ile lisanslıdır.

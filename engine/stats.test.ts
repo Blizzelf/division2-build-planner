@@ -26,7 +26,7 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
     expect(r.totals.health).toBe(34830);
   });
 
-  it("silah hasarı 129.540 (baz hasar kalibre, ±%0,01)", () => {
+  it("silah hasarı 129.540 (baz hasar div2hub, fark kalibrasyon kovasında, ±%0,01)", () => {
     expect(Math.abs(r.weapon.damage - 129540)).toBeLessThan(13);
   });
 
@@ -50,7 +50,7 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
     // 6 core (113.7) + silah expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
-    expect(r.totals.assaultRifleDamage).toBe(12); // Fenris 1 parça (wiki)
+    expect(r.totals.assaultRifleDamage).toBe(12 + 15); // Fenris 1 parça (wiki) + silahın AR core'u (div2hub)
     expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
     expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
     expect(r.totals.protectionFromElites).toBe(24);
@@ -84,7 +84,7 @@ describe("marka verisi", () => {
     const b = structuredClone(build);
     b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
     const r = aggregate({ ...b, other: [] }, game);
-    expect(r.totals.assaultRifleDamage).toBe(12);
+    expect(r.totals.assaultRifleDamage).toBe(12 + 15); // + silahın AR core'u
     expect(r.totals.magazineSizePercent).toBe(30);
     expect(r.totals.stability).toBeUndefined();
   });

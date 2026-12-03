@@ -3,7 +3,7 @@
   "notes": [
     "brands: thedivision.fandom.com/wiki/Brand_Sets tablosu, 3 Aralık 2026'da okundu. Oyun içinden doğrulanmadı.",
     "modes: augment'lerin kapalı olduğu modlar PLAN.md 1.3'ten.",
-    "gearSets: sadece Striker. Diğer setlerin 4 parça yetenekleri modellenmediği için eklenmedi."
+    "gearSets: burada sadece Striker, stacking hesabıyla elle yazıldı. Diğer 29 set arayüzde data/div2hub/gear/gear_sets.csv'den eklenir; 2 ve 3 parça stat bonusları sayılır, 4 parça yetenekleri hesaba girmez."
   ],
   "caps": [{ "stat": "criticalHitChance", "value": 60 }],
   "base": [{ "stat": "criticalHitDamage", "value": 25 }],
@@ -40,7 +40,7 @@
       "backpackTalent": {
         "name": "Risk Management",
         "perStack": 0.9,
-        "note": "Değer kaynaklarda çelişkili (0.9 ya da 1.0). Oyun içinden doğrulanmadı."
+        "note": "0.9: div2hub/game-data gear_talents.csv ile aynı (0.65 → 0.9). Oyun içinden doğrulanmadı."
       }
     }
   ],

@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "data:sync": "node scripts/sync-div2hub.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

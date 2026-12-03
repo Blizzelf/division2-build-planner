@@ -1,0 +1,30 @@
+// div2hub/game-data CSV'lerini sabit bir commit'ten data/div2hub/ altına olduğu gibi kopyalar.
+// Güncellemek için COMMIT'i değiştir, `npm run data:sync` çalıştır, testleri koştur.
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+const COMMIT = "ad478ec7dadd8b62a495a08359fbcf3fee54b7fb";
+const FILES = [
+  "LICENSE",
+  "attributes.csv",
+  "gear/gear_sets.csv",
+  "gear/gear_talents.csv",
+  "weapons/assault_rifles.csv",
+  "weapons/lmgs.csv",
+  "weapons/mmrs.csv",
+  "weapons/pistols.csv",
+  "weapons/rifles.csv",
+  "weapons/shotguns.csv",
+  "weapons/smgs.csv",
+  "weapons/weapon_mods.csv",
+];
+const out = join(import.meta.dirname, "..", "data", "div2hub");
+
+for (const f of FILES) {
+  const res = await fetch(`https://raw.githubusercontent.com/div2hub/game-data/${COMMIT}/${f}`);
+  if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
+  const target = join(out, f);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, await res.text());
+  console.log("ok", f);
+}

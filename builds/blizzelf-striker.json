@@ -82,11 +82,14 @@
     "id": "st-elmos-engine",
     "name": "St. Elmo's Engine",
     "type": "AR",
-    "baseDamage": 52722.8,
+    "baseDamage": 46917.5,
     "rpm": 850,
     "magSize": 47,
-    "reloadSec": 2.4,
-    "coreAttrs": [{ "stat": "healthDamage", "value": 21.0 }],
+    "reloadSec": 2.24,
+    "coreAttrs": [
+      { "stat": "assaultRifleDamage", "value": 15 },
+      { "stat": "healthDamage", "value": 21.0 }
+    ],
     "talent": "Actum Est",
     "mods": [
       { "stat": "criticalHitDamage", "value": 15 },
@@ -95,7 +98,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage KALİBRE: 129.540 / (1 + %145,7 bilinen WD havuzu: gear 113,7 + expertise 10 + watch 10 + Fenris 12). Silah kartındaki beyaz baz hasar ve AR Damage core değeri girilince düzeltilecek. rpm 850 = 977 / 1,15 (Striker 3 parça). Health Damage 21 stat ekranından. magSize 47 = oyundaki 87 − 40 (mod). reloadSec 2.4 TAHMİN, oyundan ölçülmedi."
+    "note": "baseDamage 46.917,5, rpm 850, reloadSec 2,24 ve AR Damage core 15 div2hub/game-data kataloğundan (web, oyundan doğrulanmadı; core üst değerde varsayıldı). 129.540'a kalan %15,4 kalibrasyon kovasında, muhtemelen specialization E.M.I (AR Damage %15). rpm 850 = 977 / 1,15 (Striker 3 parça) ile de tutuyor. Health Damage 21 stat ekranından. magSize 47 KALİBRE = oyundaki 87 − 40 (mod); katalogda baz 30, 17 açıklanamadı."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
@@ -126,6 +129,7 @@
       "source": "Kalibrasyon (bilinmeyen: specialization, gear mod'ları, silahın 3. attribute'u, AR baz HSD)",
       "calibrated": true,
       "stats": [
+        { "stat": "assaultRifleDamage", "value": 15.4 },
         { "stat": "criticalHitChance", "value": 25.0 },
         { "stat": "criticalHitDamage", "value": 76.0 },
         { "stat": "headshotDamage", "value": 41.3 }

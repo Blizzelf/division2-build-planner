@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
+import { withCatalogSets } from "../engine/catalog";
+import { catalogSets, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
-import { AugmentId, Build, GameData, StatKey } from "../engine/schema";
+import { AugmentId, Build, GameData, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
 import { aggregate, delta } from "../engine/stats";
 
-const game = GameData.parse(gameJson);
+const game = withCatalogSets(GameData.parse(gameJson), catalogSets);
 const baseline = Build.parse(buildJson);
 
 const STORE = "d2bp.builds";
@@ -352,6 +354,32 @@ export default function App() {
             <h2>{w.name}</h2>
             {w.talent && <span className="tag">{w.talent}</span>}
           </header>
+          <label className="stack">
+            <span>Katalogdan silah seç</span>
+            <select
+              value=""
+              onChange={(e) => {
+                const c = catalogWeapons[Number(e.target.value)];
+                if (c) edit((b) => void (b.weapon = { ...structuredClone(c.weapon), expertise: b.weapon.expertise }));
+              }}
+            >
+              <option value="">Baz değerleri, sabit core ve mod'ları yükler</option>
+              {WeaponType.options.map((t) => (
+                <optgroup key={t} label={t}>
+                  {catalogWeapons.map(
+                    (c, i) =>
+                      c.weapon.type === t && (
+                        <option key={i} value={i}>
+                          {c.weapon.name}
+                          {c.rarity !== "highEnd" && ` (${RARITY[c.rarity]})`}
+                        </option>
+                      ),
+                  )}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          {w.note && <p className="hint">{w.note}</p>}
           <div className="cols">
             <div>
               <Field label="Baz hasar" value={w.baseDamage} onChange={(v) => edit((b) => void (b.weapon.baseDamage = v))} />
@@ -366,8 +394,18 @@ export default function App() {
               ))}
               {w.attribute && <RollRow roll={w.attribute} onChange={(r) => edit((b) => void (b.weapon.attribute = r))} />}
               {w.mods.map((r, j) => (
-                <RollRow key={`m${j}`} roll={r} onChange={(r) => edit((b) => void (b.weapon.mods[j] = r))} />
+                <RollRow
+                  key={`m${j}`}
+                  roll={r}
+                  onChange={(r) => edit((b) => void (b.weapon.mods[j] = r))}
+                  onRemove={() => edit((b) => void b.weapon.mods.splice(j, 1))}
+                />
               ))}
+              <div className="actions">
+                <button type="button" className="small" onClick={() => edit((b) => void b.weapon.mods.push({ stat: "criticalHitChance", value: 0 }))}>
+                  Mod ekle
+                </button>
+              </div>
             </div>
           </div>
         </section>

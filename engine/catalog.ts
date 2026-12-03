@@ -1,0 +1,132 @@
+// div2hub/game-data CSV'lerini (CC BY 4.0) modelin şekline çevirir. Dosyaları okumaz; metni alır.
+import { StatKey, type Build, type GameData, type WeaponType } from "./schema";
+
+type Roll = Build["weapon"]["mods"][number];
+type BonusSet = GameData["gearSets"][number];
+export type CatalogWeapon = { rarity: "highEnd" | "named" | "exotic"; weapon: Build["weapon"] };
+
+export function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') cell += text[i++];
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) rows.push([...row, cell]);
+  const [head, ...body] = rows.filter((r) => r.some((c) => c !== ""));
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+const RENAME: Record<string, StatKey> = {
+  "damage-to-armor": "armorDamage",
+  "increased-threat": "threat",
+  "armor-regeneration": "armorRegen",
+};
+
+// "12%" ya da "40". Modelde karşılığı olmayan stat (DTOC, swap speed...) null döner.
+export function toRoll(id: string, raw: string): Roll | null {
+  const percent = raw.trim().endsWith("%");
+  const value = parseFloat(raw);
+  let key = RENAME[id] ?? id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+  if (percent && key === "magazineSize") key = "magazineSizePercent";
+  if (percent && key === "health") key = "totalHealth";
+  const stat = StatKey.safeParse(key);
+  return stat.success && Number.isFinite(value) ? { stat: stat.data, value } : null;
+}
+
+// "a:12%|b:5%" gibi hücreler
+const rolls = (cell: string) =>
+  cell.split("|").flatMap((part) => {
+    const i = part.lastIndexOf(":");
+    const r = toRoll(part.slice(0, i).trim(), part.slice(i + 1));
+    return r ? [r] : [];
+  });
+
+const fixed = (cell: string) => (cell.startsWith("fixed:") ? cell.slice(6).trim() : "");
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const TYPES: [WeaponType, string][] = [
+  ["AR", "assault_rifles"],
+  ["SMG", "smgs"],
+  ["LMG", "lmgs"],
+  ["MMR", "mmrs"],
+  ["Rifle", "rifles"],
+  ["Shotgun", "shotguns"],
+  ["Pistol", "pistols"],
+];
+
+// csv: attributes, weapon_mods ve TYPES'taki dosya adları → dosya metni
+export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
+  const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
+  const mods = new Map(parseCsv(csv.weapon_mods).map((r) => [r.name, r]));
+  return TYPES.flatMap(([type, file]) =>
+    // Hasarı 0 olan (Cooler, su tabancası) DPS planlamasına girmez
+    parseCsv(csv[file]).filter((r) => Number(r.base_damage) > 0).map((r): CatalogWeapon => {
+      // Sabit core'lar üst değerinde (expertise'siz); seçilebilir 3. attribute ve seçilebilir mod'lar boş gelir
+      const coreAttrs = ["core_1", "core_2", "core_3"].flatMap((c) => {
+        const a = attrs.get(fixed(r[c]));
+        const roll = a && toRoll(a.stat_id, a.range_max);
+        return roll ? [roll] : [];
+      });
+      const fixedMods = ["optics", "magazine", "muzzle", "underbarrel"].flatMap((c) => {
+        const m = mods.get(fixed(r[c]));
+        return m ? rolls(m.stats) : [];
+      });
+      const talent = fixed(r.talent_slot);
+      return {
+        rarity: r.is_exotic === "TRUE" ? "exotic" : r.is_named === "TRUE" ? "named" : "highEnd",
+        weapon: {
+          id: slug(r.name),
+          name: r.name,
+          type,
+          baseDamage: Number(r.base_damage),
+          rpm: Number(r.base_rpm),
+          magSize: Number(r.base_mag_size),
+          reloadSec: Number(r.base_reload_time),
+          coreAttrs,
+          mods: fixedMods,
+          ...(talent && { talent }),
+          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod ve 3. attribute boş.",
+        },
+      };
+    }),
+  );
+}
+
+// 4 parça yeteneği sadece adıyla gelir; stacking gibi hesaplanan etkiler elle yazılır (data/y8/game.json)
+export function readGearSets(csv: string): BonusSet[] {
+  return parseCsv(csv).map((r) => ({
+    id: slug(r.name),
+    name: r.name,
+    bonuses: ([1, 2, 3, 4] as const).flatMap((pieces) => {
+      const cell = r[`${pieces}pc_bonus`];
+      if (!cell || cell === "N/A") return [];
+      const parts = cell.split("|");
+      const talent = parts.find((p) => p.startsWith("talent:"))?.slice(7);
+      const effects = rolls(parts.filter((p) => p.startsWith("stat:")).map((p) => p.slice(5)).join("|"));
+      return [{ pieces, effects, ...(talent && { talent }) }];
+    }),
+  }));
+}
+
+// Elle yazılmış set kalır; aynı isimli katalog seti eklenmez
+export function withCatalogSets(game: GameData, sets: BonusSet[]): GameData {
+  const have = new Set(game.gearSets.map((s) => s.name));
+  return { ...game, gearSets: [...game.gearSets, ...sets.filter((s) => !have.has(s.name))] };
+}
