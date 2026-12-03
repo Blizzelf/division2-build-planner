@@ -31,7 +31,7 @@ export default function App() {
         </span>
         <h1>{t(NAV.find(([id]) => id === screen)![1])}</h1>
         <input className="build-name" type="text" aria-label={t("save.name")} value={build.name} onChange={(e) => edit((b) => void (b.name = e.target.value))} />
-        <p className="status" role="status">
+        <p className="status" role="status" title={message}>
           {message}
         </p>
         <button type="button" onClick={share}>

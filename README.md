@@ -1,107 +1,107 @@
 # Division 2 Build Planner
 
-The Division 2 için tarayıcıda çalışan build hesaplayıcı. Gear, silah, mod ve augment'lerden toplam stat'ları, sınır aşımını ve yaklaşık DPS'i çıkarır. Asıl işi şu soruya anında cevap vermek: "bu attribute'u şuna recal edersem ne olur?"
+A build calculator for The Division 2 that runs in your browser. It adds up stats from gear, weapon, mods and augments, warns when you go over a cap, and estimates DPS. Its main job is to answer one question at once: "what happens if I recalibrate this attribute to that?"
 
-Sunucu yok, hesap yok. Her şey tarayıcında çalışır.
+No server, no account. Everything runs in your browser.
 
-> Hayran projesidir. Ubisoft ya da Massive Entertainment ile bağlantısı yoktur.
+> This is a fan project. It is not affiliated with Ubisoft or Massive Entertainment.
 
-![Build ekranı: solda menü, ortada silah ve altı gear yuvasının kutucukları, sağda DPS, Critical Hit Chance sınır çubuğu, ana stat'lar ve recal önerisi](docs/screenshots/build-tr.jpg)
+![Build screen: navigation on the left, tiles for the weapon and the six gear slots in the middle, and on the right DPS, the Critical Hit Chance cap bar, the main stats and the recalibration tip](docs/screenshots/build.jpg)
 
-Kutucuğun sol kenarındaki renk parçanın nadirliğini söyler. Sağ panel her ekranda durur; bir değeri değiştirince etkisini orada görürsün.
+The colour on a tile's left edge is the piece's rarity. The right panel stays on every screen, so you see the effect of a change as you make it.
 
-## Ne yapar
+## What it does
 
-- **Recal önerisi.** Recal edilebilen parçalarda en çok DPS kazandıran değişiklikleri sıralar; "Uygula" build'e yazar.
-- **Stat toplama.** 6 gear yuvası, silah, mod'lar, set ve marka bonusları. Hangi sayının hangi kaynaktan geldiği motorda tek tek tutulur.
-- **Sınır uyarısı.** Critical Hit Chance 60'ı geçince kaç puanın boşa gittiğini gösterir.
-- **What-if.** Bir değeri değiştir; DPS ve her stat için referans build'e göre farkı anında gör.
-- **DPS tahmini.** Kritik, kafa vuruşu, hedef tipi, reload ve Striker stack simülasyonu dahil. Paradox ve Echo augment'leri hesaba girer.
-- **Oyun modu.** Raid, Incursion, Dark Zone ve Conflict'te augment'ler sayılmaz.
-- **Kaydet ve paylaş.** Build'ler tarayıcıda saklanır. "Bağlantıyı kopyala" build'i adresin içine gömer; açan kişi aynı build'i görür.
-- **Karşılaştır.** Kayıtlı herhangi bir build'i referans yap, farkı tabloda gör.
-- **Dışa ve içe aktar.** Kayıtlı build'leri tek JSON dosyası olarak yedekle ya da başka tarayıcıya taşı.
-- **Kütüphane.** Attribute üst değerleri, marka ve set bonusları ve yetenek metinleri tek aramayla.
-- **Türkçe ve İngilizce.** Dil Ayarlar ekranından değişir. Stat, parça ve yetenek adları iki dilde de oyundaki İngilizce haliyle kalır.
+- **Recalibration tips.** Ranks the changes that gain the most DPS on pieces that can be recalibrated; "Apply" writes one into the build.
+- **Stat totals.** Six gear slots, the weapon, mods, set and brand bonuses. The engine tracks which number comes from which source.
+- **Cap warning.** Shows how many points are wasted once Critical Hit Chance passes 60.
+- **What-if.** Change a value and see the difference in DPS and every stat against a reference build.
+- **DPS estimate.** Includes crits, headshots, target type, reload and a Striker stack simulation. Paradox and Echo augments count.
+- **Game mode.** Augments are off in Raid, Incursion, Dark Zone and Conflict.
+- **Save and share.** Builds are stored in the browser. "Copy link" puts the build into the address; whoever opens it sees the same build.
+- **Compare.** Set any saved build as the reference and read the differences in a table.
+- **Export and import.** Back up saved builds as one JSON file, or move them to another browser.
+- **Library.** Attribute maximums, brand and set bonuses, and talent texts behind one search box.
+- **English and Turkish.** The app starts in English; switch to Turkish in Settings. Stat, item and talent names stay in the game's English in both.
 
-## Uygulama olarak kurma
+## Install as an app
 
-Uygulama kurulabilir bir web uygulamasıdır. Yayınlandığı adresi Edge ya da Chrome'da aç, adres çubuğundaki "Uygulamayı yükle" simgesine bas. Masaüstünde simgesi olur, kendi penceresinde açılır ve ilk açılıştan sonra internetsiz çalışır.
+The planner is an installable web app. Open its address in Edge or Chrome and press the "Install app" icon in the address bar. It gets a desktop icon, opens in its own window, and works offline after the first visit.
 
-Kayıtlı build'ler tarayıcıda ve açıldığı adrese bağlı durur. Başka bir adresteki kayıtlarını Kayıtlar ekranındaki "Dışa aktar" ve "İçe aktar" ile taşırsın.
+Saved builds live in the browser and are tied to the address they were saved at. Use "Export" and "Import" on the Saved screen to move them.
 
-## Çalıştırma
+## Running it locally
 
-Node.js 20.19+ ya da 22.12+ gerekir.
+Needs Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Sonra tarayıcıda `http://localhost:5173` adresini aç.
+Then open `http://localhost:5173`.
 
 ```bash
-npm test          # motor testleri
-npm run typecheck # tip kontrolü
-npm run build     # dağıtılabilir statik dosyalar (dist/), service worker dahil
-npx vite preview  # derlenmiş hali dener: http://localhost:4173/division2-build-planner/
+npm test          # engine tests
+npm run typecheck # type check
+npm run build     # static files in dist/, service worker included
+npx vite preview  # serves the built app at http://localhost:4173/division2-build-planner/
 ```
 
-## Kendi build'ini girmek
+## Entering your own build
 
-Sayfa `builds/blizzelf-striker.json` dosyasındaki örnek build ile açılır. Kendi build'in için iki yol var:
+The app opens with the sample build in `builds/blizzelf-striker.json`. Two ways to enter yours:
 
-1. **Arayüzden:** değerleri oyundaki ekranına göre değiştir, bir ad ver, "Kaydet" de.
-2. **Dosyadan:** örnek dosyayı kopyalayıp düzenle ve `src/state.tsx` içindeki içe aktarmayı kendi dosyana çevir.
+1. **In the app:** change the values to match your in-game screens, give the build a name, press "Save".
+2. **From a file:** copy the sample file, edit it, and point the import in `src/state.tsx` at your file.
 
-Build ekranında bir kutucuğa basınca altında düzenleyicisi açılır. Specialization kutucuğundan ağaç ve kademe seçilir. Gear mod'u, mod yuvası olan parçanın düzenleyicisinden listeden seçilir. Silah mod'ları silah düzenleyicisindeki Optics, Magazine, Muzzle ve Underbarrel listelerinden seçilir; listede sadece o silaha uyan mod'lar çıkar. Silahın 3. attribute'u da aynı yerden seçilir. SHD Watch gibi gear dışı bonuslar "Kaynaklar" kutucuğundan satır satır eklenir. İsabet, kafa vuruşu oranı ve oyun modu "Varsayımlar" kutucuğundadır.
+On the Build screen, pressing a tile opens its editor below. The Specialization tile picks a tree and tiers. A gear mod is chosen in the editor of a piece that has a mod slot. Weapon mods are chosen from the Optics, Magazine, Muzzle and Underbarrel lists in the weapon editor; each list shows only mods that fit the weapon. The weapon's third attribute is chosen there too. Bonuses from outside gear, such as the SHD Watch, are added row by row under the Sources tile. Accuracy, headshot rate and game mode are under Assumptions.
 
-Bir attribute'u recal ettiysen satırındaki "recal" kutusunu işaretle: öneri motoru o parçada yalnız o attribute'u değiştirmeyi dener (oyunda parça başına tek recal yuvası var).
+If you have recalibrated an attribute, tick "recal" on its row: the tip engine then only tries changing that attribute on that piece (the game allows one recalibration slot per piece).
 
-## Sayılara ne kadar güvenilir
+## How far to trust the numbers
 
-Kısa cevap: iki build'i **birbirine göre** karşılaştırmak için iyi, mutlak DPS için değil.
+Short answer: good for comparing two builds **against each other**, not for absolute DPS.
 
-- Örnek build'deki bazı stat'lar oyun içi stat ekranından geriye hesaplanarak **kalibre edildi**; kaynağı bilinmeyen kısım "Kalibrasyon" satırlarında açıkça durur.
-- Silah baz değerleri ve gear set bonusları [div2hub/game-data](https://github.com/div2hub/game-data) topluluk verisinden, marka bonusları [Fandom wiki tablosundan](https://thedivision.fandom.com/wiki/Brand_Sets) alındı. İkisi de oyun içinden doğrulanmadı.
-- Augment yüzdeleri, isabet ve kafa vuruşu oranları **varsayımdır** ve arayüzden değiştirilebilir.
-- DPS, stack'ler oturduktan sonraki sürekli ateş içindir. Çatışma başındaki tırmanış sayılmaz.
-- Hasar formülü topluluk modelidir (kritik ve kafa vuruşu hasarı toplanır).
-- Recal önerisinin kuralları (prototype ve exotic parçalar recal edilemez, parça başına tek yuva) Ubisoft'un yardım sayfası ve yama notlarından alındı, oyun içinden doğrulanmadı. Prototype Schematics modellenmedi.
-- Oyun değerleri Aralık 2026 (Year 8) dönemine aittir; yamalarla değişir.
+- Some stats in the sample build were **calibrated** backwards from the in-game stat screen; the part with no known source sits openly in the "Calibration" rows.
+- Weapon base values and gear set bonuses come from the [div2hub/game-data](https://github.com/div2hub/game-data) community dataset, and brand bonuses from the [Fandom wiki table](https://thedivision.fandom.com/wiki/Brand_Sets). Neither is verified in game, apart from the values listed as verified in PLAN.md.
+- Augment percentages, accuracy and headshot rate are **assumptions** you can change in the app.
+- DPS is for sustained fire once stacks have settled. The ramp-up at the start of a fight is not counted.
+- The damage formula is the community model (crit and headshot damage are additive).
+- The recalibration rules (Prototype and Exotic pieces cannot be recalibrated, one slot per piece) come from Ubisoft's help page and patch notes and are not verified in game. Prototype Schematics are not modeled.
+- Game values are from December 2026 (Year 8) and change with patches.
 
-Neyin doğrulandığı, neyin tahmin olduğu ve modelde nelerin eksik olduğu [PLAN.md](PLAN.md) bölüm 3'te listelenir.
+What is verified, what is estimated and what the model leaves out is listed in section 3 of [PLAN.md](PLAN.md) (in Turkish).
 
-## Kapsam
+## Scope
 
-Şu an tam modellenen: Striker's Battlegear, 37 marka, Echo ve Paradox augment'leri.
+Fully modeled today: Striker's Battlegear, 37 brands, the Echo and Paradox augments.
 
-Katalogdan seçilebilen: 291 silah (baz hasar, RPM, şarjör, reload, sabit core ve mod'lar), 519 gear parçası (named ve exotic dahil; core'lar ve sabit attribute'lar üst değerinde) , 30 gear set (2 ve 3 parça bonusları) ve 6 specialization ağacı (kademeler, puan sınırı; "Increases X by N%" kademeleri stat'a eklenir). Takılı set ve markaların bonusları, set, parça ve silah yeteneklerinin oyundaki İngilizce metniyle birlikte gösterilir.
+Selectable from the catalog: 291 weapons (base damage, RPM, magazine, reload, fixed cores and mods), 519 gear pieces (named and exotic included; cores and fixed attributes at max roll), 30 gear sets (2 and 3 piece bonuses) and 6 specialization trees (tiers, point limit; "Increases X by N%" tiers are added to stats). Bonuses of equipped sets and brands are shown with the in-game text of set, gear and weapon talents.
 
-Henüz yok: Striker dışındaki setlerin 4 parça yetenekleri, gear talent'larının ve exotic yeteneklerin (Memento, Coyote's Mask, Actum Est) etkisi, specialization'ın koşullu talent'ları ve item'ları.
+Not there yet: 4-piece talents of sets other than Striker, the effect of gear talents and exotic talents (Memento, Coyote's Mask, Actum Est), and the conditional talents and items of specializations.
 
-## Yapı
+## Layout
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| `engine/` | Arayüzden bağımsız hesap motoru: şema, stat toplama, DPS, recal önerisi, paylaşım kodu. Testler aynı klasörde. |
-| `data/y8/` | Sezon verisi: sınırlar, oyun modları, Striker seti ve marka bonusları. |
-| `data/div2hub/` | div2hub/game-data CSV'lerinin değiştirilmemiş kopyası (CC BY 4.0). `npm run data:sync` ile güncellenir. |
-| `builds/` | Örnek build. Aynı zamanda motorun golden testi. |
-| `src/` | React arayüzü: kabuk, beş ekran (`screens/`), düzenleyiciler (`editors/`), sağ panel, tr/en sözlük (`i18n.ts`). Hesap yapmaz, motoru çağırır. |
-| `public/` | Uygulama simgesi. `node scripts/make-icons.mjs` ile üretilir. |
+| `engine/` | UI-independent calculation engine: schema, stat totals, DPS, recalibration tips, share code. Tests sit next to the code. |
+| `data/y8/` | Season data: caps, game modes, the Striker set and brand bonuses. |
+| `data/div2hub/` | Unmodified copy of the div2hub/game-data CSV files (CC BY 4.0). Updated with `npm run data:sync`. |
+| `builds/` | The sample build. Also the engine's golden test. |
+| `src/` | React UI: shell, five screens (`screens/`), editors (`editors/`), the right panel, the English/Turkish dictionary (`i18n.ts`). It does no math; it calls the engine. |
+| `public/` | App icon. Generated by `node scripts/make-icons.mjs`. |
 
-TypeScript, React, Vite, Zod ve Vitest ile yazıldı.
+Built with TypeScript, React, Vite, Zod and Vitest.
 
-## Katkı
+## Contributing
 
-Oyun içinden doğrulanmış değer en değerli katkıdır: bir bonusun gerçek sayısı, bir silahın baz hasarı, bir set yeteneğinin tam metni. Issue açarken değeri nereden okuduğunu (ekran, yama sürümü) yaz.
+A value verified in game is the most useful contribution: the real number of a bonus, a weapon's base damage, the exact text of a set talent. When you open an issue, say where you read the value (screen, patch version).
 
-Kod değişikliklerinde motor için önce test yazılır. Kurallar [CLAUDE.md](CLAUDE.md) dosyasında.
+Engine changes start with a test. The rules are in [CLAUDE.md](CLAUDE.md).
 
-## Lisans
+## License
 
-[MIT](LICENSE). Lisans bu depodaki kodu kapsar. The Division 2, oyundaki adlar ve değerler Ubisoft'a aittir.
+[MIT](LICENSE). The license covers the code in this repository. The Division 2, its names and its values belong to Ubisoft.
 
-`data/div2hub/` klasörü MIT kapsamında değildir: [div2hub/game-data](https://github.com/div2hub/game-data) katkıcılarının derlemesidir ve [CC BY 4.0](data/div2hub/LICENSE) ile lisanslıdır.
+The `data/div2hub/` folder is not covered by MIT: it is compiled by the [div2hub/game-data](https://github.com/div2hub/game-data) contributors and licensed under [CC BY 4.0](data/div2hub/LICENSE).

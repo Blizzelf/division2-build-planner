@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
+import { catalogGear } from "./div2hub";
 import { dps } from "./dps";
 import { recalEligible, recalSuggestions } from "./recal";
 import { Build, GameData } from "./schema";
@@ -63,6 +64,20 @@ describe("recal önerisi", () => {
     const r = recalSuggestions(b, game, candidates, 99);
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((s) => s.from.stat === "criticalHitChance")).toBe(true);
+  });
+
+  it("an old record without the fixed flag: a stat the catalog piece fixes is still not offered", () => {
+    // A named catalog piece whose fixed attribute is not one of the candidates
+    const named = catalogGear.find((g) => g.rarity === "named" && g.attributes.length === 1 && !candidates.some((c) => c.stat === g.attributes[0].stat))!;
+    const fixedStat = named.attributes[0].stat;
+    // As saved before Roll.fixed existed: same name and stats, no flag
+    const old = { ...structuredClone(named), attributes: [{ stat: fixedStat, value: named.attributes[0].value }, { stat: "headshotDamage" as const, value: 5 }] };
+    const b = vary((b) => void (b.gear[b.gear.findIndex((g) => g.slot === old.slot)] = old));
+    const without = recalSuggestions(b, game, candidates, 99).filter((s) => s.slot === old.slot);
+    expect(without.some((s) => s.from.stat === fixedStat)).toBe(true); // the gap this test pins
+    const withCatalog = recalSuggestions(b, game, candidates, 99, catalogGear).filter((s) => s.slot === old.slot);
+    expect(withCatalog.length).toBeGreaterThan(0);
+    expect(withCatalog.every((s) => s.from.stat === "headshotDamage")).toBe(true);
   });
 
   it("prototype ve exotic parçalar için öneri yok", () => {

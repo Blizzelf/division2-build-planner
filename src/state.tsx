@@ -47,7 +47,7 @@ function useAppState() {
   const [reference, setReference] = useState(baseline);
   const [saved, setSaved] = useState(() => parseSavedBuilds(read(STORE)));
   const [note, setNote] = useState<Message>(start.message);
-  const [lang, setLangState] = useState<Lang>(() => pickLang(read(LANG_STORE), navigator.language));
+  const [lang, setLangState] = useState<Lang>(() => pickLang(read(LANG_STORE)));
   const [screen, setScreen] = useState<Screen>("build");
   const [selected, setSelected] = useState<Selected>("weapon");
 
@@ -92,7 +92,8 @@ function useAppState() {
     a.href = url;
     a.download = "d2bp-builds.json";
     a.click();
-    URL.revokeObjectURL(url);
+    // Revoking in the same tick can cancel the download in some browsers
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   // Dosya dışarıdan gelir: parseSavedBuilds şemadan geçirir, bozuk kayıtları atlar
   const importSaved = (text: string) => {

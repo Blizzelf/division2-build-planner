@@ -209,7 +209,7 @@ const en: Record<Key, string> = {
   "tile.empty": "Empty",
   "tile.rounds": "rounds",
   "tile.reload": "s reload",
-  "tile.sourcesCount": "{n} sources",
+  "tile.sourcesCount": "{n} source | {n} sources",
   "tile.aim": "Accuracy {a} · Headshot {h} · Health share {s}",
   "panel.same": "same as reference",
   "panel.wasted": "{wasted} points wasted",
@@ -243,7 +243,7 @@ const en: Record<Key, string> = {
   "saved.import": "Import",
   "saved.imported": "{added} added, {replaced} replaced, {skipped} skipped.",
   "saved.importInvalid": "No readable builds in this file.",
-  "saved.confirmOverwrite": "{n} builds share a name with saved ones. Overwrite them?",
+  "saved.confirmOverwrite": "{n} build shares a name with a saved one. Overwrite it? | {n} builds share a name with saved ones. Overwrite them?",
   "saved.why": "Saved builds live in this browser at this address. Export to move them elsewhere.",
 
   "compare.hint": "Differences are measured against the reference build you pick.",
@@ -313,7 +313,7 @@ const en: Record<Key, string> = {
 
   "sets.title": "Set and brand bonuses",
   "sets.none": "No set or brand on the equipped pieces.",
-  "sets.pieces": "{n} pieces",
+  "sets.pieces": "{n} piece | {n} pieces",
   "sets.textSource": "Talent texts are in the game's English. Source: in-game Library and div2hub/game-data.",
 
   "gear.empty": "No piece in this slot.",
@@ -357,7 +357,7 @@ const en: Record<Key, string> = {
   "library.gearAttr": "Gear",
   "library.weaponAttr": "Weapon",
   "library.empty": 'No results for "{q}".',
-  "library.count": "{n} results",
+  "library.count": "{n} result | {n} results",
 
   "settings.language": "Language",
   "settings.sources": "Data sources",
@@ -371,13 +371,17 @@ const en: Record<Key, string> = {
 
 export const dict = { tr, en };
 
-export const pickLang = (stored: string | null, navigatorLang: string): Lang =>
-  stored === "tr" || stored === "en" ? stored : navigatorLang.toLowerCase().startsWith("tr") ? "tr" : "en";
+// The app starts in English; Turkish is an explicit choice (Settings), remembered in localStorage
+export const pickLang = (stored: string | null): Lang => (stored === "tr" ? "tr" : "en");
 
+// Plural: "one form | other form" picks by vars.n (n = 1 takes the first). Turkish strings have a single form.
 export const makeT =
   (lang: Lang) =>
-  (key: Key, vars?: Record<string, string | number>) =>
-    dict[lang][key].replace(/\{(\w+)\}/g, (hole, name: string) => String(vars?.[name] ?? hole));
+  (key: Key, vars?: Record<string, string | number>) => {
+    const forms = dict[lang][key].split(" | ");
+    const text = forms[forms.length > 1 && Number(vars?.n) !== 1 ? 1 : 0];
+    return text.replace(/\{(\w+)\}/g, (hole, name: string) => String(vars?.[name] ?? hole));
+  };
 
 const LOCALE = { tr: "tr-TR", en: "en-US" };
 export const fmtNumber = (lang: Lang, n: number, digits: number) =>

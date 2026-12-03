@@ -1,36 +1,38 @@
 # Division 2 Build Planner
 
-Gear, silah, mod ve augment'lerden stat toplamı, sınır uyarısı ve DPS tahmini çıkaran, "şunu recal edersem ne olur" sorusuna cevap veren, kurulabilir (PWA) masaüstü web uygulaması. Kapsam, veri modeli ve yol haritası: [PLAN.md](PLAN.md). Güncel durum ve bekleyen işler: PLAN.md bölüm 3.
+An installable (PWA) desktop web app that adds up stats from gear, weapon, mods and augments, warns about caps, estimates DPS, and answers "what happens if I recalibrate this?". Scope, data model and roadmap: [PLAN.md](PLAN.md). Current status and open items: PLAN.md section 3.
 
-## Komutlar
+## Commands
 
-- `npm run dev` — arayüz (Vite, varsayılan port 5173)
-- `npm test` — Vitest, tek seferlik
+- `npm run dev` — the UI (Vite, default port 5173)
+- `npm test` — Vitest, single run
 - `npm run typecheck` — `tsc --noEmit`
-- `npm run data:sync` — div2hub CSV'lerini `scripts/sync-div2hub.mjs` içindeki commit'ten yeniden indirir
-- `npm run build` — `dist/` (manifest ve service worker dahil); `npx vite preview` derlenmiş hali `/division2-build-planner/` altında sunar
-- `node scripts/make-icons.mjs` — `public/` içindeki uygulama simgelerini yeniden üretir
+- `npm run data:sync` — re-downloads the div2hub CSV files at the commit pinned in `scripts/sync-div2hub.mjs`
+- `npm run build` — `dist/` (manifest and service worker included); `npx vite preview` serves the built app under `/division2-build-planner/`
+- `node scripts/make-icons.mjs` — regenerates the app icons in `public/`
 
-Önizleme için `.claude/launch.json` içinde `planner` tanımlı. Uygulama içi önizleme tarayıcısı service worker kaydedemiyor; kurulum ve çevrimdışı kontrolü gerçek Chromium'da (Playwright ya da Edge) yapılır.
+`.claude/launch.json` defines `planner` for the preview. The in-app preview browser cannot register a service worker; install and offline checks are done in a real Chromium (Playwright or Edge).
 
-## Yapı
+## Layout
 
-- `engine/` — UI'dan bağımsız saf TS. `schema.ts` (Zod şemaları ve tipler), `stats.ts` (stat toplama, sınır uyarısı, fark), `dps.ts` (stack simülasyonu, DPS), `recal.ts` (recal önerisi), `share.ts` (bağlantı kodu, kayıt listesi okuma ve birleştirme). Testler aynı klasörde.
-- `data/y8/game.json` — sezon verisi: sınırlar, baz stat'lar, oyun modları, Striker seti (stacking ile) ve marka bonusları. Kaynaklar dosyanın başındaki `notes` alanında.
-- `data/div2hub/` — div2hub/game-data CSV'lerinin değiştirilmemiş kopyası (CC BY 4.0, MIT değil). Elle düzenlenmez; `npm run data:sync` ile güncellenir. `engine/catalog.ts` çevirir, `engine/div2hub.ts` yükler.
-- `builds/blizzelf-striker.json` — kayıtlı build; aynı zamanda golden test verisi.
-- `src/` — React arayüzü. Hesap yapmaz, sadece `engine/` çağırır. `state.tsx` (bütün durum tek bağlamda: build, referans, kayıtlar, dil, seçili ekran), `App.tsx` (kabuk), `screens/` (Build, Karşılaştır, Kayıtlar, Kütüphane, Ayarlar), `editors/` (silah, gear, specialization, kaynaklar, varsayımlar), `StatPanel.tsx` (sağ panel), `i18n.ts` (tr/en sözlük), `labels.ts` (stat adları), `tokens.css` (renk ve yazı değişkenleri), `app.css`.
-- `docs/superpowers/` — tasarım belgesi (`specs/`) ve uygulama planı (`plans/`). Görsel kimliğin gerekçesi specs'te.
+- `engine/` — pure TypeScript, independent of the UI. `schema.ts` (Zod schemas and types), `stats.ts` (stat totals, cap warnings, diff), `dps.ts` (stack simulation, DPS), `recal.ts` (recalibration tips), `share.ts` (link code, reading and merging saved builds). Tests sit next to the code.
+- `data/y8/game.json` — season data: caps, base stats, game modes, the Striker set (with stacking) and brand bonuses. Sources are in the `notes` field at the top of the file.
+- `data/div2hub/` — unmodified copy of the div2hub/game-data CSV files (CC BY 4.0, not MIT). Never edited by hand; updated with `npm run data:sync`. `engine/catalog.ts` translates them, `engine/div2hub.ts` loads them.
+- `builds/blizzelf-striker.json` — the saved sample build; also the golden test data.
+- `src/` — React UI. It does no math; it only calls `engine/`. `state.tsx` (all state in one context: build, reference, saved builds, language, current screen), `App.tsx` (shell), `screens/` (Build, Compare, Saved, Library, Settings), `editors/` (weapon, gear, specialization, sources, assumptions), `StatPanel.tsx` (right panel), `i18n.ts` (English/Turkish dictionary), `labels.ts` (stat names), `tokens.css` (colour and type variables), `app.css`.
+- `docs/superpowers/` — the design document (`specs/`) and the implementation plan (`plans/`). The reasoning behind the visual identity is in the spec.
 
-## Kurallar
+## Rules
 
-- Motor değişikliği önce testle başlar: test yaz, kırmızıyı gör, sonra kod.
-- Oyun değeri uydurma. Sıra: kullanıcının oyundan verdiği değer > PLAN.md > div2hub kataloğu > diğer web. Web kaynakları (boost siteleri, forum) birbiriyle ve oyunla çelişiyor; kullanıcının değeriyle çelişirse kullanıcınınki kalır.
-- Bilinmeyen değer ya build dosyasındaki `calibrated: true` kovasına ya da `note` alanına "TAHMİN/KALİBRE" diye yazılır ve arayüzde düzenlenebilir olur. Sessizce sabit gömülmez.
-- Golden test (`engine/stats.test.ts`) PLAN.md 1.2'deki stat ekranıyla eşleşmeli. Kalibrasyon değeri değişirse toplam yine tutmalı.
-- Arayüz Türkçe ve İngilizce. Bileşene düz metin yazılmaz: yeni metin `src/i18n.ts` içinde `tr` ve `en` sözlüğüne birlikte eklenir (eksik anahtar derlenmez). Stat, parça, marka, set ve yetenek adları ile oyun metinleri iki dilde de oyundaki İngilizce haliyle kalır (stat ekranıyla karşılaştırılabilsin). Sayılar `useApp().fmt` ile dile göre biçimlenir (`tr-TR` / `en-US`).
-- Renk `src/tokens.css` değişkenlerinden gelir; bileşende ham renk kodu yazılmaz. Vurgu rengi yalnız seçili öğe ve ana eylemde. Gradyan, gölge, blur ve oyunun logosu ya da görseli yok.
-- Yayın (GitHub Pages) ve depo ayarı değişikliği kullanıcıya sorulur.
-- Yüzde değerler her yerde 0–100 olarak saklanır, oran (0–1) olarak değil.
-- Dışarıdan gelen build (bağlantı, localStorage) her zaman Zod şemasından geçer; bozuksa hata fırlatmadan atlanır.
-- `Build` şemasını değiştirmek eski paylaşım bağlantılarını ve tarayıcıdaki kayıtları geçersiz kılar. Yeni alan eklerken `.optional()` ya da varsayılan değer düşün.
+- The repository is in English: README, commit messages, new documents, new code comments and new test names. Older documents (PLAN.md, `docs/superpowers/`) and older comments are still in Turkish until they are translated.
+- The app starts in English; Turkish is a choice in Settings. No plain text in components: every UI string is added to both the `en` and `tr` dictionaries in `src/i18n.ts` (a missing key does not compile). Stat, item, brand, set and talent names and game texts stay in the game's English in both languages, so they can be compared with the stat screen. Numbers are formatted per language with `useApp().fmt` (`en-US` / `tr-TR`).
+- Text that the app shows from data (`note`, `source` in the build file) is written in English.
+- An engine change starts with a test: write the test, see it fail, then write the code.
+- Never invent a game value. Order of trust: a value the user read in game > PLAN.md > the div2hub catalog > the rest of the web. Web sources (boost sites, forums) contradict each other and the game; if one contradicts the user's value, the user's value stays.
+- An unknown value goes either into the `calibrated: true` bucket in the build file or into a `note` field marked as estimated or calibrated, and is editable in the UI. It is never silently hard-coded.
+- The golden test (`engine/stats.test.ts`) must match the stat screen in PLAN.md 1.2. If a calibration value changes, the total must still hold.
+- Percentages are stored as 0–100 everywhere, never as a ratio (0–1).
+- A build that comes from outside (link, localStorage, imported file) always goes through the Zod schema; a broken one is skipped without throwing.
+- Changing the `Build` schema breaks old share links and saved builds. Add new fields as `.optional()` or with a default.
+- Colour comes from the variables in `src/tokens.css`; no raw colour codes in components. The accent colour is only for the selected item and the primary action. No gradients, shadows, blur, or the game's logo or artwork.
+- Publishing (GitHub Pages) and changes to repository settings are confirmed with the user first.

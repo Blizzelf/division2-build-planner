@@ -1,13 +1,13 @@
-// Uygulama simgesini üretir: public/icon.svg ve PNG'ler. Bağımlılık yok (PNG'yi zlib ile yazar).
-// İşaret: altı gear yuvası, biri seçili. Kendi çizimimiz; oyunun amblemi değil.
-// Çalıştır: node scripts/make-icons.mjs
+// Generates the app icon: public/icon.svg and the PNGs. No dependencies (writes PNG with zlib).
+// The mark: six gear slots, one selected. Our own drawing, not the game's emblem.
+// Run: node scripts/make-icons.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 
 const BG = "#20241f";
 const SLOT = "#555d50";
 const PICK = "#f0701a";
-// 512'lik ızgara: 3 × 96 + 2 × 32 = 352 genişlik, 2 × 112 + 32 = 256 yükseklik; ortalı, maskable güvenli alanın içinde
+// 512 grid: 3 × 96 + 2 × 32 = 352 wide, 2 × 112 + 32 = 256 tall, centred
 const rects = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 80 + (i % 3) * 128, y: 128 + Math.floor(i / 3) * 144, w: 96, h: 112, fill: i === 4 ? PICK : SLOT }));
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="${BG}"/>${rects
@@ -53,4 +53,4 @@ function png(size) {
 mkdirSync("public", { recursive: true });
 writeFileSync("public/icon.svg", svg);
 for (const size of [192, 512]) writeFileSync(`public/icon-${size}.png`, png(size));
-console.log("public/icon.svg, icon-192.png, icon-512.png yazıldı");
+console.log("wrote public/icon.svg, icon-192.png, icon-512.png");

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { catalogGearAttributes } from "../engine/div2hub";
+import { catalogGear, catalogGearAttributes } from "../engine/div2hub";
 import { recalEligible, recalSuggestions } from "../engine/recal";
 import { LABEL, SLOT_KEYS, brief } from "./labels";
 import { game, useApp } from "./state";
@@ -25,7 +25,7 @@ export function StatPanel() {
   const total = (stat: "criticalHitChance" | "criticalHitDamage" | "headshotDamage", s = now) => s.totals[stat] ?? 0;
   const chc = total("criticalHitChance");
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
-  const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE), [build]);
+  const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 

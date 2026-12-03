@@ -19,13 +19,16 @@ export const recalEligible = (g: Gear) => g.rarity === "highEnd" || g.rarity ===
 
 // Parça başına tek recal yuvası: işaretli attribute varsa yalnız o, yoksa sabit olmayanların her biri denenir.
 // Core ve talent recal'ı önerilmez (şemada karşılığı yok).
-export function recalSuggestions(build: Build, game: GameData, candidates: Roll[], limit = 3): RecalSuggestion[] {
+// catalog: builds saved before Roll.fixed existed carry no flag; a stat the catalog piece of the same name fixes counts as fixed.
+export function recalSuggestions(build: Build, game: GameData, candidates: Roll[], limit = 3, catalog: Gear[] = []): RecalSuggestion[] {
   const now = dps(build, game).dps;
   const out: RecalSuggestion[] = [];
   build.gear.forEach((g, gi) => {
     if (!recalEligible(g)) return;
+    const known = catalog.find((c) => c.slot === g.slot && c.name === g.name);
+    const fixed = (a: Roll) => a.fixed || !!known?.attributes.some((f) => f.fixed && f.stat === a.stat);
     const marked = g.attributes.findIndex((a) => a.recalibrated);
-    const indexes = marked >= 0 ? [marked] : g.attributes.flatMap((a, i) => (a.fixed ? [] : [i]));
+    const indexes = marked >= 0 ? [marked] : g.attributes.flatMap((a, i) => (fixed(a) ? [] : [i]));
     for (const index of indexes)
       for (const c of candidates) {
         // Aynı stat parçada iki kez olamaz (değiştirilen attribute'un kendisi dahil)
