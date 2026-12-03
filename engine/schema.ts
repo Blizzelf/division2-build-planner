@@ -22,6 +22,26 @@ export const StatKey = z.enum([
   "rifleDamage",
   "shotgunDamage",
   "pistolDamage",
+  // Buradan aşağısı sadece toplanır ve gösterilir; şarjör yüzdesi dışında DPS modeline girmez
+  "magazineSizePercent",
+  "accuracy",
+  "optimalRange",
+  "ammoCapacity",
+  "totalArmor",
+  "armorRegen",
+  "armorOnKill",
+  "hazardProtection",
+  "explosiveResistance",
+  "pulseResistance",
+  "threat",
+  "explosiveDamage",
+  "statusEffects",
+  "skillDamage",
+  "skillHaste",
+  "skillDuration",
+  "skillHealth",
+  "skillEfficiency",
+  "repairSkills",
 ]);
 export type StatKey = z.infer<typeof StatKey>;
 
@@ -96,7 +116,8 @@ export const Build = z.object({
     .refine((g) => new Set(g.map((i) => i.slot)).size === g.length, "Aynı yuvada birden fazla parça"),
   weapon: Weapon,
   // DPS varsayımları, hepsi yüzde: isabet, kafa vuruşu oranı, hasarın cana giden payı
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct }),
+  // mode: GameData.modes içinden bir kimlik; yoksa ya da bilinmiyorsa augment'ler açık sayılır
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional() }),
   // Gear/silah dışı kaynaklar: SHD watch, specialization, kalibrasyon farkı
   other: z.array(z.object({ source: z.string(), stats: z.array(Roll), calibrated: z.boolean().optional() })),
 });
@@ -134,6 +155,8 @@ const BonusSet = z.object({
 
 export const GameData = z.object({
   season: z.string(),
+  notes: z.array(z.string()).optional(),
+  modes: z.array(z.object({ id: z.string(), name: z.string(), augments: z.boolean() })),
   caps: z.array(Roll),
   base: z.array(Roll),
   gearSets: z.array(BonusSet),

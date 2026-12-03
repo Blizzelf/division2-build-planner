@@ -13,7 +13,7 @@ Gear, silah, mod ve augment'lerden stat toplamı, sınır uyarısı ve DPS tahmi
 ## Yapı
 
 - `engine/` — UI'dan bağımsız saf TS. `schema.ts` (Zod şemaları ve tipler), `stats.ts` (stat toplama, sınır uyarısı, fark), `dps.ts` (stack simülasyonu, DPS), `share.ts` (bağlantı kodu, kayıt listesi okuma). Testler aynı klasörde.
-- `data/y8/game.json` — sezon verisi: sınırlar, baz stat'lar, gear set ve marka bonusları.
+- `data/y8/game.json` — sezon verisi: sınırlar, baz stat'lar, oyun modları, gear set ve marka bonusları. Kaynaklar dosyanın başındaki `notes` alanında.
 - `builds/blizzelf-striker.json` — kayıtlı build; aynı zamanda golden test verisi.
 - `src/` — React arayüzü. Hesap yapmaz, sadece `engine/` çağırır.
 

@@ -41,7 +41,7 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r.totals.headshotDamage).toBeCloseTo(13.7 + 8.2, 5);
     // 6 core (113.7) + silah expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.7, 5);
-    expect(r.totals.assaultRifleDamage).toBe(10); // Fenris 1 parça
+    expect(r.totals.assaultRifleDamage).toBe(12); // Fenris 1 parça (wiki)
     expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
     expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
     expect(r.totals.protectionFromElites).toBe(24);
@@ -58,6 +58,40 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
     expect(r2.totals.weaponHandling).toBe(25);
     expect(r2.totals.rateOfFire).toBeUndefined();
     expect(r2.weapon.rpm).toBe(850);
+  });
+});
+
+describe("marka verisi", () => {
+  it("set ve marka kimlikleri tekil (çift kimlik bonusu iki kez sayardı)", () => {
+    const ids = [...game.gearSets, ...game.brands].map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("wiki tablosundaki 37 marka yüklü", () => {
+    expect(game.brands).toHaveLength(37);
+  });
+
+  it("2 Fenris: 1 ve 2 parça bonusu gelir, 3 parça gelmez", () => {
+    const b = structuredClone(build);
+    b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
+    const r = aggregate({ ...b, other: [] }, game);
+    expect(r.totals.assaultRifleDamage).toBe(12);
+    expect(r.totals.magazineSizePercent).toBe(30);
+    expect(r.totals.stability).toBeUndefined();
+  });
+
+  it("Providence 3 parça: HSD 13, CHC 8, CHD 13", () => {
+    const b = structuredClone(build);
+    for (const slot of ["gloves", "backpack", "kneepads"]) {
+      const g = b.gear.find((x) => x.slot === slot)!;
+      delete g.gearSet;
+      g.brand = "providence";
+    }
+    const before = aggregate({ ...build, other: [] }, game).totals;
+    const after = aggregate({ ...b, other: [] }, game).totals;
+    expect(after.headshotDamage! - before.headshotDamage!).toBeCloseTo(13, 5);
+    expect(after.criticalHitChance! - before.criticalHitChance!).toBeCloseTo(8, 5);
+    expect(after.criticalHitDamage! - before.criticalHitDamage!).toBeCloseTo(13, 5);
   });
 });
 

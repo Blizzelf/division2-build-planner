@@ -62,6 +62,25 @@ const LABEL: Record<StatKey, string> = {
   rifleDamage: "Rifle Damage",
   shotgunDamage: "Shotgun Damage",
   pistolDamage: "Pistol Damage",
+  magazineSizePercent: "Magazine Size %",
+  accuracy: "Accuracy",
+  optimalRange: "Optimal Range",
+  ammoCapacity: "Ammo Capacity",
+  totalArmor: "Total Armor %",
+  armorRegen: "Armor Regeneration",
+  armorOnKill: "Armor on Kill",
+  hazardProtection: "Hazard Protection",
+  explosiveResistance: "Explosive Resistance",
+  pulseResistance: "Pulse Resistance",
+  threat: "Threat",
+  explosiveDamage: "Explosive Damage",
+  statusEffects: "Status Effects",
+  skillDamage: "Skill Damage",
+  skillHaste: "Skill Haste",
+  skillDuration: "Skill Duration",
+  skillHealth: "Skill Health",
+  skillEfficiency: "Skill Efficiency",
+  repairSkills: "Repair Skills",
 };
 const FLAT = new Set<StatKey>(["armor", "skillTier", "magazineSize"]);
 
@@ -97,9 +116,9 @@ function Num({ label, value, onChange }: { label: string; value: number; onChang
   );
 }
 
-function RollRow({ roll, onChange }: { roll: Roll; onChange: (r: Roll) => void }) {
+function RollRow({ roll, onChange, onRemove }: { roll: Roll; onChange: (r: Roll) => void; onRemove?: () => void }) {
   return (
-    <div className="row">
+    <div className={onRemove ? "row removable" : "row"}>
       <select aria-label="Stat" value={roll.stat} onChange={(e) => onChange({ ...roll, stat: e.target.value as StatKey })}>
         {StatKey.options.map((s) => (
           <option key={s} value={s}>
@@ -108,6 +127,11 @@ function RollRow({ roll, onChange }: { roll: Roll; onChange: (r: Roll) => void }
         ))}
       </select>
       <Num label={`${LABEL[roll.stat]} değeri`} value={roll.value} onChange={(value) => onChange({ ...roll, value })} />
+      {onRemove && (
+        <button type="button" className="small" aria-label={`${LABEL[roll.stat]} satırını sil`} onClick={onRemove}>
+          Sil
+        </button>
+      )}
     </div>
   );
 }
@@ -185,6 +209,7 @@ export default function App() {
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const w = build.weapon;
   const a = build.assumptions;
+  const mode = game.modes.find((m) => m.id === a.mode) ?? game.modes[0];
 
   return (
     <div className="layout">
@@ -354,7 +379,18 @@ export default function App() {
             <Field label="İsabet %" value={a.accuracy} onChange={(v) => edit((b) => void (b.assumptions.accuracy = pct(v)))} />
             <Field label="Kafa vuruşu %" value={a.headshotRate} onChange={(v) => edit((b) => void (b.assumptions.headshotRate = pct(v)))} />
             <Field label="Hasarın cana giden payı %" value={a.healthShare} onChange={(v) => edit((b) => void (b.assumptions.healthShare = pct(v)))} />
+            <label className="stack">
+              <span>Oyun modu</span>
+              <select value={mode.id} onChange={(e) => edit((b) => void (b.assumptions.mode = e.target.value))}>
+                {game.modes.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+          {!mode.augments && <p className="hint">{mode.name} modunda augment'ler kapalı. Paradox ve Echo DPS'e sayılmıyor.</p>}
         </section>
 
         <div className="gear">
@@ -447,17 +483,39 @@ export default function App() {
           <header>
             <span className="slot">Gear ve silah dışı kaynaklar</span>
           </header>
+          <p className="hint">
+            Specialization, SHD Watch, gear mod'ları gibi kaynakları buraya oyundaki değerleriyle ekle. Eklediğin kadarını kalibrasyon satırlarından düş.
+          </p>
           <div className="cols">
             {build.other.map((o, i) => (
-              <div key={o.source}>
-                <h3>
-                  {o.source} {o.calibrated && <span className="tag">kalibre, doğrulanmadı</span>}
-                </h3>
+              <div key={i}>
+                <label className="stack">
+                  <span>Kaynak adı {o.calibrated && <span className="tag">kalibre, doğrulanmadı</span>}</span>
+                  <input type="text" value={o.source} onChange={(e) => edit((b) => void (b.other[i].source = e.target.value))} />
+                </label>
                 {o.stats.map((r, j) => (
-                  <RollRow key={j} roll={r} onChange={(r) => edit((b) => void (b.other[i].stats[j] = r))} />
+                  <RollRow
+                    key={j}
+                    roll={r}
+                    onChange={(r) => edit((b) => void (b.other[i].stats[j] = r))}
+                    onRemove={() => edit((b) => void b.other[i].stats.splice(j, 1))}
+                  />
                 ))}
+                <div className="actions">
+                  <button type="button" className="small" onClick={() => edit((b) => void b.other[i].stats.push({ stat: "weaponDamage", value: 0 }))}>
+                    Satır ekle
+                  </button>
+                  <button type="button" className="small" onClick={() => edit((b) => void b.other.splice(i, 1))}>
+                    Kaynağı sil
+                  </button>
+                </div>
               </div>
             ))}
+          </div>
+          <div className="actions">
+            <button type="button" onClick={() => edit((b) => void b.other.push({ source: "Specialization", stats: [] }))}>
+              Kaynak ekle
+            </button>
           </div>
         </section>
       </main>

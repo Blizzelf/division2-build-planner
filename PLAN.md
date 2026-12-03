@@ -146,7 +146,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 | v0.2 | UI: 6 yuva + silah seçimi, attribute düzenleme, recal "what-if" | Bitti (katalog yok, bkz. bölüm 3) |
 | v0.3 | DPS tahmini + Striker stack simülasyonu + augment etkileri (Echo/Paradox/Quantum) | Bitti (değerler tahmin, bkz. bölüm 3) |
 | v0.4 | Build kaydet/paylaş (URL), iki build'i yan yana karşılaştırma | Bitti (bkz. 3.1) |
-| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Sırada |
+| v1.0 | Daha fazla gear set/brand verisi, specialization ve SHD watch, mod/oyun modu filtreleri (raid'de augment kapalı vb.) | Kısmen: 37 marka ve oyun modu bitti; specialization değerleri ve diğer gear setler eksik (bkz. 3.1, 3.3) |
 
 ### 2.8 Açık sorular
 
@@ -158,7 +158,7 @@ Bölüm 1'deki build test verisi olarak kullanılmalı. Motorun ürettiği değe
 
 ## 3. Durum (3 Aralık 2026)
 
-v0.1–v0.4 yazıldı. 31 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
+v0.1–v0.4 ve v1.0'ın bir kısmı yazıldı. 38 test ve typecheck geçiyor. Depo: https://github.com/Blizzelf/division2-build-planner (public). Kod yapısı ve kurallar: `CLAUDE.md`.
 
 ### 3.1 Verilen kararlar
 
@@ -171,6 +171,11 @@ v0.1–v0.4 yazıldı. 31 test ve typecheck geçiyor. Depo: https://github.com/B
 - Kayıt: build'ler tarayıcının localStorage'ında (`d2bp.builds`), ada göre; aynı ad üzerine yazar. JSON dosya dışa/içe aktarma yok.
 - Paylaşım: build JSON'u URL-güvenli base64 olarak adresin `#b=` kısmında (~4 KB). Sunucu yok, sıkıştırma yok, sürüm yok: şema değişirse eski bağlantılar açılmaz.
 - Karşılaştırma: ayrı iki sütunlu ekran yerine fark tablosunun referansı seçilebilir (dosyadaki build ya da herhangi bir kayıtlı build).
+- Marka verisi: 37 markanın 1/2/3 parça bonusu thedivision.fandom.com/wiki/Brand_Sets tablosundan (3 Aralık 2026). Tablo güncel görünüyor (2026 markaları var) ve eski, hafızadaki değerlerden farklı; hafıza yerine wiki kullanıldı. Fenris bu yüzden %10 → %12 AR hasarı oldu ve baz hasar yeniden kalibre edildi.
+- Yeni stat'ların çoğu (skill, armor, direnç) sadece toplanıp gösteriliyor. DPS'e giren tek yenisi şarjör yüzdesi.
+- Oyun modu: `assumptions.mode`. Raid, Incursion, Dark Zone ve Conflict'te augment'ler DPS'e sayılmıyor (1.3'teki bilgi). Başka mod etkisi (PvP hasar çarpanı vb.) yok.
+- Specialization: wiki'de sayısal değer bulunamadı, uydurulmadı. Bunun yerine "gear ve silah dışı kaynaklar" tamamen düzenlenebilir oldu (kaynak ve satır ekle/sil, ad değiştir); specialization oyundaki değerleriyle elle giriliyor.
+- SHD Watch ayrı bir özellik olmadı; aynı düzenlenebilir kaynaklardan biri olarak kaldı.
 
 ### 3.2 Oyundan doğrulanması gereken değerler
 
@@ -178,7 +183,8 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 
 | Değer | Şu an | Nereden |
 |---|---|---|
-| St. Elmo's baz hasar | 53.155,5 | 129.540'tan geriye hesap (WD havuzu %143,7 varsayımıyla) |
+| St. Elmo's baz hasar | 52.722,8 | 129.540'tan geriye hesap (WD havuzu %145,7: gear 113,7 + expertise 10 + watch 10 + Fenris 12) |
+| Fenris 1 parça AR hasarı | %12 | Wiki. Eldivenin marka satırından bakılabilir |
 | St. Elmo's AR Damage core'u | girilmedi | Web'e göre en fazla %15; girilince baz hasar yeniden kalibre edilmeli |
 | Silahın 3. attribute'u | girilmedi | – |
 | Maske/göğüs/çanta gear mod'ları | girilmedi | – |
@@ -190,10 +196,15 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
 | Risk Management stack değeri | %0,9 | Kaynaklar çelişkili (bkz. 2.4.4) |
 | İsabet / kafa / cana giden pay | %85 / %20 / %25 | Keyfi başlangıç |
-| Fenris 2 ve 3 parça bonusu | Stability +50, Reload Speed +50 | Hafızadan; bu build'de etkisiz |
+| Diğer 36 markanın bonusları | `data/y8/game.json` | Wiki; oyundan doğrulanmadı |
+| Şarjör yüzdesinin neye uygulandığı | baz + mod toplamına | Varsayım; oyunda sadece baza uygulanıyor olabilir |
 
 ### 3.3 Modelde olmayanlar
 
+- Striker dışındaki gear setler: 4 parça yetenekleri ayrı mekanik istediği için eklenmedi
+- Specialization ve SHD Watch için hazır veri: değerler elle giriliyor
+- Named ve exotic parça kataloğu (Contractor's Gloves, Fox's Prayer, Coyote's Mask vb.): parça elle düzenleniyor
+- Reload Speed, Weapon Handling, Accuracy gibi stat'ların reload süresine ve isabete etkisi: bunlar elle girilen varsayım
 - Max roll yüzdesi ve değer sınırı kontrolü (2.4.2)
 - Memento Kill Confirmed buff'ı, Actum Est şok mermisi
 - Echo, Paradox, Quantum dışındaki augment'ler

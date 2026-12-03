@@ -82,7 +82,7 @@
     "id": "st-elmos-engine",
     "name": "St. Elmo's Engine",
     "type": "AR",
-    "baseDamage": 53155.5,
+    "baseDamage": 52722.8,
     "rpm": 850,
     "magSize": 47,
     "reloadSec": 2.4,
@@ -95,7 +95,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage KALİBRE: 129.540 / (1 + %143,7 bilinen WD havuzu). Silah kartındaki beyaz baz hasar ve AR Damage core değeri girilince düzeltilecek. rpm 850 = 977 / 1,15 (Striker 3 parça). Health Damage 21 stat ekranından. magSize 47 = oyundaki 87 − 40 (mod). reloadSec 2.4 TAHMİN, oyundan ölçülmedi."
+    "note": "baseDamage KALİBRE: 129.540 / (1 + %145,7 bilinen WD havuzu: gear 113,7 + expertise 10 + watch 10 + Fenris 12). Silah kartındaki beyaz baz hasar ve AR Damage core değeri girilince düzeltilecek. rpm 850 = 977 / 1,15 (Striker 3 parça). Health Damage 21 stat ekranından. magSize 47 = oyundaki 87 − 40 (mod). reloadSec 2.4 TAHMİN, oyundan ölçülmedi."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [

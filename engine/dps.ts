@@ -44,11 +44,18 @@ export function dps(build: Build, game: GameData) {
   const a = build.assumptions;
   const w = build.weapon;
   const rps = s.weapon.rpm / 60;
+  // Raid, Incursion, Dark Zone ve Conflict'te augment'ler kapalı (PLAN 1.3)
+  const augmentsOn = game.modes.find((m) => m.id === a.mode)?.augments ?? true;
   const augment = (id: string) =>
-    build.gear.reduce((sum, g) => sum + (g.augment?.id === id ? (g.augment.value ?? 0) : 0), 0) / 100;
+    augmentsOn
+      ? build.gear.reduce((sum, g) => sum + (g.augment?.id === id ? (g.augment.value ?? 0) : 0), 0) / 100
+      : 0;
 
   // Paradox: mermi başı p şansla +2 mermi (PLAN 2.4.4). p 0.45'te kesilir, yoksa şarjör sonsuza gider.
-  const magazine = (w.magSize + (s.totals.magazineSize ?? 0)) / (1 - 2 * Math.min(augment("paradox"), 0.45));
+  // shortcut: şarjör yüzdesi baz + mod toplamına uygulanıyor; oyunda sadece baza uygulanıyorsa düzelt
+  const magazine =
+    ((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
+    (1 - 2 * Math.min(augment("paradox"), 0.45));
 
   // Stack'li set bonusu: parça eşiğini geçen ilk set. Set göğsü/çantası değerleri ezer.
   let perStack = 0;

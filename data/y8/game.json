@@ -1,7 +1,19 @@
 {
   "season": "y8",
+  "notes": [
+    "brands: thedivision.fandom.com/wiki/Brand_Sets tablosu, 3 Aralık 2026'da okundu. Oyun içinden doğrulanmadı.",
+    "modes: augment'lerin kapalı olduğu modlar PLAN.md 1.3'ten.",
+    "gearSets: sadece Striker. Diğer setlerin 4 parça yetenekleri modellenmediği için eklenmedi."
+  ],
   "caps": [{ "stat": "criticalHitChance", "value": 60 }],
   "base": [{ "stat": "criticalHitDamage", "value": 25 }],
+  "modes": [
+    { "id": "open", "name": "Açık dünya ve görevler", "augments": true },
+    { "id": "raid", "name": "Raid", "augments": false },
+    { "id": "incursion", "name": "Incursion", "augments": false },
+    { "id": "darkZone", "name": "Dark Zone", "augments": false },
+    { "id": "conflict", "name": "Conflict", "augments": false }
+  ],
   "gearSets": [
     {
       "id": "striker",
@@ -33,14 +45,153 @@
     }
   ],
   "brands": [
-    {
-      "id": "fenris",
-      "name": "Fenris Group AB",
-      "bonuses": [
-        { "pieces": 1, "effects": [{ "stat": "assaultRifleDamage", "value": 10 }] },
-        { "pieces": 2, "effects": [{ "stat": "stability", "value": 50 }] },
-        { "pieces": 3, "effects": [{ "stat": "reloadSpeed", "value": 50 }] }
-      ]
-    }
+    { "id": "five11", "name": "5.11 Tactical", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "protectionFromElites", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "threat", "value": 100 }] },
+      { "pieces": 3, "effects": [{ "stat": "hazardProtection", "value": 30 }] } ] },
+    { "id": "airaldi", "name": "Airaldi Holdings", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "marksmanRifleDamage", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "headshotDamage", "value": 26 }] },
+      { "pieces": 3, "effects": [{ "stat": "armorDamage", "value": 5 }] } ] },
+    { "id": "alps", "name": "Alps Summit Armament", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "repairSkills", "value": 18 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillDuration", "value": 30 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillHaste", "value": 30 }] } ] },
+    { "id": "badger", "name": "Badger Tuff", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "shotgunDamage", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "armorOnKill", "value": 10 }] },
+      { "pieces": 3, "effects": [{ "stat": "totalArmor", "value": 15 }] } ] },
+    { "id": "belstone", "name": "Belstone Armory", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "armorRegen", "value": 1 }] },
+      { "pieces": 2, "effects": [{ "stat": "threat", "value": 100 }] },
+      { "pieces": 3, "effects": [{ "stat": "protectionFromElites", "value": 36 }] } ] },
+    { "id": "brazos", "name": "Brazos de Arcabuz", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillHaste", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillTier", "value": 1 }] },
+      { "pieces": 3, "effects": [{ "stat": "magazineSizePercent", "value": 50 }] } ] },
+    { "id": "ceska", "name": "Česká Výroba S.R.O.", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "criticalHitChance", "value": 8 }] },
+      { "pieces": 2, "effects": [{ "stat": "shotgunDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "hazardProtection", "value": 30 }] } ] },
+    { "id": "china", "name": "China Light Industries Corporation", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "explosiveDamage", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "statusEffects", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillHaste", "value": 30 }] } ] },
+    { "id": "douglas", "name": "Douglas & Harding", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "pistolDamage", "value": 24 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillHealth", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "accuracy", "value": 50 }] } ] },
+    { "id": "edelweiss", "name": "Edelweiss GPz", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "repairSkills", "value": 8 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillHaste", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillEfficiency", "value": 8 }] } ] },
+    { "id": "electrique", "name": "Electrique", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "statusEffects", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "hazardProtection", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillEfficiency", "value": 8 }] } ] },
+    { "id": "empress", "name": "Empress International", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillHealth", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillDamage", "value": 13 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillEfficiency", "value": 8 }] } ] },
+    { "id": "fenris", "name": "Fenris Group AB", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "assaultRifleDamage", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "magazineSizePercent", "value": 30 }] },
+      { "pieces": 3, "effects": [{ "stat": "stability", "value": 50 }] } ] },
+    { "id": "gila", "name": "Gila Guard", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "totalArmor", "value": 5 }] },
+      { "pieces": 2, "effects": [{ "stat": "hazardProtection", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "armorRegen", "value": 2 }] } ] },
+    { "id": "golan", "name": "Golan Gear", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "explosiveResistance", "value": 20 }] },
+      { "pieces": 2, "effects": [{ "stat": "armorRegen", "value": 1.5 }] },
+      { "pieces": 3, "effects": [{ "stat": "threat", "value": 100 }] } ] },
+    { "id": "grupo", "name": "Grupo Sombra S.A.", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "criticalHitDamage", "value": 13 }] },
+      { "pieces": 2, "effects": [{ "stat": "explosiveDamage", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "headshotDamage", "value": 39 }] } ] },
+    { "id": "habsburg", "name": "Habsburg Guard", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "headshotDamage", "value": 13 }] },
+      { "pieces": 2, "effects": [{ "stat": "marksmanRifleDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "statusEffects", "value": 25 }] } ] },
+    { "id": "hana", "name": "Hana-U Corporation", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillHaste", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillDamage", "value": 13 }] },
+      { "pieces": 3, "effects": [{ "stat": "weaponDamage", "value": 18 }] } ] },
+    { "id": "imminence", "name": "Imminence Armaments", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "weaponDamage", "value": 6 }] },
+      { "pieces": 2, "effects": [{ "stat": "pistolDamage", "value": 48 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillHealth", "value": 30 }] } ] },
+    { "id": "legatus", "name": "Legatus S.p.A.", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "magazineSizePercent", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "smgDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "optimalRange", "value": 105 }] } ] },
+    { "id": "lengmo", "name": "Lengmo", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "reloadSpeed", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "lmgDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "weaponHandling", "value": 30 }] } ] },
+    { "id": "murakami", "name": "Murakami Industries", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillDuration", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "repairSkills", "value": 35 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillDamage", "value": 18 }] } ] },
+    { "id": "overlord", "name": "Overlord Armaments", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "rifleDamage", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "accuracy", "value": 30 }] },
+      { "pieces": 3, "effects": [{ "stat": "weaponHandling", "value": 30 }] } ] },
+    { "id": "palisade", "name": "Palisade Steelworks", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "armorOnKill", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "protectionFromElites", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillTier", "value": 1 }] } ] },
+    { "id": "petrov", "name": "Petrov Defense Group", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "lmgDamage", "value": 12 }] },
+      { "pieces": 2, "effects": [{ "stat": "weaponHandling", "value": 15 }] },
+      { "pieces": 3, "effects": [{ "stat": "ammoCapacity", "value": 50 }] } ] },
+    { "id": "providence", "name": "Providence Defense", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "headshotDamage", "value": 13 }] },
+      { "pieces": 2, "effects": [{ "stat": "criticalHitChance", "value": 8 }] },
+      { "pieces": 3, "effects": [{ "stat": "criticalHitDamage", "value": 13 }] } ] },
+    { "id": "richter", "name": "Richter & Kaiser GmbH", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillHaste", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "explosiveResistance", "value": 40 }] },
+      { "pieces": 3, "effects": [{ "stat": "repairSkills", "value": 52 }] } ] },
+    { "id": "royalWorks", "name": "Royal Works", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "weaponHandling", "value": 5 }] },
+      { "pieces": 2, "effects": [{ "stat": "lmgDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "accuracy", "value": 50 }] } ] },
+    { "id": "shinyMonkey", "name": "Shiny Monkey Gear", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillDuration", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "skillEfficiency", "value": 5 }] },
+      { "pieces": 3, "effects": [{ "stat": "repairSkills", "value": 52 }] } ] },
+    { "id": "sokolov", "name": "Sokolov Concern", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "smgDamage", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "criticalHitDamage", "value": 13 }] },
+      { "pieces": 3, "effects": [{ "stat": "criticalHitChance", "value": 8 }] } ] },
+    { "id": "unitAlloys", "name": "Unit Alloys", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "rateOfFire", "value": 5 }] },
+      { "pieces": 2, "effects": [{ "stat": "assaultRifleDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "magazineSizePercent", "value": 50 }] } ] },
+    { "id": "urbanLookout", "name": "Urban Lookout", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "weaponHandling", "value": 5 }] },
+      { "pieces": 2, "effects": [{ "stat": "marksmanRifleDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillDuration", "value": 24 }] } ] },
+    { "id": "uzina", "name": "Uzina Getica", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "totalArmor", "value": 5 }] },
+      { "pieces": 2, "effects": [{ "stat": "armorOnKill", "value": 10 }] },
+      { "pieces": 3, "effects": [{ "stat": "hazardProtection", "value": 30 }] } ] },
+    { "id": "walker", "name": "Walker, Harris & Co.", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "weaponDamage", "value": 6 }] },
+      { "pieces": 2, "effects": [{ "stat": "armorDamage", "value": 5 }] },
+      { "pieces": 3, "effects": [{ "stat": "healthDamage", "value": 10 }] } ] },
+    { "id": "wyvern", "name": "Wyvern Wear", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "skillDamage", "value": 8 }] },
+      { "pieces": 2, "effects": [{ "stat": "statusEffects", "value": 20 }] },
+      { "pieces": 3, "effects": [{ "stat": "skillDuration", "value": 45 }] } ] },
+    { "id": "yaahl", "name": "Yaahl Gear", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "hazardProtection", "value": 10 }] },
+      { "pieces": 2, "effects": [{ "stat": "weaponDamage", "value": 12 }] },
+      { "pieces": 3, "effects": [{ "stat": "pulseResistance", "value": 40 }] } ] },
+    { "id": "zwiadowka", "name": "Zwiadowka SP. z o.o.", "bonuses": [
+      { "pieces": 1, "effects": [{ "stat": "magazineSizePercent", "value": 15 }] },
+      { "pieces": 2, "effects": [{ "stat": "rifleDamage", "value": 24 }] },
+      { "pieces": 3, "effects": [{ "stat": "weaponHandling", "value": 30 }] } ] }
   ]
 }

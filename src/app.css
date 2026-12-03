@@ -97,7 +97,8 @@ button.primary { background: var(--ink); border-color: var(--ink); color: var(--
 .saved th, .saved td { border-bottom-color: var(--line); }
 .saved thead th { color: var(--muted); }
 .saved .buttons { display: flex; justify-content: flex-end; gap: 0.4rem; }
-.saved button { padding: 0.2rem 0.55rem; }
+.saved button, button.small { padding: 0.2rem 0.55rem; }
+.row.removable { grid-template-columns: minmax(0, 1fr) 5rem auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 input[type="text"] { text-align: left; }
 

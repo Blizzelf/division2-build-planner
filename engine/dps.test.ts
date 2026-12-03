@@ -94,6 +94,36 @@ describe("dps", () => {
     expect(dps(echo, game).dps / dps(base, game).dps).toBeCloseTo(1.05, 5);
   });
 
+  it("augment'lerin kapalı olduğu modda Paradox ve Echo sayılmaz", () => {
+    const echo = (mode?: string) =>
+      vary((b) => {
+        piece(b, "kneepads").augment = { id: "echo", level: 1, value: 5 };
+        b.assumptions.mode = mode;
+      });
+    const raid = dps(echo("raid"), game);
+    const noAug = dps(
+      vary((b) => noAugments(b)),
+      game,
+    );
+    expect(raid.magazine).toBe(87);
+    expect(raid.dps).toBeCloseTo(noAug.dps, 5);
+  });
+
+  it("mod seçilmemişse ya da bilinmiyorsa augment'ler açık", () => {
+    const withMode = (mode?: string) => dps(vary((b) => void (b.assumptions.mode = mode)), game).magazine;
+    expect(withMode(undefined)).toBeCloseTo(87 / (1 - 0.06), 5);
+    expect(withMode("open")).toBeCloseTo(87 / (1 - 0.06), 5);
+    expect(withMode("yok-boyle-mod")).toBeCloseTo(87 / (1 - 0.06), 5);
+  });
+
+  it("şarjör yüzdesi (2 Fenris, +%30) efektif şarjörü büyütür", () => {
+    const b = vary((b) => {
+      noAugments(b);
+      piece(b, "backpack").brand = "fenris";
+    });
+    expect(dps(b, game).magazine).toBeCloseTo(87 * 1.3, 5);
+  });
+
   it("Quantum DPS'i değiştirmez", () => {
     const noQuantum = vary((b) => void delete piece(b, "chest").augment);
     expect(dps(noQuantum, game).dps).toBe(dps(base, game).dps);
