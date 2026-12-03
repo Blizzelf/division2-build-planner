@@ -44,7 +44,7 @@ Sayfa `builds/blizzelf-striker.json` dosyasındaki örnek build ile açılır. K
 1. **Arayüzden:** değerleri oyundaki ekranına göre değiştir, bir ad ver, "Kaydet" de.
 2. **Dosyadan:** örnek dosyayı kopyalayıp düzenle ve `src/App.tsx` içindeki içe aktarmayı kendi dosyana çevir.
 
-Specialization "Specialization" kartından ağaç ve kademe seçilerek girilir. Gear mod'u, mod yuvası olan parçanın kartından listeden seçilir. Silah mod'ları silah kartındaki Optics, Magazine, Muzzle ve Underbarrel listelerinden seçilir; listede sadece o silaha uyan mod'lar çıkar. SHD Watch gibi diğer gear dışı bonuslar "Gear ve silah dışı kaynaklar" kartından satır satır eklenir.
+Specialization "Specialization" kartından ağaç ve kademe seçilerek girilir. Gear mod'u, mod yuvası olan parçanın kartından listeden seçilir. Silah mod'ları silah kartındaki Optics, Magazine, Muzzle ve Underbarrel listelerinden seçilir; listede sadece o silaha uyan mod'lar çıkar. Silahın 3. attribute'u da aynı karttan listeden seçilir. SHD Watch gibi diğer gear dışı bonuslar "Gear ve silah dışı kaynaklar" kartından satır satır eklenir.
 
 ## Sayılara ne kadar güvenilir
 

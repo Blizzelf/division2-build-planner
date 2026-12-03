@@ -79,6 +79,13 @@ export const readWeaponMods = (csv: string) =>
     .filter((r) => r.compatibility !== "N/A")
     .map((r) => ({ name: r.name, category: r.category, compatibility: r.compatibility.split("|"), stats: rolls(r.stats) }));
 
+// Silahın seçilebilir 3. attribute'u (attributes.csv, weapon-minor), üst değerinde
+export const readWeaponAttributes = (csv: string) =>
+  parseCsv(csv).flatMap((r) => {
+    const roll = r.compatibility.split("|").includes("weapon-minor") && toRoll(r.stat_id, r.range_max);
+    return roll ? [roll] : [];
+  });
+
 // csv: attributes, weapon_mods ve TYPES'taki dosya adları → dosya metni
 export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
   const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
@@ -98,6 +105,8 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
       });
       const modSlots = MOD_SLOTS.flatMap((slot) => (r[slot].startsWith("type:") ? [{ slot, type: r[slot].slice(5) }] : []));
       const talent = fixed(r.talent_slot);
+      const a = attrs.get(fixed(r.minor_1));
+      const attribute = a && toRoll(a.stat_id, a.range_max);
       return {
         rarity: r.is_exotic === "TRUE" ? "exotic" : r.is_named === "TRUE" ? "named" : "highEnd",
         weapon: {
@@ -109,10 +118,11 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
           magSize: Number(r.base_mag_size),
           reloadSec: Number(r.base_reload_time),
           coreAttrs,
+          ...(attribute && { attribute }),
           mods: fixedMods,
           modSlots,
           ...(talent && { talent }),
-          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod'lar yuvalardan seçilir, 3. attribute boş.",
+          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod'lar ve 3. attribute listeden seçilir.",
         },
       };
     }),

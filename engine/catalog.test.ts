@@ -5,7 +5,7 @@ import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeaponMods, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
@@ -48,6 +48,20 @@ describe("div2hub silah kataloğu", () => {
       ]),
     );
     expect(c.weapon.modSlots).toEqual([]);
+  });
+});
+
+describe("div2hub silah 3. attribute'u", () => {
+  it("seçilebilir 11 attribute üst değerinde; DTOC ve swap speed modelde yok", () => {
+    expect(catalogWeaponAttributes).toHaveLength(11);
+    expect(catalogWeaponAttributes).toContainEqual({ stat: "criticalHitDamage", value: 10 });
+    expect(catalogWeaponAttributes).toContainEqual({ stat: "rateOfFire", value: 5 });
+  });
+
+  it("named silahın sabit attribute'u gelir; seçilebilir olanda boş", () => {
+    const w = (name: string) => catalogWeapons.find((x) => x.weapon.name === name)!.weapon;
+    expect(w("Maxim 9").attribute).toEqual({ stat: "headshotDamage", value: 9 });
+    expect(w("St. Elmo's Engine").attribute).toBeUndefined();
   });
 });
 

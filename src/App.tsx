@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame as game, catalogGear, catalogGearMods, catalogTalents, catalogWeaponMods, catalogWeapons } from "../engine/div2hub";
+import { catalogGame as game, catalogGear, catalogGearMods, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
 import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
@@ -447,7 +447,33 @@ export default function App() {
               {w.coreAttrs.map((r, j) => (
                 <RollRow key={`c${j}`} roll={r} onChange={(r) => edit((b) => void (b.weapon.coreAttrs[j] = r))} />
               ))}
-              {w.attribute && <RollRow roll={w.attribute} onChange={(r) => edit((b) => void (b.weapon.attribute = r))} />}
+              <div className="row">
+                <select
+                  aria-label="Silahın 3. attribute'u"
+                  value={w.attribute?.stat ?? ""}
+                  onChange={(e) =>
+                    edit((b) => {
+                      const a = catalogWeaponAttributes.find((a) => a.stat === e.target.value);
+                      if (a) b.weapon.attribute = { ...a };
+                      else delete b.weapon.attribute;
+                    })
+                  }
+                >
+                  <option value="">3. attribute yok</option>
+                  {/* named silahın sabit attribute'u listede olmayabilir */}
+                  {w.attribute && !catalogWeaponAttributes.some((a) => a.stat === w.attribute!.stat) && (
+                    <option value={w.attribute.stat}>{LABEL[w.attribute.stat]}</option>
+                  )}
+                  {catalogWeaponAttributes.map((a) => (
+                    <option key={a.stat} value={a.stat}>
+                      {effect(a)}
+                    </option>
+                  ))}
+                </select>
+                {w.attribute && (
+                  <Num label="3. attribute değeri" value={w.attribute.value} onChange={(v) => edit((b) => void (b.weapon.attribute!.value = v))} />
+                )}
+              </div>
               {w.modSlots?.map((s, j) => (
                 <label key={s.slot} className="row">
                   <span>{WEAPON_SLOT[s.slot]}</span>
