@@ -46,7 +46,7 @@ div2hub ile tek fark Armor'da 170.000 → 170.001 (yuvarlama).
 
 ## Yetenekler (talents)
 
-Oyundaki metin, sağdaki panelden aynen. "dimmed" = listede gri (henüz Library'de değil); "red" = panel kırmızı, REQUIRES satırlı. Sonda div2hub CSV'leriyle farklar var; arayüz hâlâ div2hub metnini gösteriyor.
+Oyundaki metin, sağdaki panelden aynen. "dimmed" = listede gri (henüz Library'de değil); "red" = panel kırmızı, REQUIRES satırlı. Sonda div2hub CSV'leriyle farklar var. Arayüz bu metni [talents.json](talents.json) üzerinden gösterir (div2hub metninin yerine); bu tablo değişirse JSON'u da güncelle.
 
 ### Rifles — counter (31/34 at start, 33/34 after the player extracted two internals)
 

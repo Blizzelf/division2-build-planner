@@ -28,6 +28,7 @@ import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
+import gameTalents from "../data/y8/talents.json";
 import { readGear, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
@@ -37,7 +38,8 @@ export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 // Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
-export const catalogTalents = { ...readTalents(gear_talents), ...readTalents(weapon_talents) };
+// Library'den okunan oyun metni (data/y8/library.md) div2hub metninin üstüne yazılır
+export const catalogTalents: Record<string, string> = { ...readTalents(gear_talents), ...readTalents(weapon_talents), ...gameTalents };
 // Oyun verisi + katalogdaki 29 set ve 6 specialization ağacı; arayüz bunu kullanır
 export const catalogGame = {
   ...withCatalogSets(GameData.parse(gameJson), catalogSets),

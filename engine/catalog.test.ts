@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
+import gameTalents from "../data/y8/talents.json";
 import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
@@ -194,6 +195,13 @@ describe("div2hub yetenek metinleri", () => {
     expect(catalogTalents["Actum Est"]).toMatch(/shock ammo/);
     expect(catalogTalents["Perfect Ranger"]).toMatch(/every 3m/);
     for (const c of catalogWeapons) if (c.weapon.talent) expect(catalogTalents[c.weapon.talent], c.weapon.talent).toBeTruthy();
+  });
+
+  it("oyunda okunan yetenek metni div2hub metninin yerine geçer", () => {
+    expect(catalogTalents["Soft Spot"]).toBe("Destroying a Weakpoint grants +27% Weapon Damage for 10s.");
+    expect(catalogTalents["Tech Support"]).toMatch(/for 20s/);
+    const csvNames = new Set([...parseCsv(gearTalentsCsv), ...parseCsv(weaponTalentsCsv)].map((r) => r.name));
+    expect(Object.keys(gameTalents).filter((n) => !csvNames.has(n))).toEqual([]);
   });
 });
 
