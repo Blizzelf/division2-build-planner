@@ -200,15 +200,15 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 | St. Elmo's baz hasar | 46.917,5 | div2hub kataloğu |
 | Fenris 1 parça AR hasarı | %12 | Wiki. Eldivenin marka satırından bakılabilir |
 | St. Elmo's AR Damage core'u | %15 | div2hub'da üst değer; silah kartından bakılabilir |
-| Kalibrasyon farkı | CHC +25,0, CHD +50,0, Reload Speed +25,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
+| Kalibrasyon farkı | CHC +25,0, CHD +50,0, Reload Speed +25,0, Magazine Size % +25,0 | Stat ekranı toplamı − Breakdown'da listelenen kaynaklar. Oyun bu kısmın kaynağını göstermiyor (gizli baz değer olabilir). AR ve HSD farkı kalmadı |
 | Reload süresi | baz 2,24 sn, efektif 1,40 sn | Baz div2hub kataloğundan. Efektif = baz / (1 + (Weapon Handling + Reload Speed) / 100); stat ekranındaki 1,4 sn ve %60 bonusla tutuyor. Bonusun 25'i Breakdown'da görünmüyor, kalibrasyon kovasında |
-| Baz şarjör | 47 | Oyundaki 87 − 40 (mod). div2hub baz 30 diyor; 17'lik fark açıklanmadı. Katalogdan St. Elmo seçilirse şarjör 70'e iner. Elenenler: SHD Ammo Capacity (yedek cephane), Library'deki Magazine Size %12,5 (3. attribute'un üst değeri, pasif değil; St. Elmo'da Accuracy var), Insulated Magazine (mod kartında +40 Rounds, 4 Aralık 2026). İpucu: +%25 hem 70 → 87'yi hem M1911/The Mop 7 → 8'i aşağı yuvarlamayla veriyor; kaynağı bilinmiyor |
+| Gizli şarjör yüzdesi | %25 (kalibrasyon kovasında) | Kural oyundan doğrulandı (3.3), kaynağı bilinmiyor: Breakdown'da görünmüyor. Elenenler: SHD Ammo Capacity (yedek cephane), Library'deki Magazine Size %12,5 (3. attribute'un üst değeri, pasif değil), Insulated Magazine (+40) |
 | Paradox yüzdesi (Lv1) | parça başı %1,5 | Forum kırıntısı |
 | Risk Management stack değeri | %0,9 | div2hub gear_talents.csv ile aynı (0,65 → 0,9) |
 | Silah ve gear set kataloğu | `data/div2hub/` | Topluluk verisi; oyundan doğrulanmadı |
 | İsabet / kafa / cana giden pay | %85 / %20 / %25 | Keyfi başlangıç |
 | Diğer 36 markanın bonusları | `data/y8/game.json` | Wiki; oyundan doğrulanmadı |
-| Şarjör yüzdesinin neye uygulandığı | baz + mod toplamına | Varsayım; oyunda sadece baza uygulanıyor olabilir |
+| Şarjör yüzdeleri birbirine ekleniyor mu | toplanıp tek çarpan | Varsayım; Fenris 2 parça (+%30) gizli %25 ile çarpılıyor da olabilir |
 
 ### 3.3 Oyundan doğrulananlar
 
@@ -217,6 +217,7 @@ Hepsi arayüzden düzenlenebilir. Gerçek değer gelince build dosyasına yazıl
 - Aktif ağaç Firewall (hub'ında onay işareti). Altı ağacın hepsi 165/165, kullanılmayan puan 0.
 - Firewall'da alınan silah düğümleri: E.M.I 3 (%15 AR), Running the Gun 3 (%15 Shotgun), Gunslinger 3 (%15 Pistol). This is my Rifle, Depleted Rounds, Onslaught, Spray and Pray alınmamış. Diğer bütün düğümler "Fully upgraded"; maliyetleri katalogla toplam 165 tutuyor. Ağaçta katalogda olmayan bir item düğümü daha var: Tactical Short Grip.
 - St. Elmo's: 3. attribute Accuracy %12, expertise 10 (+%10 Weapon Damage), core'lar AR %15 ve Health Damage %21, mod'lar Conductor Rail (+%15 CHD), Insulated Grip (+%10 Weapon Handling), Overcharged Muzzle (+%15 CHC), Insulated Magazine (+40 Rounds; Weapon Modding ekranındaki mod kartı, 4 Aralık 2026). Aynı ekranda MAG 87, RPM 978, Total DMG 143,19k (Stats sekmesindeki 129.118'den yüksek; sebebi bakılmadı).
+- Şarjör kuralı (Weapon Modding videosu, 4 Aralık 2026): şarjör = aşağı((katalog bazı + mag mod'u) × 1,25). ACR, Born Great ve Carbine 7 (katalogda 30) mod'suz 37, Light Extended 5.56 Mag (+15) ile 56 (+19) gösteriyor; St. Elmo (30 + 40) 87. M1911/The Mop 7 → 8 de tutuyor. Yani yüzde baz + mod toplamına uygulanıyor ve aşağı yuvarlanıyor. Aynı videoda Infantry 5.56 Mag (+%70 Optimal Range) 31 → 53.
 - Paradox augment: Striker's Holster ve Striker's Mask'ta, her biri %1,5, toplam %3.
 
 **Gear kartları ve Stats sekmesi** (2 oyun videosu daha, 3 Aralık 2026): 6 parçanın kartı ve Stats sekmesinin silah bölümü Breakdown'larıyla okundu; 1.1 ve 1.2 bu videolara göre yazıldı, golden test yeniden kuruldu.

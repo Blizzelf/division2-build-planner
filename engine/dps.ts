@@ -52,9 +52,9 @@ export function dps(build: Build, game: GameData) {
       : 0;
 
   // Paradox: mermi başı p şansla +2 mermi (PLAN 2.4.4). p 0.45'te kesilir, yoksa şarjör sonsuza gider.
-  // shortcut: şarjör yüzdesi baz + mod toplamına uygulanıyor; oyunda sadece baza uygulanıyorsa düzelt
+  // Şarjör = aşağı((baz + mod) × (1 + yüzde)); oyunda ACR 30 + 15 mod, %25 → 56 (PLAN 3.3)
   const magazine =
-    ((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
+    Math.floor((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
     (1 - 2 * Math.min(augment("paradox"), 0.45));
 
   // Stack'li set bonusu: parça eşiğini geçen ilk set. Set göğsü/çantası değerleri ezer.

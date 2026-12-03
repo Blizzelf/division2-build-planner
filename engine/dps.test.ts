@@ -116,12 +116,20 @@ describe("dps", () => {
     expect(withMode("yok-boyle-mod")).toBeCloseTo(87 / (1 - 0.06), 5);
   });
 
-  it("şarjör yüzdesi (2 Fenris, +%30) efektif şarjörü büyütür", () => {
+  it("şarjör yüzdesi (2 Fenris, +%30) gizli %25'e eklenir, oyundaki gibi aşağı yuvarlanır", () => {
     const b = vary((b) => {
       noAugments(b);
       piece(b, "backpack").brand = "fenris";
     });
-    expect(dps(b, game).magazine).toBeCloseTo(87 * 1.3, 5);
+    expect(dps(b, game).magazine).toBe(108); // aşağı((30 + 40) × 1,55)
+  });
+
+  it("şarjör (baz + mod) × yüzde, aşağı yuvarlanır: ACR 30 + 15 mod, %25 → 56", () => {
+    const b = vary((b) => {
+      noAugments(b);
+      b.weapon.mods = [{ stat: "magazineSize", value: 15 }];
+    });
+    expect(dps(b, game).magazine).toBe(56);
   });
 
   it("Quantum DPS'i değiştirmez", () => {
