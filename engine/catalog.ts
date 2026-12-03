@@ -125,6 +125,74 @@ export function readGearSets(csv: string): BonusSet[] {
   }));
 }
 
+// Katalog ile wiki marka adları biraz farklı yazılıyor ("Golan Gear Ltd" / "Golan Gear", "Ceska" / "Česká").
+// Aksan ve noktalama atılır, biri ötekinin başıysa aynı marka sayılır.
+const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
+export function brandId(name: string, game: GameData): string | undefined {
+  const n = norm(name);
+  return game.brands.find((b) => {
+    const m = norm(b.name);
+    return n.startsWith(m) || m.startsWith(n);
+  })?.id;
+}
+
+type GearItem = Build["gear"][number];
+const SLOTS: [GearItem["slot"], string][] = [
+  ["mask", "masks"],
+  ["chest", "chests"],
+  ["backpack", "backpacks"],
+  ["gloves", "gloves"],
+  ["holster", "holsters"],
+  ["kneepads", "knees"],
+];
+const CORE_TYPES = new Set<string>(["weaponDamage", "armor", "skillTier"]);
+
+// csv: attributes, brand_sets, gear_sets ve SLOTS'taki dosya adları. game: marka ve set kimlikleri için (withCatalogSets sonrası)
+export function readGear(csv: Record<string, string>, game: GameData): GearItem[] {
+  const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
+  const defaultCore = new Map([...parseCsv(csv.brand_sets), ...parseCsv(csv.gear_sets)].map((r) => [r.name, r.default_core_stat_id]));
+  // "fixed:<attribute-id>" ya da "fixed:<attribute-id>:<değer>"; değer yoksa üst sınır
+  const fixedRoll = (cell: string) => {
+    const [id, value] = fixed(cell).split(":");
+    const a = attrs.get(id);
+    return a ? toRoll(a.stat_id, value ?? a.range_max) : null;
+  };
+  const coreOf = (r: Roll | null) =>
+    r && CORE_TYPES.has(r.stat) ? [{ type: r.stat as GearItem["core"][number]["type"], value: r.value }] : [];
+
+  return SLOTS.flatMap(([slot, file]) =>
+    parseCsv(csv[file]).map((r): GearItem => {
+      const brandName = r.brand_set === "N/A" ? "" : r.brand_set;
+      const setName = r.gear_set === "N/A" ? "" : r.gear_set;
+      const brand = brandName && brandId(brandName, game);
+      const gearSet = setName && game.gearSets.find((s) => s.name === setName)?.id;
+      // Seçilebilir core, markanın/setin varsayılan core'u olur, üst değerinde
+      const core = ["core_1", "core_2", "core_3"].flatMap((c) => {
+        if (r[c].startsWith("fixed:")) return coreOf(fixedRoll(r[c]));
+        if (!r[c].startsWith("type:")) return [];
+        const stat = defaultCore.get(brandName || setName) ?? "weapon-damage";
+        return coreOf(fixedRoll(`fixed:${stat}-gear-core`));
+      });
+      const attributes = ["minor_1", "minor_2", "minor_3"].flatMap((c) => {
+        const roll = fixedRoll(r[c]);
+        return roll ? [roll] : [];
+      });
+      const talent = fixed(r.talent_slot);
+      return {
+        id: slug(r.name),
+        name: r.name,
+        slot,
+        rarity: r.is_exotic === "TRUE" ? "exotic" : r.is_named === "TRUE" ? "named" : gearSet ? "gearSet" : "highEnd",
+        ...(brand && { brand }),
+        ...(gearSet && { gearSet }),
+        core,
+        attributes,
+        ...(talent && { talent }),
+      };
+    }),
+  );
+}
+
 // Elle yazılmış set kalır; aynı isimli katalog seti eklenmez
 export function withCatalogSets(game: GameData, sets: BonusSet[]): GameData {
   const have = new Set(game.gearSets.map((s) => s.name));

@@ -1,14 +1,10 @@
 import { useMemo, useState } from "react";
 import buildJson from "../builds/blizzelf-striker.json";
-import gameJson from "../data/y8/game.json";
-import { withCatalogSets } from "../engine/catalog";
-import { catalogSets, catalogWeapons } from "../engine/div2hub";
+import { catalogGame as game, catalogGear, catalogWeapons } from "../engine/div2hub";
 import { dps } from "../engine/dps";
-import { AugmentId, Build, GameData, StatKey, WeaponType } from "../engine/schema";
+import { AugmentId, Build, StatKey, WeaponType } from "../engine/schema";
 import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
 import { aggregate, delta } from "../engine/stats";
-
-const game = withCatalogSets(GameData.parse(gameJson), catalogSets);
 const baseline = Build.parse(buildJson);
 
 const STORE = "d2bp.builds";
@@ -103,6 +99,28 @@ const RARITY: Record<Gear["rarity"], string> = {
   exotic: "Exotic",
   prototype: "Prototype",
 };
+
+// Seçince yuvadaki parça katalogdakiyle değişir; expertise ve augment sıfırlanır
+function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: string; onPick: (g: Gear) => void }) {
+  const items = catalogGear.filter((g) => g.slot === slot);
+  return (
+    <select
+      aria-label={`${slotName} için katalogdan parça seç`}
+      value=""
+      onChange={(e) => {
+        const g = items[Number(e.target.value)];
+        if (g) onPick(structuredClone(g));
+      }}
+    >
+      <option value="">Katalogdan parça seç</option>
+      {(["exotic", "named", "gearSet", "highEnd"] as const).map((rarity) => (
+        <optgroup key={rarity} label={RARITY[rarity]}>
+          {items.map((g, i) => g.rarity === rarity && <option key={i} value={i}>{g.name}</option>)}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
 
 const fmt = (n: number, digits: number) =>
   n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -437,11 +455,18 @@ export default function App() {
           {SLOTS.map(([slot, slotName]) => {
             const i = build.gear.findIndex((g) => g.slot === slot);
             const g = build.gear[i];
+            const pick = (p: Gear) =>
+              edit((b) => {
+                const j = b.gear.findIndex((x) => x.slot === slot);
+                if (j < 0) b.gear.push(p);
+                else b.gear[j] = p;
+              });
             if (!g)
               return (
                 <section key={slot} className="card">
                   <span className="slot">{slotName}</span>
                   <p className="hint">Bu yuvada parça yok.</p>
+                  <GearPicker slot={slot} slotName={slotName} onPick={pick} />
                 </section>
               );
             return (
@@ -453,6 +478,7 @@ export default function App() {
                   <h2>{g.name}</h2>
                   {g.talent && <span className="tag">{g.talent}</span>}
                 </header>
+                <GearPicker slot={slot} slotName={slotName} onPick={pick} />
                 <select
                   aria-label={`${slotName} set ya da marka`}
                   value={g.gearSet ? `gearSet:${g.gearSet}` : g.brand ? `brand:${g.brand}` : ""}
@@ -485,8 +511,22 @@ export default function App() {
                   </label>
                 ))}
                 {g.attributes.map((r, j) => (
-                  <RollRow key={j} roll={r} onChange={(r) => edit((b) => void (b.gear[i].attributes[j] = r))} />
+                  <RollRow
+                    key={j}
+                    roll={r}
+                    onChange={(r) => edit((b) => void (b.gear[i].attributes[j] = r))}
+                    onRemove={() => edit((b) => void b.gear[i].attributes.splice(j, 1))}
+                  />
                 ))}
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="small"
+                    onClick={() => edit((b) => void b.gear[i].attributes.push({ stat: "criticalHitChance", value: 0 }))}
+                  >
+                    Attribute ekle
+                  </button>
+                </div>
                 <div className="row augment">
                   <select
                     aria-label={`${slotName} augment`}

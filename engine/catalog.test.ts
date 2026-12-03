@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
-import { parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogSets, catalogWeapons } from "./div2hub";
+import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
+import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
+import { catalogGame, catalogGear, catalogSets, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 
 describe("CSV okuma", () => {
@@ -43,6 +44,66 @@ describe("div2hub silah kataloğu", () => {
         { stat: "weaponHandling", value: 10 },
       ]),
     );
+  });
+});
+
+describe("div2hub gear parça kataloğu", () => {
+  const piece = (name: string) => catalogGear.find((g) => g.name === name)!;
+
+  it("6 yuvada 519 parça, hepsi Build şemasından geçer", () => {
+    expect(catalogGear).toHaveLength(519);
+    for (const g of catalogGear) expect(Build.shape.gear.element.safeParse(g).success, g.name).toBe(true);
+  });
+
+  it("katalogdaki her marka adı oyun verisindeki bir markaya bağlanır (bonussuz Improvised hariç)", () => {
+    const names = parseCsv(brandSetsCsv).map((r) => r.name);
+    expect(names).toHaveLength(38);
+    const missing = names.filter((n) => n !== "Improvised" && !brandId(n, catalogGame));
+    expect(missing).toEqual([]);
+    expect(brandId("Ceska Vyroba s.r.o.", catalogGame)).toBe("ceska");
+    expect(brandId("Golan Gear Ltd", catalogGame)).toBe("golan");
+  });
+
+  it("marka parçası: varsayılan core üst değerde, seçilebilir attribute'lar boş", () => {
+    expect(piece("Fenris Group AB Gloves")).toMatchObject({
+      slot: "gloves",
+      rarity: "highEnd",
+      brand: "fenris",
+      core: [{ type: "weaponDamage", value: 15 }],
+      attributes: [],
+    });
+  });
+
+  it("set parçası set kimliğine bağlanır ve sabit yeteneği taşır", () => {
+    expect(piece("Striker's Battlegear Chest")).toMatchObject({ slot: "chest", rarity: "gearSet", gearSet: "striker", talent: "Press the Advantage" });
+  });
+
+  it("exotic: sabit core'lar, sabit attribute'lar ve yetenek", () => {
+    expect(piece("Memento")).toMatchObject({
+      slot: "backpack",
+      rarity: "exotic",
+      core: [
+        { type: "weaponDamage", value: 15 },
+        { type: "armor", value: 170000 },
+        { type: "skillTier", value: 1 },
+      ],
+      attributes: [],
+      talent: "Kill Confirmed",
+    });
+    expect(piece("Coyote's Mask")).toMatchObject({
+      rarity: "exotic",
+      attributes: [
+        { stat: "criticalHitChance", value: 6 },
+        { stat: "criticalHitDamage", value: 12 },
+      ],
+      talent: "Pack Instincts",
+    });
+  });
+
+  it("named: markası ve sabit attribute'u gelir", () => {
+    const g = piece("Contractor's Gloves");
+    expect(g).toMatchObject({ rarity: "named", brand: "petrov" });
+    expect(g.attributes[0].stat).toBe("armorDamage");
   });
 });
 
