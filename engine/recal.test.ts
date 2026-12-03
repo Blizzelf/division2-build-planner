@@ -38,6 +38,11 @@ describe("recal önerisi", () => {
     expect(r.map((s) => s.gain)).toEqual([...r.map((s) => s.gain)].sort((a, b) => b - a));
   });
 
+  it("ekranda +%0,0 görünecek kadar küçük kazanç önerilmez", () => {
+    const r = recalSuggestions(base, game, candidates, 99);
+    expect(r.every((s) => s.gain >= 0.05)).toBe(true);
+  });
+
   it("parçada zaten olan stat önerilmez (eldivende HSD var)", () => {
     expect(recalSuggestions(base, game, candidates, 99).some((s) => s.to.stat === "headshotDamage")).toBe(false);
   });

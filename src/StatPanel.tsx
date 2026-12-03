@@ -1,0 +1,95 @@
+import { useMemo } from "react";
+import { catalogGearAttributes } from "../engine/div2hub";
+import { recalEligible, recalSuggestions } from "../engine/recal";
+import { LABEL, SLOT_KEYS, brief } from "./labels";
+import { game, useApp } from "./state";
+import { Delta } from "./ui";
+
+// Recal'da denenecek adaylar: kataloğun saldırı attribute'ları, üst değerinde
+const OFFENSIVE = catalogGearAttributes.filter((a) => a.category === "offensive").map((a) => a.roll);
+
+function Line({ label, value, diff, digits, lowerIsBetter }: { label: string; value: number; diff: number; digits: number; lowerIsBetter?: boolean }) {
+  const { fmt } = useApp();
+  return (
+    <div className="line">
+      <dt>{label}</dt>
+      <dd>
+        {fmt(value, digits)} <Delta diff={diff} digits={digits} lowerIsBetter={lowerIsBetter} />
+      </dd>
+    </div>
+  );
+}
+
+export function StatPanel() {
+  const { build, edit, now, nowDps, ref, t, fmt, percent, setScreen } = useApp();
+  const total = (stat: "criticalHitChance" | "criticalHitDamage" | "headshotDamage", s = now) => s.totals[stat] ?? 0;
+  const chc = total("criticalHitChance");
+  const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
+  const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE), [build]);
+  const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
+
+  return (
+    <aside className="panel" aria-label={t("panel.title")} aria-live="polite">
+      <div className="dps">
+        <span className="dps-label">{t("panel.dps")}</span>
+        <strong className="dps-value">{fmt(nowDps.dps, 0)}</strong>
+        <span className="dps-diff">
+          <Delta diff={(nowDps.dps / ref.d.dps - 1) * 100} digits={1} suffix="%" /> {t("panel.vsRef")}
+        </span>
+      </div>
+
+      <div className="chc">
+        <div className="chc-label">
+          <span>{LABEL.criticalHitChance}</span>
+          <span>
+            {fmt(chc, 1)} / {t("chc.cap", { cap })}
+          </span>
+        </div>
+        <div className="chc-bar">
+          <div className="chc-fill" style={{ width: `${Math.max(0, Math.min(chc, cap))}%` }} />
+          <div className="chc-over" style={{ left: `${cap}%`, width: `${Math.max(0, Math.min(chc, 100) - cap)}%` }} />
+          <div className="chc-cap" style={{ left: `${cap}%` }} />
+        </div>
+        {now.warnings.map((x) => (
+          <p key={x.stat} className="warn">
+            {t("warn.cap", { stat: LABEL[x.stat], cap: x.cap, wasted: fmt(x.wasted, 1) })}
+          </p>
+        ))}
+      </div>
+
+      <dl className="lines">
+        <Line label={LABEL.weaponDamage} value={now.weapon.damage} diff={now.weapon.damage - ref.s.weapon.damage} digits={0} />
+        <Line label={LABEL.criticalHitDamage} value={total("criticalHitDamage")} diff={total("criticalHitDamage") - total("criticalHitDamage", ref.s)} digits={1} />
+        <Line label={LABEL.headshotDamage} value={total("headshotDamage")} diff={total("headshotDamage") - total("headshotDamage", ref.s)} digits={1} />
+        <Line label={t("row.rpm")} value={now.weapon.rpm} diff={now.weapon.rpm - ref.s.weapon.rpm} digits={0} />
+        <Line label={t("row.magazine")} value={nowDps.magazine} diff={nowDps.magazine - ref.d.magazine} digits={1} />
+        <Line label={t("row.reload")} value={now.weapon.reloadSec} diff={now.weapon.reloadSec - ref.s.weapon.reloadSec} digits={2} lowerIsBetter />
+      </dl>
+      <button type="button" className="link" onClick={() => setScreen("compare")}>
+        {t("panel.allStats")}
+      </button>
+
+      <section className="tips">
+        <h2>{t("recal.title")}</h2>
+        {tips.length === 0 ? (
+          <p className="hint">{t(build.gear.some(recalEligible) ? "recal.none.best" : "recal.none.ineligible")}</p>
+        ) : (
+          <ul>
+            {tips.map((s) => (
+              <li key={`${s.slot}${s.index}${s.to.stat}`}>
+                <span>
+                  {slotName(s.slot)}: {brief(s.from, fmt)} → {brief(s.to, fmt)}
+                </span>
+                <span className="delta up">+{percent(s.gain, 1)}</span>
+                <button type="button" className="small" onClick={() => edit((b) => void (b.gear.find((g) => g.slot === s.slot)!.attributes[s.index] = { ...s.to }))}>
+                  {t("recal.apply")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="hint">{t("recal.note")}</p>
+      </section>
+    </aside>
+  );
+}

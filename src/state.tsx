@@ -1,0 +1,125 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import buildJson from "../builds/blizzelf-striker.json";
+import { catalogGame } from "../engine/div2hub";
+import { dps } from "../engine/dps";
+import { Build } from "../engine/schema";
+import { decodeBuild, encodeBuild, parseSavedBuilds } from "../engine/share";
+import { aggregate } from "../engine/stats";
+import { LANG_STORE, dict, fmtNumber, makeT, pickLang, type Key, type Lang } from "./i18n";
+import type { Gear } from "./labels";
+
+export const game = catalogGame;
+const baseline = Build.parse(buildJson);
+const STORE = "d2bp.builds";
+
+// Depolama kapalı olabilir (gizli pencere): okuma null, yazma false döner
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+type Message = { key: Key; vars?: Record<string, string | number> } | null;
+
+// Sayfa #b=<kod> ile açıldıysa o build yüklenir
+const start = ((): { build: Build; message: Message } => {
+  const code = new URLSearchParams(location.hash.slice(1)).get("b");
+  if (!code) return { build: baseline, message: null };
+  const b = decodeBuild(code);
+  return b ? { build: b, message: { key: "link.opened", vars: { name: b.name } } } : { build: baseline, message: { key: "link.invalid" } };
+})();
+
+export type Screen = "build" | "compare" | "saved" | "library" | "settings";
+export type Selected = "weapon" | Gear["slot"] | "spec" | "sources" | "assumptions";
+
+function useAppState() {
+  const [build, setBuild] = useState(start.build);
+  const [reference, setReference] = useState(baseline);
+  const [saved, setSaved] = useState(() => parseSavedBuilds(read(STORE)));
+  const [note, setNote] = useState<Message>(start.message);
+  const [lang, setLangState] = useState<Lang>(() => pickLang(read(LANG_STORE), navigator.language));
+  const [screen, setScreen] = useState<Screen>("build");
+  const [selected, setSelected] = useState<Selected>("weapon");
+
+  const t = useMemo(() => makeT(lang), [lang]);
+  const fmt = (n: number, digits: number) => fmtNumber(lang, n, digits);
+  // Yüzde işareti Türkçede önde, İngilizcede sonda
+  const percent = (n: number, digits: number) => (lang === "tr" ? `%${fmt(n, digits)}` : `${fmt(n, digits)}%`);
+  useEffect(() => void (document.documentElement.lang = lang), [lang]);
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    write(LANG_STORE, l);
+  };
+
+  const edit = (fn: (b: Build) => void) =>
+    setBuild((prev) => {
+      const next = structuredClone(prev);
+      fn(next);
+      return next;
+    });
+
+  const persist = (list: Build[], done: Message) => {
+    setSaved(list);
+    setNote(write(STORE, JSON.stringify(list)) ? done : { key: "storage.off" });
+  };
+  const exists = saved.some((b) => b.name === build.name);
+  const save = () => persist([...saved.filter((b) => b.name !== build.name), build], { key: "saved.done", vars: { name: build.name } });
+  const remove = (name: string) => {
+    if (!confirm(t("saved.confirmDelete", { name }))) return;
+    if (reference.name === name && reference !== baseline) setReference(baseline);
+    persist(
+      saved.filter((b) => b.name !== name),
+      { key: "saved.deleted", vars: { name } },
+    );
+  };
+  const open = (b: Build) => {
+    setBuild(b);
+    setNote({ key: "saved.opened", vars: { name: b.name } });
+  };
+  const share = async () => {
+    const url = `${location.origin}${location.pathname}#b=${encodeBuild(build)}`;
+    history.replaceState(null, "", url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote({ key: "share.copied" });
+    } catch {
+      setNote({ key: "share.failed" });
+    }
+  };
+
+  const ref = useMemo(() => ({ s: aggregate(reference, game), d: dps(reference, game) }), [reference]);
+  const now = useMemo(() => aggregate(build, game), [build]);
+  const nowDps = useMemo(() => dps(build, game), [build]);
+  // Oyun modu adı sözlükte varsa çevrilir, yoksa verideki ad kalır
+  const modeName = (m: { id: string; name: string }) => (`mode.${m.id}` in dict.tr ? t(`mode.${m.id}` as Key) : m.name);
+
+  return {
+    build, reference, baseline, saved, exists, message: note ? t(note.key, note.vars) : "",
+    edit, open, setBuild, setReference, save, remove, share, persist,
+    now, nowDps, ref,
+    lang, setLang, t, fmt, percent, modeName,
+    screen, setScreen, selected, setSelected,
+  };
+}
+
+const Ctx = createContext<ReturnType<typeof useAppState> | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  return <Ctx.Provider value={useAppState()}>{children}</Ctx.Provider>;
+}
+
+export function useApp() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useApp, AppProvider içinde çağrılmalı");
+  return v;
+}

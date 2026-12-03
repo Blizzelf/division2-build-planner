@@ -35,7 +35,8 @@ export function recalSuggestions(build: Build, game: GameData, candidates: Roll[
         trial.gear[gi].attributes[index] = to;
         const d = dps(trial, game).dps;
         const gain = (d / now - 1) * 100;
-        if (gain > 0) out.push({ slot: g.slot, index, from: g.attributes[index], to, dps: d, gain });
+        // 0,05'in altı bir ondalıkla "+%0,0" görünür; öneri sayılmaz
+        if (gain >= 0.05) out.push({ slot: g.slot, index, from: g.attributes[index], to, dps: d, gain });
       }
   });
   return out.sort((a, b) => b.dps - a.dps).slice(0, limit);
