@@ -59,6 +59,8 @@ const Roll = z.object({
   stat: StatKey,
   value: z.number(),
   recalibrated: z.boolean().optional(),
+  // Named/exotic parçanın sabit attribute'u; recal edilemez
+  fixed: z.boolean().optional(),
 });
 
 const Slot = z.enum(["mask", "chest", "backpack", "gloves", "holster", "kneepads"]);

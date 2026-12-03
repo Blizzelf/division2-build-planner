@@ -29,7 +29,7 @@ import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import gameTalents from "../data/y8/talents.json";
-import { readGear, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
+import { readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
@@ -37,6 +37,7 @@ export const catalogWeaponMods = readWeaponMods(weapon_mods);
 export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
+export const catalogGearAttributes = readGearAttributes(attributes);
 // Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
 // Library'den okunan oyun metni (data/y8/library.md) div2hub metninin üstüne yazılır
 export const catalogTalents: Record<string, string> = { ...readTalents(gear_talents), ...readTalents(weapon_talents), ...gameTalents };

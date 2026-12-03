@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import buildJson from "../builds/blizzelf-striker.json";
+import gameJson from "../data/y8/game.json";
+import { dps } from "./dps";
+import { recalEligible, recalSuggestions } from "./recal";
+import { Build, GameData } from "./schema";
+
+const game = GameData.parse(gameJson);
+const base = Build.parse(buildJson);
+const vary = (fn: (b: Build) => void) => {
+  const b = structuredClone(base);
+  fn(b);
+  return b;
+};
+const piece = (b: Build, slot: string) => b.gear.find((g) => g.slot === slot)!;
+// Kataloğun gear attribute üst değerleri (attributes.csv, range_max)
+const candidates = [
+  { stat: "criticalHitChance" as const, value: 6 },
+  { stat: "criticalHitDamage" as const, value: 12 },
+  { stat: "headshotDamage" as const, value: 10 },
+  { stat: "weaponHandling" as const, value: 8 },
+];
+
+describe("recal önerisi", () => {
+  it("referans build: tek aday eldiven, en iyisi CHC 6 → CHD 12, yaklaşık +%2,5", () => {
+    const r = recalSuggestions(base, game, candidates);
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((s) => s.slot === "gloves")).toBe(true);
+    expect(r[0]).toMatchObject({ slot: "gloves", from: { stat: "criticalHitChance", value: 6 }, to: { stat: "criticalHitDamage", value: 12 } });
+    expect(r[0].gain).toBeCloseTo(2.52, 1);
+    expect(r[0].dps).toBeCloseTo(dps(base, game).dps * (1 + r[0].gain / 100), 0);
+  });
+
+  it("sıralı, yalnız kazanç getirenler, en çok limit kadar", () => {
+    const r = recalSuggestions(base, game, candidates, 2);
+    expect(r.length).toBeLessThanOrEqual(2);
+    expect(r.every((s) => s.gain > 0)).toBe(true);
+    expect(r.map((s) => s.gain)).toEqual([...r.map((s) => s.gain)].sort((a, b) => b - a));
+  });
+
+  it("parçada zaten olan stat önerilmez (eldivende HSD var)", () => {
+    expect(recalSuggestions(base, game, candidates, 99).some((s) => s.to.stat === "headshotDamage")).toBe(false);
+  });
+
+  it("recal işareti yoksa attribute'lar tek tek denenir: eldiven HSD 8,2 → CHD 12 öne geçer", () => {
+    const b = vary((b) => piece(b, "gloves").attributes.forEach((a) => delete a.recalibrated));
+    const r = recalSuggestions(b, game, candidates, 99);
+    expect(r[0]).toMatchObject({ from: { stat: "headshotDamage" }, to: { stat: "criticalHitDamage", value: 12 } });
+    expect(r[0].gain).toBeCloseTo(2.7, 1);
+  });
+
+  it("sabit attribute denenmez", () => {
+    const b = vary((b) => {
+      const g = piece(b, "gloves");
+      g.attributes.forEach((a) => delete a.recalibrated);
+      g.attributes.find((a) => a.stat === "headshotDamage")!.fixed = true;
+    });
+    const r = recalSuggestions(b, game, candidates, 99);
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((s) => s.from.stat === "criticalHitChance")).toBe(true);
+  });
+
+  it("prototype ve exotic parçalar için öneri yok", () => {
+    const b = vary((b) => void (piece(b, "gloves").rarity = "prototype"));
+    expect(recalSuggestions(b, game, candidates)).toEqual([]);
+    expect(recalSuggestions({ ...base, gear: [] }, game, candidates)).toEqual([]);
+    expect(base.gear.filter(recalEligible).map((g) => g.slot)).toEqual(["gloves"]);
+  });
+
+  it("girdi build'i değişmez", () => {
+    const before = JSON.stringify(base);
+    recalSuggestions(base, game, candidates);
+    expect(JSON.stringify(base)).toBe(before);
+  });
+});

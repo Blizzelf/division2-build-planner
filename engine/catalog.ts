@@ -230,7 +230,7 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
       });
       const attributes = ["minor_1", "minor_2", "minor_3"].flatMap((c) => {
         const roll = fixedRoll(r[c]);
-        return roll ? [roll] : [];
+        return roll ? [{ ...roll, fixed: true }] : [];
       });
       const talent = fixed(r.talent_slot);
       return {
@@ -248,6 +248,13 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
     }),
   );
 }
+
+// Gear'ın seçilebilir attribute'ları (attributes.csv, gear-minor), üst değerinde; category offensive/defensive/skill
+export const readGearAttributes = (csv: string) =>
+  parseCsv(csv).flatMap((r) => {
+    const roll = r.compatibility.split("|").includes("gear-minor") && toRoll(r.stat_id, r.range_max);
+    return roll ? [{ category: r.category, roll }] : [];
+  });
 
 // gear_mods.csv: her mod üst değerinde; category offensive/defensive/skill
 export const readGearMods = (csv: string) =>

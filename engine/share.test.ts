@@ -11,6 +11,11 @@ describe("bağlantı kodu", () => {
     expect(decodeBuild(encodeBuild(b))).toEqual(b);
   });
 
+  it("fixed alanı olmayan eski build çözülür ve aynen geri kodlanır", () => {
+    expect(JSON.stringify(buildJson)).not.toContain('"fixed"');
+    expect(decodeBuild(encodeBuild(build))).toEqual(build);
+  });
+
   it("kod URL'de kaçış gerektirmeyen karakterlerden oluşur", () => {
     expect(encodeBuild(build)).toMatch(/^[A-Za-z0-9_-]+$/);
   });

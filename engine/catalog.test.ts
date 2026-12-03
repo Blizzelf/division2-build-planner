@@ -6,7 +6,7 @@ import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogGear, catalogGearAttributes, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
@@ -164,6 +164,20 @@ describe("div2hub gear parça kataloğu", () => {
     expect(piece("Fenris Group AB Mask").modSlot).toBe(true);
     expect(piece("Fenris Group AB Gloves").modSlot).toBe(false);
     expect(piece("Improvised Gloves").modSlot).toBe(true);
+  });
+});
+
+describe("div2hub gear attribute'ları", () => {
+  it("katalogdan gelen sabit gear attribute'u fixed işaretli", () => {
+    const all = catalogGear.flatMap((g) => g.attributes);
+    expect(all.length).toBeGreaterThan(0);
+    expect(all.every((r) => r.fixed === true)).toBe(true);
+  });
+
+  it("gear attribute üst değerleri: CHC 6, CHD 12, HSD 10, Weapon Handling 8", () => {
+    const max = (stat: string) => catalogGearAttributes.find((a) => a.roll.stat === stat)?.roll.value;
+    expect([max("criticalHitChance"), max("criticalHitDamage"), max("headshotDamage"), max("weaponHandling")]).toEqual([6, 12, 10, 8]);
+    expect(catalogGearAttributes.find((a) => a.roll.stat === "criticalHitDamage")?.category).toBe("offensive");
   });
 });
 
