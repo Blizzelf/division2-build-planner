@@ -320,6 +320,16 @@ describe("div2hub specialization trees", () => {
 });
 
 describe("reference build is consistent with the catalog", () => {
+  // Gear Modding screen (screenshots, 4 December 2026): the prototype mask and chest each hold a "Defensive System: Mending" mod
+  it("the prototype mask and chest carry Protection from Elites 12 as a gear mod, not as an attribute", () => {
+    const build = Build.parse(buildJson);
+    for (const slot of ["mask", "chest"]) {
+      const g = build.gear.find((x) => x.slot === slot)!;
+      expect(g.mod, slot).toEqual({ stat: "protectionFromElites", value: 12 });
+      expect(g.attributes.some((a) => a.stat === "protectionFromElites"), slot).toBe(false);
+    }
+  });
+
   it("St. Elmo's base damage, RPM, reload and AR core come from the catalog; the unexplained difference is in the calibration bucket", () => {
     const build = Build.parse(buildJson);
     const c = catalogWeapons.find((x) => x.weapon.name === build.weapon.name)!;

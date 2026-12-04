@@ -16,15 +16,17 @@ From the piece cards in the gameplay video (3 December 2026). Differences from t
 
 | Slot | Piece | Augment | Core | Attributes |
 |---|---|---|---|---|
-| Mask | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9, PfE 12.0 |
-| Chest | Striker's Harness (Prototype) – Press the Advantage | Quantum Lv1 | WD 20.2 | CHC 8.7, PfE 12.0 |
+| Mask | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9; gear mod PfE 12.0 |
+| Chest | Striker's Harness (Prototype) – Press the Advantage | Quantum Lv1 | WD 20.2 | CHC 8.7; gear mod PfE 12.0 |
 | Holster | Striker's Holster (Prototype) | Paradox Lv1 | WD 21.0 | CHD 16.8 |
 | Kneepads | Striker's Kneepads (Prototype) | Entropy Lv1 | WD 20.9 | HSD 14.0 |
 | Gloves | Tassar Fist Enhancers (Fenris Group AB, High-End) | – | WD 15.0 | CHC 6.0 (recalibrated), HSD 8.2 |
 | Backpack | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | – (gear mod slot empty) |
 
 - Expertise on Prototype pieces: +30% Armor; +10% Armor on the gloves and backpack
-- Prototype piece cards show no gear mod slot
+- Prototype pieces keep their gear mod slot: the Gear Modding screen shows a "Defensive System: Mending" mod (+12.0% Protection from Elites) on the prototype mask and on the chest (screenshots, 4 December 2026). The piece card lists a fitted mod among the attributes, which is why no empty slot showed on the cards
+- The same screen shows a "Defensive Protocol: Resilience" mod (+12.0% Protection from Elites) on Memento. It was fitted after the stat screen in 1.2 was read (24.0% there), so the saved build leaves Memento's slot empty
+- Augment lines on that screen: Quantum level 1 "Provides a 1.6% chance of gaining 70% damage resistance for 2s. The bonus cannot refresh while active."; Paradox level 1 1.5%
 - Weapon: St. Elmo's Engine (Exotic AR, Actum Est), expertise +10% WD, 3rd attribute Accuracy 12%
   - Mods: Conductor Rail (+15% CHD), Insulated Magazine (+40), Insulated Grip (+10% Weapon Handling), Overcharged Muzzle (+15% CHC)
   - 977 RPM, 87-round magazine, reload 1.4 s (Reload Speed Bonus 60%)
@@ -205,7 +207,7 @@ All of them can be edited from the interface. When the real value arrives it wil
 | Calibration difference | CHC +25.0, CHD +50.0, Reload Speed +25.0, Magazine Size % +25.0 | Stat screen total − sources listed in the Breakdown. The game does not show the source of this part (it may be a hidden base value). No AR or HSD difference remains |
 | Reload time | base 2.24 s, effective 1.40 s | Base from the div2hub catalog. Effective = base / (1 + (Weapon Handling + Reload Speed) / 100); it matches the 1.4 s and 60% bonus on the stat screen. 25 of the bonus does not appear in the Breakdown and is in the calibration bucket |
 | Hidden magazine percentage | 25% (in the calibration bucket) | The rule was verified in game (3.3), its source is unknown: it does not appear in the Breakdown. Ruled out: SHD Ammo Capacity (reserve ammo), the Magazine Size 12.5% in the Library (the top value of the 3rd attribute, not a passive), Insulated Magazine (+40) |
-| Protection from Elites 12.0 on the mask and chest | inside `attributes` in the build file | In div2hub PfE is only a gear mod (top value 13). Most likely the mod in the mod slot was written as an attribute; it does not change the total. Can be checked on the piece card |
+| Protection from Elites 12.0 on the mask and chest | the piece's `mod` in the build file | Verified in game (1.1): a gear mod on both prototype pieces, top value 13 in div2hub |
 | Can Prototype pieces be recalibrated | no (the suggestion engine skips them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
 | Paradox percentage (Lv1) | 1.5% per piece | Forum scrap |
 | Risk Management stack value | 0.9% | Same as div2hub gear_talents.csv (0.65 → 0.9) |

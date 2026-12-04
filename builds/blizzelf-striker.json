@@ -8,10 +8,8 @@
       "rarity": "prototype",
       "gearSet": "striker",
       "core": [{ "type": "weaponDamage", "value": 21.1 }],
-      "attributes": [
-        { "stat": "criticalHitDamage", "value": 16.9 },
-        { "stat": "protectionFromElites", "value": 12.0 }
-      ],
+      "attributes": [{ "stat": "criticalHitDamage", "value": 16.9 }],
+      "mod": { "stat": "protectionFromElites", "value": 12.0 },
       "augment": { "id": "paradox", "level": 1, "value": 1.5 },
       "expertise": 30
     },
@@ -22,12 +20,10 @@
       "rarity": "prototype",
       "gearSet": "striker",
       "core": [{ "type": "weaponDamage", "value": 20.2 }],
-      "attributes": [
-        { "stat": "criticalHitChance", "value": 8.7 },
-        { "stat": "protectionFromElites", "value": 12.0 }
-      ],
+      "attributes": [{ "stat": "criticalHitChance", "value": 8.7 }],
+      "mod": { "stat": "protectionFromElites", "value": 12.0 },
       "talent": "Press the Advantage",
-      "augment": { "id": "quantum", "level": 1 },
+      "augment": { "id": "quantum", "level": 1, "value": 1.6 },
       "expertise": 30
     },
     {
