@@ -49,6 +49,17 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
     expect((r.health / 1e3).toFixed(1)).toBe("395.0");
   });
 
+  // Stats tab, Defense and Skill Slot 1 (game video, PLAN.md 3.3): the screen shows whole numbers
+  it("the Stats tab's exact numbers: Armor 1,084,370, Max Health 394,954, Striker Shield tier 2 with 2,203,227 health", () => {
+    const r = survival({ ...build, skills: [{ name: "Striker Shield" }, { name: "Reviver Hive" }] }, game);
+    expect(Math.abs(r.armor - 1084370)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.health - 394954)).toBeLessThanOrEqual(1);
+    expect(r.pfe).toBe(24);
+    expect(r.lockedSkills).toEqual([]); // the sample build's Firewall has the Striker node
+    expect(r.shield).toMatchObject({ name: "Striker Shield", tier: 2, fromGame: false });
+    expect(Math.round(r.shield!.health)).toBe(2203227);
+  });
+
   it("without Entropy the health is the old screen's 335.3k", () => {
     const b = structuredClone(build);
     b.gear.forEach((g) => g.augment?.id === "entropy" && delete g.augment);
