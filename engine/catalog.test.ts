@@ -42,6 +42,8 @@ describe("div2hub weapon catalog", () => {
     const c = catalogWeapons.find((x) => x.weapon.name === "St. Elmo's Engine")!;
     expect(c.rarity).toBe("exotic");
     expect(c.weapon).toMatchObject({ type: "AR", baseDamage: 46917.5, rpm: 850, magSize: 30, reloadSec: 2.24, talent: "Actum Est" });
+    // Bullet Hell (never reloads) is already in the numbers: no reload time
+    expect(catalogWeapons.find((x) => x.weapon.name === "Bullet King")!.weapon).toMatchObject({ magSize: 1000, reloadSec: 0, talent: "Bullet Hell" });
     expect(c.weapon.coreAttrs).toEqual([
       { stat: "assaultRifleDamage", value: 15 },
       { stat: "healthDamage", value: 21 },

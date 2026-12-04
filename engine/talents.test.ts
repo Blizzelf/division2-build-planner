@@ -23,6 +23,13 @@ describe("talent effect data", () => {
       "Sharpshooter One in the Head": "game",
       "Gunner Barrage": "game",
       "Gunner Emplacement": "game",
+      "Vicious Cycle": "div2hub",
+      Intimidate: "library",
+      "Septic Shock": "div2hub",
+      "Bullet Hell": "div2hub",
+      "Adrenaline Rush": "library",
+      Protector: "library",
+      Unbreakable: "library",
     });
   });
 
@@ -32,6 +39,19 @@ describe("talent effect data", () => {
     expect(effects("Measured")?.effects).toEqual([{ kind: "halves", top: { rateOfFire: 25, weaponDamage: -25 }, bottom: { rateOfFire: -18, totalWeaponDamage: 30 } }]);
     expect(effects("Heartstopper")?.effects).toEqual([{ kind: "hitStacks", perStack: 1.1, maxStacks: 50, decayPerSec: 1, uptime: 80 }]);
     expect(effects("Weakest Link")?.effects).toEqual([{ kind: "buff", bucket: "amplified", value: 30, uptime: 50 }]);
+  });
+
+  it("holds batch 2: full stacks times the stack value, uptime estimated", () => {
+    // Vicious Cycle 30 x 1.5, Intimidate 9 x 4, Septic Shock 9 stacks: +20% damage taken
+    expect(effects("Vicious Cycle")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 45, uptime: 50 }]);
+    expect(effects("Intimidate")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 36, uptime: 50 }]);
+    expect(effects("Septic Shock")?.effects).toEqual([{ kind: "buff", bucket: "amplified", value: 20, uptime: 50 }]);
+    // Adrenaline Rush 3 x 20; Protector only while a shield is out; Unbreakable one 95% refill per fight
+    expect(effects("Adrenaline Rush")?.effects).toEqual([{ kind: "bonusArmor", value: 60, uptime: 50 }]);
+    expect(effects("Protector")?.effects).toEqual([{ kind: "bonusArmor", value: 5, uptime: 50, withShield: true }]);
+    expect(effects("Unbreakable")?.effects).toEqual([{ kind: "bonusArmor", value: 95, uptime: 100 }]);
+    // the catalog already gives Bullet King a 1000 magazine and no reload
+    expect(effects("Bullet Hell")?.effects).toEqual([]);
   });
 
   it("marks every assumed uptime as estimated", () => {
@@ -100,6 +120,7 @@ describe("countedTalents", () => {
   it("has the modeled talents and the Striker talents, not the others", () => {
     const counted = countedTalents(catalogGame);
     for (const n of ["Obliterate", "Kill Confirmed", "Striker's Gamble", "Press the Advantage", "Risk Management"]) expect(counted.has(n)).toBe(true);
+    for (const n of ["Vicious Cycle", "Intimidate", "Septic Shock", "Bullet Hell", "Adrenaline Rush", "Protector", "Unbreakable"]) expect(counted.has(n), n).toBe(true);
     expect(counted.has("Actum Est")).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import type { Build, GameData } from "./schema";
 import { aggregate } from "./stats";
+import { activeTalents } from "./talents";
 
 const clampTier = (n: number) => Math.max(0, Math.min(6, Math.floor(n)));
 
@@ -19,10 +20,6 @@ export function survival(build: Build, game: GameData) {
   const entropy = !augmentsOn ? 0 : build.gear.reduce((sum, g) => sum + (g.augment?.id === "entropy" ? (g.augment.value ?? 0) : 0), 0);
   const health = ((d?.baseHealth ?? 0) + t("health") + (entropy / 100) * armor) * (1 + t("totalHealth") / 100);
   const pfe = Math.min(t("protectionFromElites"), game.caps.find((c) => c.stat === "protectionFromElites")?.value ?? 100);
-  const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
-  const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
-  const score = (armor + health) / factor;
-
   // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)
   // A tier is a whole step: a typed 1.5 counts as 1
   const tier = clampTier(t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));
@@ -41,8 +38,19 @@ export function survival(build: Build, game: GameData) {
   });
   // Only one shield is out at a time
   const shield = shields.sort((a, b) => b.health - a.health)[0];
+
+  // shortcut: bonus armor joins the pool like armor, at value × uptime; how the game layers it is not verified
+  const bonusArmor = activeTalents(build, game).reduce((sum, name) => {
+    const up = (fallback: number) => (build.assumptions.talentUptime?.[name] ?? fallback) / 100;
+    const effects = game.talentEffects?.find((x) => x.talent === name)?.effects ?? [];
+    return sum + effects.reduce((n, e) => n + (e.kind === "bonusArmor" && (!e.withShield || shield) ? armor * (e.value / 100) * up(e.uptime) : 0), 0);
+  }, 0);
+  const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
+  const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
+  const score = (armor + bonusArmor + health) / factor;
+
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
   const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
   const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
-  return { armor, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  return { armor, bonusArmor, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

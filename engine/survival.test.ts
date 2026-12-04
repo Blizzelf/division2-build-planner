@@ -75,6 +75,37 @@ describe("survival score", () => {
   });
 });
 
+describe("bonus armor talents", () => {
+  const withTalent = (name: string, fn: (b: Build) => void = () => {}) => {
+    const b = structuredClone(build);
+    b.gear.find((g) => g.slot === "backpack")!.talent = name;
+    fn(b);
+    return survival(b, game);
+  };
+  const plain = survival(build, game);
+
+  it("Adrenaline Rush: 60% of Total Armor as bonus armor, by its uptime", () => {
+    const r = withTalent("Adrenaline Rush");
+    expect(r.bonusArmor).toBeCloseTo(plain.armor * 0.6 * 0.5, 3);
+    expect(r.score).toBeCloseTo((r.armor + r.bonusArmor + r.health) / (0.5 * 0.64 + 0.5), 3);
+    expect(withTalent("Adrenaline Rush", (b) => void (b.assumptions.talentUptime = { "Adrenaline Rush": 100 })).bonusArmor).toBeCloseTo(plain.armor * 0.6, 3);
+  });
+
+  it("Unbreakable: one 95% refill counts in full", () => {
+    expect(withTalent("Unbreakable").bonusArmor).toBeCloseTo(plain.armor * 0.95, 3);
+  });
+
+  it("Protector counts only with a shield out", () => {
+    expect(withTalent("Protector").bonusArmor).toBe(0);
+    expect(withTalent("Protector", (b) => void (b.skills = [{ name: "Crusader Shield" }])).bonusArmor).toBeCloseTo(plain.armor * 0.05 * 0.5, 3);
+  });
+
+  it("the sample build has none: its score stays", () => {
+    expect(plain.bonusArmor).toBe(0);
+    expect(plain.score).toBeCloseTo((plain.armor + plain.health) / (0.5 * 0.64 + 0.5), 3);
+  });
+});
+
 describe("survival and game modes", () => {
   it("Entropy gives no health where augments are off", () => {
     const raid = structuredClone(build);

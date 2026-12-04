@@ -210,6 +210,8 @@ export const TalentEffect = z.discriminatedUnion("kind", [
   // a stat added while the condition holds; values[i] is tier i+1 of a specialization node, the last one where there is no tier
   // weaponTypes: only with these weapon types. uptime: missing means always on
   z.object({ kind: z.literal("stat"), stat: StatKey, values: z.array(z.number()).min(1), uptime: Pct.optional(), weaponTypes: z.array(WeaponType).optional() }),
+  // bonus armor as a percent of Total Armor, added to the pool the sudden hits empty. withShield: only while a shield is out
+  z.object({ kind: z.literal("bonusArmor"), value: z.number(), uptime: Pct, withShield: z.boolean().optional() }),
 ]);
 export type TalentEffect = z.infer<typeof TalentEffect>;
 
@@ -247,6 +249,7 @@ export const GameData = z.object({
   // Shield health at skill tier 0 and the percent bonus for tiers 1–6 (web, two wikis; not verified in game)
   shields: z.array(z.object({ name: z.string(), baseHealth: z.number(), tierBonus: z.array(z.number()).length(6) })).optional(),
   // talent: a gear, weapon or set talent's name, or "<Tree> <Node>" for a specialization node. source "game": read on the game's own card
-  talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub", "game"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
+  // effects empty: counted, the catalog's numbers already hold what the talent does (Bullet Hell)
+  talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub", "game"]), note: z.string().optional(), effects: z.array(TalentEffect) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;

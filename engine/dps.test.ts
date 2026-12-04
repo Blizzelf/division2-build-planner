@@ -180,6 +180,17 @@ describe("talents", () => {
     structuredClone({ ...plain, weapon: { ...plain.weapon, talent: name }, assumptions: { ...plain.assumptions, ...(uptime !== undefined && { talentUptime: { [name]: uptime } }) } }) as Build;
   const ratio = (b: Build, g = game) => dps(b, g).dps / dps(plain, g).dps;
 
+  it("batch 2 buffs count by their default uptime: Vicious Cycle and Intimidate join the weapon damage pool, Septic Shock amplifies", () => {
+    const pool = (n: number) => {
+      const b = structuredClone(plain);
+      b.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: n }] });
+      return dps(b, game).dps;
+    };
+    expect(dps(withTalent("Vicious Cycle"), game).dps).toBeCloseTo(pool(22.5), 3);
+    expect(dps(withTalent("Intimidate", 100), game).dps).toBeCloseTo(pool(36), 3);
+    expect(ratio(withTalent("Septic Shock"))).toBeCloseTo(1.1, 6);
+  });
+
   it("an amplified buff counts by its default uptime: Weakest Link 30% × 50%", () => {
     expect(ratio(withTalent("Weakest Link"))).toBeCloseTo(1.15, 6);
     expect(dps(withTalent("Weakest Link"), game).talents).toEqual([{ name: "Weakest Link", effect: expect.closeTo(0.15, 6) }]);
