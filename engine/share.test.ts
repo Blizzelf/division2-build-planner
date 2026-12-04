@@ -35,6 +35,17 @@ describe("an old build with the base headshot row", () => {
   });
 });
 
+describe("an old build with an augment value of 0", () => {
+  it("drops the 0 so the level table gives the value: the old editor saved 0 when a type was picked, and no augment is 0 at any level", () => {
+    const b = Build.parse(buildJson);
+    b.gear[0].augment = { id: "paradox", level: 1, value: 0 };
+    const back = decodeBuild(encodeBuild(b))!;
+    expect(back.gear[0].augment).toEqual({ id: "paradox", level: 1 });
+    // a value read in game stays
+    expect(decodeBuild(encodeBuild(Build.parse(buildJson)))!.gear[0].augment).toEqual({ id: "paradox", level: 1, value: 1.5 });
+  });
+});
+
 describe("link code", () => {
   it("encode, decode: the same build comes back (including Turkish letters and –)", () => {
     const b = { ...build, name: "Şükrü'nün çanta – denemesi" };

@@ -1,6 +1,7 @@
 import { dpsTotal } from "./dps";
 import type { AugmentId, Build, GameData } from "./schema";
 import { augmentValue } from "./stats";
+// augmentValue is used by callers of this module; the tips leave the value out so the level table gives it
 import { survival } from "./survival";
 
 export { augmentValue };
@@ -20,20 +21,23 @@ export interface AugmentTip {
 }
 
 // For each counted augment worn below its top level: what one more level and the top level add. Nothing where augments are off.
+// Each level is measured against the table's value at the current level, so a typed value that disagrees with the table does not count as a gain
 export function augmentTips(build: Build, game: GameData): AugmentTip[] {
-  const now = { dps: dpsTotal(build, game), toughness: survival(build, game).scoreWithShield };
-  const at = (gi: number, level: number): Gain => {
+  const at = (gi: number, level: number) => {
     const b = structuredClone(build);
-    const a = b.gear[gi].augment!;
-    b.gear[gi].augment = { id: a.id, level, value: augmentValue({ id: a.id, level }, game) };
-    return { dps: (dpsTotal(b, game) / now.dps - 1) * 100, toughness: (survival(b, game).scoreWithShield / now.toughness - 1) * 100 };
+    b.gear[gi].augment = { id: b.gear[gi].augment!.id, level };
+    return { dps: dpsTotal(b, game), toughness: survival(b, game).scoreWithShield };
+  };
+  const gain = (gi: number, from: number, to: number): Gain => {
+    const [x, y] = [at(gi, from), at(gi, to)];
+    return { dps: (y.dps / x.dps - 1) * 100, toughness: (y.toughness / x.toughness - 1) * 100 };
   };
   return build.gear.flatMap((g, gi) => {
     const a = g.augment;
     const t = a && COUNTED.includes(a.id) ? game.augments?.find((x) => x.id === a.id) : undefined;
     if (!a || !t || a.level >= t.maxLevel) return [];
-    const next = at(gi, a.level + 1);
+    const next = gain(gi, a.level, a.level + 1);
     if (next.dps <= 1e-9 && next.toughness <= 1e-9) return [];
-    return [{ slot: g.slot, id: a.id, level: a.level, maxLevel: t.maxLevel, next, top: at(gi, t.maxLevel) }];
+    return [{ slot: g.slot, id: a.id, level: a.level, maxLevel: t.maxLevel, next, top: gain(gi, a.level, t.maxLevel) }];
   });
 }

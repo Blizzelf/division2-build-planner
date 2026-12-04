@@ -111,7 +111,7 @@ const tr = {
   "aug.tip": "{slot}: {name} Lv{from} → {to}, {kind} (Lv{max}: +{top})",
   "aug.dps": "DPS",
   "aug.toughness": "dayanıklılık",
-  "aug.none": "Yükseltilecek, hesaba giren bir augment yok (Paradox, Echo, Entropy).",
+  "aug.none": "Seviyesi yükseltilebilecek, hesaba katılan augment yok (Paradox, Echo, Entropy).",
   "aug.note": "Seviye değerleri div2hub'dan; oyunda yalnız seviye 1 doğrulandı.",
   "gear.augLevel": "{slot} augment seviyesi",
   "gear.level": "Seviye {n}",

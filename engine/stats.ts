@@ -5,7 +5,8 @@ type Augment = NonNullable<Build["gear"][number]["augment"]>;
 export function augmentValue(a: Pick<Augment, "id" | "level" | "value">, game: GameData): number {
   if (a.value !== undefined) return a.value;
   const t = game.augments?.find((x) => x.id === a.id);
-  return t ? t.base + t.step * (Math.min(a.level, t.maxLevel) - 1) : 0;
+  // rounded to the table's two decimals, so 1.2 + 0.2 × 6 is 2.4 and not 2.4000000000000004
+  return t ? Math.round((t.base + t.step * (Math.min(a.level, t.maxLevel) - 1)) * 100) / 100 : 0;
 }
 
 export interface Contribution { source: string; stat: StatKey; value: number }

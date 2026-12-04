@@ -141,10 +141,8 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
               const x = b.gear[i];
               if (!e.target.value) delete x.augment;
               else {
-                // a new type keeps the item's level (Y8S4) and takes that level's value
-                const id = e.target.value as AugmentId;
-                const level = x.augment?.level ?? 1;
-                x.augment = { id, level, value: augmentValue({ id, level }, game) };
+                // a new type keeps the item's level (Y8S4); its value comes from the level table until one read in game is typed
+                x.augment = { id: e.target.value as AugmentId, level: x.augment?.level ?? 1 };
               }
             })
           }
@@ -159,12 +157,10 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
         {g.augment && (
           <select
             aria-label={t("gear.augLevel", { slot: slotName })}
-            value={g.augment.level}
+            value={Math.min(g.augment.level, game.augments?.find((x) => x.id === g.augment!.id)?.maxLevel ?? 10)}
             onChange={(e) =>
               edit((b) => {
-                const a = b.gear[i].augment!;
-                const level = Number(e.target.value);
-                b.gear[i].augment = { id: a.id, level, value: augmentValue({ id: a.id, level }, game) };
+                b.gear[i].augment = { id: b.gear[i].augment!.id, level: Number(e.target.value) };
               })
             }
           >
@@ -179,14 +175,14 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
         {g.augment && (
           <Num
             label={t("gear.augValue", { slot: slotName })}
-            value={g.augment.value ?? 0}
-            onChange={(v) => edit((b) => void (b.gear[i].augment!.value = Math.max(0, v)))}
+            value={augmentValue(g.augment, game)}
+            onChange={(v) => edit((b) => void (b.gear[i].augment!.value = v > 0 ? v : undefined))}
           />
         )}
       </div>
       {g.augment && (
         <p className="hint" lang="en">
-          {catalogAugments.find((a) => a.id === g.augment!.id)?.text.replace("{}", `${fmt(augmentValue(g.augment, game), 1)}%`)}
+          {catalogAugments.find((a) => a.id === g.augment!.id)?.text.replace("{}", `${augmentValue(g.augment, game)}%`)}
         </p>
       )}
     </section>

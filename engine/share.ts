@@ -12,6 +12,9 @@ export function encodeBuild(build: Build): string {
 // A weapon's base headshot damage used to be a row under Sources ("<weapon> base Headshot Damage"); now the weapon carries it.
 // An old link or saved build still has the row: it moves onto the weapon, or goes when the weapon has its own, so it is never counted twice.
 export function upgradeBuild(build: Build): Build {
+  // The editor used to save an augment value of 0 when a type was picked; every augment is above 0 at every level, so 0 means "not read"
+  if (build.gear.some((g) => g.augment?.value === 0))
+    build = { ...build, gear: build.gear.map((g) => (g.augment?.value === 0 ? { ...g, augment: { id: g.augment.id, level: g.augment.level } } : g)) };
   const row = build.other.find((o) => o.source.includes("base Headshot Damage") && o.stats.length === 1 && o.stats[0].stat === "headshotDamage");
   if (!row) return build;
   const own = build.weapon.coreAttrs.some((a) => a.stat === "headshotDamage");

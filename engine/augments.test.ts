@@ -32,6 +32,11 @@ describe("augment value", () => {
     expect(augmentValue({ id: "paradox", level: 10, value: 2 }, catalogGame)).toBe(2);
   });
 
+  it("has no float noise: Echo level 7 is 2.4, Quantum level 2 is 1.9", () => {
+    expect(augmentValue({ id: "echo", level: 7 }, catalogGame)).toBe(2.4);
+    expect(augmentValue({ id: "quantum", level: 2 }, catalogGame)).toBe(1.9);
+  });
+
   it("stops at the top level and is 0 where the game data has no table", () => {
     expect(augmentValue({ id: "paradox", level: 15 }, catalogGame)).toBeCloseTo(6, 9);
     expect(augmentValue({ id: "paradox", level: 3 }, GameData.parse(gameJson))).toBe(0);
@@ -67,6 +72,12 @@ describe("level up tips", () => {
     const b = structuredClone(sample);
     b.gear.find((g) => g.slot === "mask")!.augment = { id: "paradox", level: 2, value: 2 };
     expect(tips[0].next.dps).toBeCloseTo((dpsTotal(b, catalogGame) / dpsTotal(sample, catalogGame) - 1) * 100, 6);
+  });
+
+  it("measures a level against the table's own value at the current level, not a typed value that disagrees", () => {
+    const typed = structuredClone(sample);
+    typed.gear.find((g) => g.slot === "mask")!.augment = { id: "paradox", level: 1, value: 0.2 };
+    expect(augmentTips(typed, catalogGame)[0].next.dps).toBeCloseTo(tips[0].next.dps, 6);
   });
 
   it("none at the top level, none for an augment the engine does not count, none where augments are off", () => {
