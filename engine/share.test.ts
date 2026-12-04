@@ -1,9 +1,39 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import { Build } from "./schema";
+import { aggregate } from "./stats";
+import { catalogGame, catalogWeapons } from "./div2hub";
 import { decodeBuild, encodeBuild, mergeBuilds, parseSavedBuilds } from "./share";
 
 const build = Build.parse(buildJson);
+
+// Before the weapon carried its base headshot damage, the sample kept it as a row under Sources; links and saved builds made then still do
+describe("an old build with the base headshot row", () => {
+  const row = { source: "St. Elmo's base Headshot Damage (div2hub hsd column; matches the stat screen Breakdown total)", verified: true, stats: [{ stat: "headshotDamage" as const, value: 55 }] };
+  const old: Build = { ...build, weapon: { ...build.weapon, coreAttrs: build.weapon.coreAttrs.filter((a) => a.stat !== "headshotDamage") }, other: [...build.other, row] };
+  const hsd = (b: Build) => aggregate(b, catalogGame).totals.headshotDamage;
+
+  it("the row moves onto the weapon when a link or the saved list is read; the total stays", () => {
+    const fromLink = decodeBuild(encodeBuild(old))!;
+    const [fromList] = parseSavedBuilds(JSON.stringify([old]));
+    for (const b of [fromLink, fromList]) {
+      expect(b.other.map((o) => o.source)).toEqual(build.other.map((o) => o.source));
+      expect(b.weapon.coreAttrs).toContainEqual({ stat: "headshotDamage", value: 55 });
+      expect(hsd(b)).toBeCloseTo(97.2, 5);
+    }
+  });
+
+  it("the row is dropped when the weapon already has its own base value, so it is not counted twice", () => {
+    const rifle = catalogWeapons.find((c) => c.weapon.type === "Rifle" && c.rarity === "highEnd")!.weapon;
+    const swapped = decodeBuild(encodeBuild({ ...old, weapon: rifle }))!;
+    expect(swapped.other.some((o) => o.source.includes("base Headshot Damage"))).toBe(false);
+    expect(hsd(swapped)).toBeCloseTo(97.2 - 55 + 80, 5);
+  });
+
+  it("a build without the row comes back as it is", () => {
+    expect(decodeBuild(encodeBuild(build))).toEqual(build);
+  });
+});
 
 describe("link code", () => {
   it("encode, decode: the same build comes back (including Turkish letters and –)", () => {

@@ -9,14 +9,24 @@ export function encodeBuild(build: Build): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// A weapon's base headshot damage used to be a row under Sources ("<weapon> base Headshot Damage"); now the weapon carries it.
+// An old link or saved build still has the row: it moves onto the weapon, or goes when the weapon has its own, so it is never counted twice.
+export function upgradeBuild(build: Build): Build {
+  const row = build.other.find((o) => o.source.includes("base Headshot Damage") && o.stats.length === 1 && o.stats[0].stat === "headshotDamage");
+  if (!row) return build;
+  const own = build.weapon.coreAttrs.some((a) => a.stat === "headshotDamage");
+  const { stat, value } = row.stats[0];
+  return { ...build, other: build.other.filter((o) => o !== row), weapon: own ? build.weapon : { ...build.weapon, coreAttrs: [...build.weapon.coreAttrs, { stat, value }] } };
+}
+
 // The link comes from outside: always run it through the schema, never throw.
-// shortcut: no versioning/migration; old links return null if the schema changes
+// shortcut: no versioning; an old link returns null if the schema changes in a way upgradeBuild does not cover
 export function decodeBuild(code: string): Build | null {
   try {
     const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const json = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
     const r = Build.safeParse(JSON.parse(json));
-    return r.success ? r.data : null;
+    return r.success ? upgradeBuild(r.data) : null;
   } catch {
     return null;
   }
@@ -47,7 +57,7 @@ export function parseSavedBuilds(raw: string | null): Build[] {
     const list = z.array(z.unknown()).parse(JSON.parse(raw ?? "[]"));
     return list.flatMap((item) => {
       const r = Build.safeParse(item);
-      return r.success ? [r.data] : [];
+      return r.success ? [upgradeBuild(r.data)] : [];
     });
   } catch {
     return [];
