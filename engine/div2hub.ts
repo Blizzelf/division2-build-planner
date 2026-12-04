@@ -1,4 +1,4 @@
-// data/div2hub altındaki CSV'leri (npm run data:sync) Vite ?raw ile yükler
+// Loads the CSVs under data/div2hub (npm run data:sync) with Vite ?raw
 import attributes from "../data/div2hub/attributes.csv?raw";
 import backpacks from "../data/div2hub/gear/backpacks.csv?raw";
 import brand_sets from "../data/div2hub/gear/brand_sets.csv?raw";
@@ -38,10 +38,10 @@ export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
-// Gear ve silah yetenekleri tek sözlükte; adlar çakışmıyor
-// Library'den okunan oyun metni (data/y8/library.md) div2hub metninin üstüne yazılır
+// Gear and weapon talents in one dictionary; the names do not clash
+// Game text read from the Library (data/y8/library.md) overrides the div2hub text
 export const catalogTalents: Record<string, string> = { ...readTalents(gear_talents), ...readTalents(weapon_talents), ...gameTalents };
-// Oyun verisi + katalogdaki 29 set ve 6 specialization ağacı; arayüz bunu kullanır
+// Game data + the catalog's 29 sets and 6 specialization trees; the UI uses this
 export const catalogGame = {
   ...withCatalogSets(GameData.parse(gameJson), catalogSets),
   specializations: readSpecializations(

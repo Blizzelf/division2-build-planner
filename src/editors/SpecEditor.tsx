@@ -5,7 +5,7 @@ import { game, useApp } from "../state";
 export function SpecEditor() {
   const { build, edit, t, fmt } = useApp();
   const spec = specSummary(build, game);
-  // Görünüm için: düğümün üst zincirindeki düğüm sayısı (hub'lar sayılmaz)
+  // For display: the number of nodes in the node's parent chain (hubs are not counted)
   const depth = (name?: string): number => {
     const parent = spec?.spec.nodes.find((n) => n.name === name);
     return parent ? 1 + depth(parent.parent) : 0;

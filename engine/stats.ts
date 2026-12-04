@@ -13,11 +13,11 @@ const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
   Pistol: "pistolDamage",
 };
 
-// Spec merkezinin toplam puan sınırı; veride yok, div2hub README'sinden (oyunda 165)
+// Total point cap of the spec tree; not in the data, taken from the div2hub README (165 in game)
 export const SPEC_POINTS = 165;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-// shortcut: üst düğüm alınmadan alt düğüm alınabiliyor (ağaç sırası kontrol edilmiyor); gerekirse burada uyar
+// shortcut: a child node can be taken without its parent (tree order is not checked); warn here if needed
 export function specSummary(build: Build, game: GameData) {
   const sel = build.specialization;
   const spec = sel && game.specializations?.find((s) => s.id === sel.id);
@@ -35,7 +35,7 @@ export function specSummary(build: Build, game: GameData) {
   };
 }
 
-// Build'de en az bir parçası olan setler (önce gear setler, sonra markalar) ve parça sayıları
+// Sets with at least one piece in the build (gear sets first, then brands) and their piece counts
 export function activeSets(build: Build, game: GameData) {
   return ([[game.gearSets, "gearSet"], [game.brands, "brand"]] as const).flatMap(([defs, key]) =>
     defs.flatMap((def) => {
@@ -50,9 +50,9 @@ export function aggregate(build: Build, game: GameData) {
   const add = (source: string, rolls: { stat: StatKey; value: number }[]) =>
     rolls.forEach(({ stat, value }) => contributions.push({ source, stat, value }));
 
-  add("Temel", game.base);
+  add("Base", game.base);
 
-  // shortcut: gear expertise (+%30 armor) toplanmıyor, baz armor değeri bilinmiyor; armor hesabı gerektiğinde ekle
+  // shortcut: gear expertise (+30% armor) is not summed, the base armor value is unknown; add it when armor math is needed
   for (const g of build.gear) {
     add(g.name, g.core.map((c) => ({ stat: c.type, value: c.value })));
     add(g.name, g.attributes);
@@ -61,7 +61,7 @@ export function aggregate(build: Build, game: GameData) {
 
   const w = build.weapon;
   add(w.name, [...w.coreAttrs, ...(w.attribute ? [w.attribute] : []), ...w.mods, ...(w.modSlots ?? []).flatMap((s) => s.mod?.stats ?? [])]);
-  // PLAN 2.4.3: expertise additive WD havuzunda (topluluk modeli, doğrulanmalı)
+  // PLAN 2.4.3: expertise is in the additive WD pool (community model, needs verification)
   if (w.expertise) add(`${w.name} (expertise)`, [{ stat: "weaponDamage", value: w.expertise }]);
 
   for (const { def, pieces } of activeSets(build, game))
@@ -87,7 +87,7 @@ export function aggregate(build: Build, game: GameData) {
     weapon: {
       damage: w.baseDamage * (1 + (t("weaponDamage") + t(TYPE_DAMAGE[w.type])) / 100),
       rpm: Math.floor((w.rpm * (100 + t("rateOfFire"))) / 100),
-      // Oyunun Reload Speed Bonus'u Weapon Handling + Reload Speed; stat ekranında 2,24 / 1,6 = 1,4 tutuyor
+      // The game's Reload Speed Bonus is Weapon Handling + Reload Speed; 2.24 / 1.6 = 1.4 matches the stat screen
       reloadSec: w.reloadSec / (1 + (t("weaponHandling") + t("reloadSpeed")) / 100),
     },
   };

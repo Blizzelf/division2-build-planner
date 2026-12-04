@@ -5,7 +5,7 @@ import { useApp } from "./state";
 
 export const pct = (v: number) => Math.min(100, Math.max(0, v));
 
-// Yetenek adı ve oyundaki metni; metin katalogda yoksa sadece ad
+// Talent name and its in-game text; name only if the catalog has no text
 export function Talent({ name, note }: { name: string; note?: string }) {
   const text = catalogTalents[name];
   return (
@@ -21,7 +21,7 @@ export function Num({ label, value, onChange }: { label: string; value: number; 
   return <input type="number" step="0.1" aria-label={label} value={value} onChange={(e) => onChange(e.target.valueAsNumber || 0)} />;
 }
 
-// onRecal verilirse satırda recal işareti görünür; sabit attribute'ta işaret yerine "sabit" etiketi
+// If onRecal is given the row shows a recal checkbox; a fixed attribute gets the "fixed" tag instead
 export function RollRow({
   roll,
   onChange,
@@ -72,7 +72,7 @@ export function Field({ label, value, onChange }: { label: string; value: number
   );
 }
 
-// Fark işareti renkle birlikte +/− ile de verilir
+// The sign of the difference is shown with +/− as well as colour
 export function Delta({ diff, digits, lowerIsBetter, suffix = "" }: { diff: number; digits: number; lowerIsBetter?: boolean; suffix?: string }) {
   const { fmt } = useApp();
   const zero = Math.abs(diff) < 0.5 / 10 ** digits;

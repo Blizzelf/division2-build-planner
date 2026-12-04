@@ -1,11 +1,11 @@
-# div2hub/game-data kopyası
+# div2hub/game-data copy
 
-Bu klasördeki CSV dosyaları [div2hub/game-data](https://github.com/div2hub/game-data) deposundan, `ad478ec7dadd8b62a495a08359fbcf3fee54b7fb` commit'inden (27 Kasım 2026, Y8S4) **değiştirilmeden** kopyalandı.
+The CSV files in this folder were copied **unmodified** from the [div2hub/game-data](https://github.com/div2hub/game-data) repository, at commit `ad478ec7dadd8b62a495a08359fbcf3fee54b7fb` (27 November 2026, Y8S4).
 
-- Derleme lisansı: [Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0). Telif div2hub/game-data katkıcılarına aittir.
-- Oyun içeriği Ubisoft ve Massive Entertainment'a aittir.
-- Bu depodaki MIT lisansı bu klasörü kapsamaz.
+- Compilation licence: [Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0). Copyright belongs to the div2hub/game-data contributors.
+- Game content belongs to Ubisoft and Massive Entertainment.
+- The MIT licence of this repository does not cover this folder.
 
-Güncellemek için `scripts/sync-div2hub.mjs` içindeki `COMMIT` değerini değiştir, `npm run data:sync` çalıştır, sonra `npm test`.
+To update, change the `COMMIT` value in `scripts/sync-div2hub.mjs`, run `npm run data:sync`, then `npm test`.
 
-Kullanılan dosyalar: silah CSV'leri, `weapon_mods.csv`, `attributes.csv`, `gear/` altındaki 6 yuva dosyası, `gear/brand_sets.csv`, `gear/gear_sets.csv`, `gear/gear_mods.csv`, `specializations/` altındaki 6 ağaç ve `specialization_talents.csv`, `stats.csv` (stat adı → kimlik), `gear/gear_talents.csv` ve `weapons/weapon_talents.csv` (yetenek metinleri; arayüzde gösterilir, hesaba girmez).
+Files used: the weapon CSVs, `weapon_mods.csv`, `attributes.csv`, the 6 slot files under `gear/`, `gear/brand_sets.csv`, `gear/gear_sets.csv`, `gear/gear_mods.csv`, the 6 trees under `specializations/` and `specialization_talents.csv`, `stats.csv` (stat name → id), `gear/gear_talents.csv` and `weapons/weapon_talents.csv` (talent texts; shown in the interface, not used in calculations).

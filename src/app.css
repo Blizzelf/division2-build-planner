@@ -18,7 +18,7 @@ h1 { font-size: 20px; }
 h2 { font-size: 18px; }
 h3 { font-size: 16px; }
 
-/* Kabuk. 1440'ta: 200 + (24 + 852 + 24) + 340 = 1440; kutucuklar 3 × 276 + 2 × 12 = 852 */
+/* Shell. At 1440: 200 + (24 + 852 + 24) + 340 = 1440; tiles 3 × 276 + 2 × 12 = 852 */
 .shell {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr) 340px;
@@ -51,7 +51,7 @@ main { padding: 24px; display: grid; gap: var(--gap); align-content: start; over
 
 .panel { border-left: 1px solid var(--line); padding: 24px var(--pad); display: grid; gap: 20px; align-content: start; overflow-y: auto; }
 
-/* Kontroller */
+/* Controls */
 button {
   display: inline-flex;
   align-items: center;
@@ -95,7 +95,7 @@ option, optgroup { background: var(--well); color: var(--text); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Kutucuklar: silah tam satır, altında 3 sütun */
+/* Tiles: weapon on a full row, 3 columns below */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .tile {
   display: grid;
@@ -124,14 +124,14 @@ option, optgroup { background: var(--well); color: var(--text); }
 .tile > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-kind, .tile-meta { font-size: 13px; color: var(--text-2); }
 .tile-title { font: 600 17px/1.25 var(--font-num); }
-/* Silah kutucuğu: solda ad, sağda üç sayı */
+/* Weapon tile: name on the left, three numbers on the right */
 .tile:first-child { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; }
 .tile:first-child > span { grid-column: 1; }
 .tile:first-child > .tile-figs { grid-column: 2; grid-row: 1 / span 3; align-self: center; display: flex; gap: 24px; font-size: 13px; color: var(--text-2); overflow: visible; }
 .tile-figs b { font: 600 22px var(--font-num); color: var(--text); margin-right: 2px; }
 details.hint summary { cursor: pointer; width: fit-content; }
 
-/* Kartlar ve düzenleyiciler */
+/* Cards and editors */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--pad); display: grid; gap: 8px; align-content: start; }
 .card header { display: grid; gap: 2px; margin-bottom: 4px; }
 .slot { color: var(--text-2); font-size: 13px; }
@@ -176,7 +176,7 @@ details.hint summary { cursor: pointer; width: fit-content; }
 .spec li.off .row > span { color: var(--text-2); }
 .spec .row { grid-template-columns: minmax(0, 1fr) 200px; }
 
-/* Tablolar: başlık küçük ve gri, sayılar sağa yaslı, zebra yok */
+/* Tables: small grey header, numbers right-aligned, no zebra */
 table { width: 100%; border-collapse: collapse; }
 th, td { height: 34px; padding: 0 0 0 16px; text-align: right; font-weight: 400; border-bottom: 1px solid var(--line); }
 th:first-child { text-align: left; padding-left: 0; }
@@ -194,7 +194,7 @@ td { font-family: var(--font-num); font-size: 16px; }
 .delta.down { color: var(--loss); }
 .delta.zero { color: var(--text-2); }
 
-/* Sağ panel: sayılar kutusuz, tip olarak */
+/* Right panel: numbers without boxes, as type */
 .dps { display: grid; gap: 2px; }
 .dps-label { font-size: 13px; color: var(--text-2); }
 .dps-value { font: 600 38px/1.05 var(--font-num); }
@@ -220,7 +220,7 @@ td { font-family: var(--font-num); font-size: 16px; }
 .tips li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 14px; }
 .tips .delta { font-size: 16px; font-weight: 600; }
 
-/* Kütüphane ve Ayarlar */
+/* Library and Settings */
 .lib { display: grid; gap: 4px; }
 .lib li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .lib li strong { font: 600 16px var(--font-num); }
@@ -230,7 +230,7 @@ input[type="search"] { max-width: 480px; }
 .about { display: grid; gap: 6px; max-width: 640px; }
 .about a { color: var(--text); text-underline-offset: 3px; }
 
-/* Dar pencere: sağ panel ortanın altına iner, sayfa kayar */
+/* Narrow window: the right panel drops below the middle, the page scrolls */
 @media (max-width: 1100px) {
   .shell { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto auto; height: auto; min-height: 100vh; }
   /* The status line is the only feedback channel: it gets its own row instead of being clipped */

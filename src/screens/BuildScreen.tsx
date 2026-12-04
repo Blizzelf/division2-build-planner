@@ -9,7 +9,7 @@ import { WeaponEditor } from "../editors/WeaponEditor";
 import { RARITY, SLOT_KEYS, brief } from "../labels";
 import { game, useApp, type Selected } from "../state";
 
-// Kutucuk: seçilince altında düzenleyicisi açılır. rarity sol kenardaki rengi belirler.
+// Tile: when selected its editor opens below. rarity sets the colour of the left edge.
 function Tile({ id, kind, title, rarity, children }: { id: Selected; kind: string; title: string; rarity?: string; children?: ReactNode }) {
   const { selected, setSelected } = useApp();
   return (

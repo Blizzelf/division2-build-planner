@@ -1,57 +1,57 @@
-# Tinkering Station → Library (oyundan, seviye aralığı 31–40)
+# Tinkering Station → Library (from the game, level range 31–40)
 
-Kaynak: kullanıcının 2 oyun videosu (3 Aralık 2026). Library, recalibration ve crafting için çıkarılmış en iyi değerleri tutar; buradaki "Max" o attribute'un alabileceği en yüksek değerdir. **Pasif bonus değildir**: bir değer ancak silah ya da parça o attribute'u taşıyorsa geçerlidir.
+Source: 2 gameplay videos from the user (3 December 2026). The Library holds the best values extracted for recalibration and crafting; "Max" here is the highest value that attribute can have. **It is not a passive bonus**: a value applies only if the weapon or piece carries that attribute.
 
-Assault Rifles ayrı bir videodan eklendi (3 Aralık 2026).
+Assault Rifles were added from a separate video (3 December 2026).
 
-## Silahlar
+## Weapons
 
-Core attribute'lar (sınıfa göre):
+Core attributes (by class):
 
-| Sınıf | Core 1 | Core 2 |
+| Class | Core 1 | Core 2 |
 |---|---|---|
-| Assault Rifles | Assault Rifle Damage %15 | Health Damage %21 |
-| Rifles | Rifle Damage %15 | Critical Hit Damage %34 |
-| Marksman Rifles | Marksman Rifle Damage %15 | Headshot Damage %111 |
-| LMGs | LMG Damage %15 | DMG to target out of cover %12 |
-| SMGs | SMG Damage %15 | Critical Hit Chance %21 |
-| Shotguns | Shotgun Damage %15 | Damage to Armor %12 |
-| Pistols | Pistol Damage %15 | — |
+| Assault Rifles | Assault Rifle Damage 15% | Health Damage 21% |
+| Rifles | Rifle Damage 15% | Critical Hit Damage 34% |
+| Marksman Rifles | Marksman Rifle Damage 15% | Headshot Damage 111% |
+| LMGs | LMG Damage 15% | DMG to target out of cover 12% |
+| SMGs | SMG Damage 15% | Critical Hit Chance 21% |
+| Shotguns | Shotgun Damage 15% | Damage to Armor 12% |
+| Pistols | Pistol Damage 15% | — |
 
-3. attribute (weapon minor) en yüksek değerleri, bütün sınıflarda aynı. Sınıfın core'unda olan stat bu listede yok (AR'de Health Damage, Rifle'da CHD, MMR'da HSD, LMG'de DTOC, SMG'de CHC, Shotgun'da Damage to Armor; Pistol 13 attribute'un hepsini taşır):
+Highest values of the 3rd attribute (weapon minor), the same for all classes. The stat that is in the class's core is not in this list (Health Damage on AR, CHD on Rifle, HSD on MMR, DTOC on LMG, CHC on SMG, Damage to Armor on Shotgun; Pistol carries all 13 attributes):
 
 | Attribute | Max | div2hub `range_max` |
 |---|---|---|
-| Damage to Armor | %6 | %6 |
-| Critical Hit Chance | %9,5 | %9,5 |
-| Health Damage | **%9,5** | %10 |
-| DMG to target out of cover | %10 | %10 |
-| Headshot Damage | %10 | %10 |
-| Critical Hit Damage | %10 | %10 |
-| Reload Speed | %12 | %12 |
-| Stability | %12 | %12 |
-| Accuracy | %12 | %12 |
-| Optimal Range | %24 | %24 |
-| Magazine Size | %12,5 | %12,5 |
-| Rate of Fire | %5 | %5 |
-| Swap Speed | %15 | %15 |
+| Damage to Armor | 6% | 6% |
+| Critical Hit Chance | 9.5% | 9.5% |
+| Health Damage | **9.5%** | 10% |
+| DMG to target out of cover | 10% | 10% |
+| Headshot Damage | 10% | 10% |
+| Critical Hit Damage | 10% | 10% |
+| Reload Speed | 12% | 12% |
+| Stability | 12% | 12% |
+| Accuracy | 12% | 12% |
+| Optimal Range | 24% | 24% |
+| Magazine Size | 12.5% | 12.5% |
+| Rate of Fire | 5% | 5% |
+| Swap Speed | 15% | 15% |
 
 ## Gear
 
-Altı parça tipinde (Mask, Body Armor, Backpack, Gloves, Holster, Kneepads) aynı:
+The same for all six piece types (Mask, Body Armor, Backpack, Gloves, Holster, Kneepads):
 
-- Core: Armor 170.001, Skill Tier 1, Weapon Damage %15
-- Attribute'lar: Weapon Handling %8, Critical Hit Chance %6, Critical Hit Damage %12, Headshot Damage %10, Armor Regen 4.925, Hazard Protection %10, Health 18.935, Explosive Resistance %10, Skill Damage %10, Repair Skills %20, Skill Haste %12, Status Effects %10
+- Core: Armor 170,001, Skill Tier 1, Weapon Damage 15%
+- Attributes: Weapon Handling 8%, Critical Hit Chance 6%, Critical Hit Damage 12%, Headshot Damage 10%, Armor Regen 4,925, Hazard Protection 10%, Health 18,935, Explosive Resistance 10%, Skill Damage 10%, Repair Skills 20%, Skill Haste 12%, Status Effects 10%
 
-div2hub ile tek fark Armor'da 170.000 → 170.001 (yuvarlama).
+The only difference from div2hub is Armor: 170,000 → 170,001 (rounding).
 
-## Yetenekler (talents)
+## Talents
 
-Oyundaki metin, sağdaki panelden aynen. "dimmed" = listede gri (henüz Library'de değil); "red" = panel kırmızı, REQUIRES satırlı. Sonda div2hub CSV'leriyle farklar var. Arayüz bu metni [talents.json](talents.json) üzerinden gösterir (div2hub metninin yerine); bu tablo değişirse JSON'u da güncelle.
+The in-game text, exactly as in the right-hand panel. "dimmed" = grey in the list (not in the Library yet); "red" = the panel is red, with a REQUIRES line. The differences from the div2hub CSVs are at the end. The interface shows this text through [talents.json](talents.json) (instead of the div2hub text); if this table changes, update the JSON too.
 
 ### Assault Rifles — counter (35/35)
 
-35 talents, hepsi Library'de. Ayrı videodan (3 Aralık 2026). Ortak yeteneklerin metni diğer sınıflarla aynı; yalnız AR'ye özel olanlar: Near Sighted, On Empty, Overflowing (div2hub ile aynı).
+35 talents, all in the Library. From a separate video (3 December 2026). The text of the shared talents is the same as for the other classes; the ones specific to AR: Near Sighted, On Empty, Overflowing (same as div2hub).
 
 | # | Talent | Description (in game) | State |
 |---|---|---|---|

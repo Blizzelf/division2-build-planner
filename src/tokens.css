@@ -1,12 +1,12 @@
-/* Görsel kimlik: docs/superpowers/specs/2026-12-04-masaustu-uygulama-design.md "Görsel yön".
-   Renk süs değil anlam: nadirlik, core türü, kazanç/kayıp, sınır aşımı. Vurgu yalnız seçili öğe ve ana eylemde. */
+/* Visual identity: docs/superpowers/specs/2026-12-04-desktop-app-design.md "Visual direction".
+   Colour is meaning, not decoration: rarity, core type, gain/loss, over the cap. Accent only on the selected item and the main action. */
 :root {
   --bg: #20241f;
   --surface: #2a2f28;
-  --well: #1a1d19; /* giriş alanları, çubuk zemini */
+  --well: #1a1d19; /* input fields, bar background */
   --line: #3d443a;
-  --line-strong: #555d50; /* kontroller bir adım güçlü */
-  --active: #343a32; /* seçili menü öğesi, üzerine gelme */
+  --line-strong: #555d50; /* controls one step stronger */
+  --active: #343a32; /* selected menu item, hover */
   --text: #ece7da;
   --text-2: #a3a894;
   --accent: #f0701a;
@@ -19,7 +19,7 @@
   --rarity-named: #c9972e;
   --rarity-prototype: #8fb3c9;
 
-  /* Oyundaki core anlamı: kırmızı hasar, mavi zırh, sarı skill */
+  /* Core meaning in the game: red damage, blue armor, yellow skill */
   --core-weaponDamage: #d4553f;
   --core-armor: #5b8dbe;
   --core-skillTier: #d9b23c;

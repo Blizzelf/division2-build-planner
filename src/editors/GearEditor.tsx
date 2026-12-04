@@ -4,7 +4,7 @@ import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, type Gear } from "../labe
 import { game, useApp } from "../state";
 import { Num, RollRow, Talent } from "../ui";
 
-// Seçince yuvadaki parça katalogdakiyle değişir; expertise ve augment sıfırlanır
+// Picking replaces the piece in the slot with the catalog one; expertise and augment are reset
 function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: string; onPick: (g: Gear) => void }) {
   const { t } = useApp();
   const items = catalogGear.filter((g) => g.slot === slot);
@@ -92,7 +92,7 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
           roll={r}
           onChange={(r) => edit((b) => void (b.gear[i].attributes[j] = r))}
           onRemove={() => edit((b) => void b.gear[i].attributes.splice(j, 1))}
-          // Parça başına tek recal yuvası: işaretlenince diğerlerinden kalkar
+          // One recal slot per piece: ticking one clears the others
           onRecal={(on) =>
             edit((b) =>
               b.gear[i].attributes.forEach((a, k) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dict, fmtNumber, makeT, pickLang } from "./i18n";
 
-describe("dil", () => {
+describe("language", () => {
   it("starts in English; Turkish only when the user chose it; unknown stored value is ignored", () => {
     expect(pickLang(null)).toBe("en");
     expect(pickLang("tr")).toBe("tr");
@@ -9,7 +9,7 @@ describe("dil", () => {
     expect(pickLang("xx")).toBe("en");
   });
 
-  it("yer tutucu doldurulur", () => {
+  it("fills the placeholder", () => {
     expect(makeT("tr")("saved.done", { name: "A" })).toBe('"A" kaydedildi.');
     expect(makeT("en")("saved.done", { name: "A" })).toBe('"A" saved.');
   });
@@ -24,19 +24,19 @@ describe("dil", () => {
     expect(makeT("tr")("sets.pieces", { n: 4 })).toBe("4 parça");
   });
 
-  it("sayı biçimi dile göre", () => {
+  it("number format follows the language", () => {
     expect(fmtNumber("tr", 7136226, 0)).toBe("7.136.226");
     expect(fmtNumber("en", 7136226, 0)).toBe("7,136,226");
     expect(fmtNumber("tr", 64.7, 1)).toBe("64,7");
   });
 
-  it("iki sözlükte aynı anahtarlar ve boş metin yok", () => {
+  it("both dictionaries have the same keys and no empty text", () => {
     expect(Object.keys(dict.en).sort()).toEqual(Object.keys(dict.tr).sort());
     expect(Object.values(dict.en).every((v) => v.trim() !== "")).toBe(true);
     expect(Object.values(dict.tr).every((v) => v.trim() !== "")).toBe(true);
   });
 
-  it("iki sözlükte aynı yer tutucular", () => {
+  it("both dictionaries have the same placeholders", () => {
     const holes = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join();
     for (const k of Object.keys(dict.tr) as (keyof typeof dict.tr)[]) expect([k, holes(dict.en[k])]).toEqual([k, holes(dict.tr[k])]);
   });

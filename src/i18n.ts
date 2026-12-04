@@ -1,5 +1,5 @@
-// Arayüz metinleri. Stat, parça, marka, set ve yetenek adları ile oyun metinleri çevrilmez (oyundaki İngilizce).
-// Yeni metin iki sözlüğe birlikte eklenir; en, tr'nin anahtarlarını taşımak zorunda.
+// Interface text. Stat, piece, brand, set and talent names and game text are not translated (the game's English).
+// New text is added to both dictionaries together; en must carry the keys of tr.
 export type Lang = "tr" | "en";
 export const LANG_STORE = "d2bp.lang";
 

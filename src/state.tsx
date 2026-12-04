@@ -12,7 +12,7 @@ export const game = catalogGame;
 const baseline = Build.parse(buildJson);
 const STORE = "d2bp.builds";
 
-// Depolama kapalı olabilir (gizli pencere): okuma null, yazma false döner
+// Storage may be off (private window): read returns null, write returns false
 const read = (key: string) => {
   try {
     return localStorage.getItem(key);
@@ -31,7 +31,7 @@ const write = (key: string, value: string) => {
 
 type Message = { key: Key; vars?: Record<string, string | number> } | null;
 
-// Sayfa #b=<kod> ile açıldıysa o build yüklenir
+// If the page was opened with #b=<code>, that build is loaded
 const start = ((): { build: Build; message: Message } => {
   const code = new URLSearchParams(location.hash.slice(1)).get("b");
   if (!code) return { build: baseline, message: null };
@@ -53,7 +53,7 @@ function useAppState() {
 
   const t = useMemo(() => makeT(lang), [lang]);
   const fmt = (n: number, digits: number) => fmtNumber(lang, n, digits);
-  // Yüzde işareti Türkçede önde, İngilizcede sonda
+  // The percent sign goes first in Turkish, last in English
   const percent = (n: number, digits: number) => (lang === "tr" ? `%${fmt(n, digits)}` : `${fmt(n, digits)}%`);
   useEffect(() => void (document.documentElement.lang = lang), [lang]);
   const setLang = (l: Lang) => {
@@ -95,7 +95,7 @@ function useAppState() {
     // Revoking in the same tick can cancel the download in some browsers
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  // Dosya dışarıdan gelir: parseSavedBuilds şemadan geçirir, bozuk kayıtları atlar
+  // The file comes from outside: parseSavedBuilds runs it through the schema and skips broken records
   const importSaved = (text: string) => {
     const incoming = parseSavedBuilds(text);
     if (incoming.length === 0) return setNote({ key: "saved.importInvalid" });
@@ -117,7 +117,7 @@ function useAppState() {
   const ref = useMemo(() => ({ s: aggregate(reference, game), d: dps(reference, game) }), [reference]);
   const now = useMemo(() => aggregate(build, game), [build]);
   const nowDps = useMemo(() => dps(build, game), [build]);
-  // Oyun modu adı sözlükte varsa çevrilir, yoksa verideki ad kalır
+  // A game mode name is translated if the dictionary has it; otherwise the name in the data stays
   const modeName = (m: { id: string; name: string }) => (`mode.${m.id}` in dict.tr ? t(`mode.${m.id}` as Key) : m.name);
 
   return {
@@ -137,6 +137,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 export function useApp() {
   const v = useContext(Ctx);
-  if (!v) throw new Error("useApp, AppProvider içinde çağrılmalı");
+  if (!v) throw new Error("useApp must be called inside AppProvider");
   return v;
 }

@@ -23,20 +23,20 @@ describe("simulateStacks", () => {
     { upTo: 200, perSec: 3 },
   ];
 
-  it("hızlı ve isabetli ateşte sınıra dayanır", () => {
+  it("fast, accurate fire reaches the cap", () => {
     expect(simulateStacks({ rps: 10, magazine: 1000, reloadSec: 0, accuracy: 1, maxStacks: 100, decay })).toBeCloseTo(100, 5);
   });
 
-  it("ıskalayınca stack birikmez", () => {
+  it("no stacks build up on misses", () => {
     expect(simulateStacks({ rps: 10, magazine: 50, reloadSec: 2, accuracy: 0, maxStacks: 100, decay })).toBe(0);
   });
 
-  it("decay ateş hızına eşitse stack 1'de kalır", () => {
+  it("stacks stay at 1 when decay equals the fire rate", () => {
     expect(simulateStacks({ rps: 1, magazine: 10, reloadSec: 0, accuracy: 1, maxStacks: 100, decay })).toBeCloseTo(1, 5);
   });
 
-  it("reload sırasında düşen stack ortalamayı sınırın altına çeker", () => {
-    // elle: reload 2 sn × 3/sn = 6 kayıp; şarjör içi kayıtlar 194.7 … 200, ortalama 197.72
+  it("stacks lost during reload pull the average below the cap", () => {
+    // by hand: reload 2 s × 3/s = 6 lost; in-magazine samples 194.7 … 200, average 197.72
     expect(simulateStacks({ rps: 10, magazine: 10, reloadSec: 2, accuracy: 1, maxStacks: 200, decay })).toBeCloseTo(197.72, 2);
   });
 });
@@ -44,7 +44,7 @@ describe("simulateStacks", () => {
 describe("dps", () => {
   const clean = vary((b) => (noAugments(b), perfectAim(b)));
 
-  it("mermi hasarı × isabetli mermi / döngü süresi", () => {
+  it("bullet damage × bullets that hit / cycle time", () => {
     const s = aggregate(clean, game);
     const r = dps(clean, game);
     expect(r.magazine).toBe(87);
@@ -55,7 +55,7 @@ describe("dps", () => {
     expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + 1.4), 3);
   });
 
-  it("kafa vuruşu oranı ve can hasarı payı çarpana girer", () => {
+  it("headshot rate and health damage share enter the multiplier", () => {
     const b = vary((b) => {
       noAugments(b);
       b.assumptions = { accuracy: 100, headshotRate: 50, healthShare: 100 };
@@ -64,7 +64,7 @@ describe("dps", () => {
     expect(ratio).toBeCloseTo(((1 + 0.6 * 1.437 + 0.5 * 0.972) * 1.21) / (1 + 0.6 * 1.437), 5);
   });
 
-  it("sınırın altındaki CHC olduğu gibi kullanılır", () => {
+  it("CHC below the cap is used as is", () => {
     const b = vary((b) => {
       noAugments(b);
       perfectAim(b);
@@ -75,7 +75,7 @@ describe("dps", () => {
     expect(r.bulletDamage).toBeCloseTo(expected, 3);
   });
 
-  it("isabet yarıya inince DPS yaklaşık yarıya iner", () => {
+  it("halving accuracy roughly halves DPS", () => {
     const half = vary((b) => {
       noAugments(b);
       b.assumptions = { accuracy: 50, headshotRate: 0, healthShare: 0 };
@@ -85,16 +85,16 @@ describe("dps", () => {
     expect(ratio).toBeLessThanOrEqual(0.5);
   });
 
-  it("Paradox efektif şarjörü büyütür: 87 / (1 − 2 × %3)", () => {
+  it("Paradox enlarges the effective magazine: 87 / (1 − 2 × 3%)", () => {
     expect(dps(base, game).magazine).toBeCloseTo(87 / (1 - 0.06), 5);
   });
 
-  it("Echo hasarı şansı kadar artırır", () => {
+  it("Echo raises damage by its chance", () => {
     const echo = vary((b) => void (piece(b, "kneepads").augment = { id: "echo", level: 1, value: 5 }));
     expect(dps(echo, game).dps / dps(base, game).dps).toBeCloseTo(1.05, 5);
   });
 
-  it("augment'lerin kapalı olduğu modda Paradox ve Echo sayılmaz", () => {
+  it("Paradox and Echo are not counted in a mode where augments are off", () => {
     const echo = (mode?: string) =>
       vary((b) => {
         piece(b, "kneepads").augment = { id: "echo", level: 1, value: 5 };
@@ -109,22 +109,22 @@ describe("dps", () => {
     expect(raid.dps).toBeCloseTo(noAug.dps, 5);
   });
 
-  it("mod seçilmemişse ya da bilinmiyorsa augment'ler açık", () => {
+  it("augments are on when no mode is selected or the mode is unknown", () => {
     const withMode = (mode?: string) => dps(vary((b) => void (b.assumptions.mode = mode)), game).magazine;
     expect(withMode(undefined)).toBeCloseTo(87 / (1 - 0.06), 5);
     expect(withMode("open")).toBeCloseTo(87 / (1 - 0.06), 5);
     expect(withMode("yok-boyle-mod")).toBeCloseTo(87 / (1 - 0.06), 5);
   });
 
-  it("şarjör yüzdesi (2 Fenris, +%32) gizli %25'e eklenir: oyunda 109", () => {
+  it("magazine percent (2 Fenris, +32%) adds to the hidden 25%: 109 in game", () => {
     const b = vary((b) => {
       noAugments(b);
       piece(b, "backpack").brand = "fenris";
     });
-    expect(dps(b, game).magazine).toBe(109); // aşağı((30 + 40) × 1,57); çarpılsaydı 115
+    expect(dps(b, game).magazine).toBe(109); // floor((30 + 40) × 1.57); 115 if they multiplied
   });
 
-  it("şarjör (baz + mod) × yüzde, aşağı yuvarlanır: ACR 30 + 15 mod, %25 → 56", () => {
+  it("magazine is (base + mod) × percent, rounded down: ACR 30 + 15 mod, 25% → 56", () => {
     const b = vary((b) => {
       noAugments(b);
       b.weapon.mods = [{ stat: "magazineSize", value: 15 }];
@@ -132,12 +132,12 @@ describe("dps", () => {
     expect(dps(b, game).magazine).toBe(56);
   });
 
-  it("Quantum DPS'i değiştirmez", () => {
+  it("Quantum does not change DPS", () => {
     const noQuantum = vary((b) => void delete piece(b, "chest").augment);
     expect(dps(noQuantum, game).dps).toBe(dps(base, game).dps);
   });
 
-  it("göğüs Striker değilse stack sınırı 100", () => {
+  it("stack cap is 100 when the chest is not Striker", () => {
     const b = vary((b) => {
       delete piece(b, "chest").gearSet;
       piece(b, "gloves").gearSet = "striker";
@@ -145,14 +145,14 @@ describe("dps", () => {
     expect(dps(b, game).maxStacks).toBe(100);
   });
 
-  it("4 parçanın altında Striker amplifikasyonu yok", () => {
+  it("no Striker amplification below 4 pieces", () => {
     const b = vary((b) => void delete piece(b, "holster").gearSet);
     const r = dps(b, game);
     expect(r.maxStacks).toBe(0);
     expect(r.avgStacks).toBe(0);
   });
 
-  it("çanta Striker ise stack değeri Risk Management'tan gelir", () => {
+  it("with a Striker backpack the stack value comes from Risk Management", () => {
     const b = vary((b) => void (piece(b, "backpack").gearSet = "striker"));
     expect(dps(b, game).perStack).toBe(0.9);
   });

@@ -4,20 +4,20 @@ import { catalogGame as game } from "./div2hub";
 import { Build } from "./schema";
 import { activeSets, aggregate, delta } from "./stats";
 
-// Örnek build'in specialization'ı katalogdaki ağaçtan okunur; golden test katalogla birlikte tutmalı
+// The sample build's specialization is read from the catalog tree; the golden test must hold together with the catalog
 const build = Build.parse(buildJson);
 
-describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
+describe("golden: PLAN.md 1.2 in-game stat screen", () => {
   const r = aggregate(build, game);
 
-  it("yüzde stat'lar stat ekranıyla eşleşir", () => {
+  it("percent stats match the stat screen", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(64.7, 5);
     expect(r.totals.criticalHitDamage).toBeCloseTo(143.7, 5);
     expect(r.totals.headshotDamage).toBeCloseTo(97.2, 5);
     expect(r.totals.healthDamage).toBeCloseTo(21.0, 5);
   });
 
-  it("SHD Watch oyundan okunan 16 stat'ı ve can bonusunu taşır", () => {
+  it("SHD Watch carries the 16 stats read in game plus the health bonus", () => {
     const watch = build.other.find((o) => o.source.startsWith("SHD Watch"))!;
     expect(watch.verified).toBe(true);
     expect(watch.stats).toHaveLength(17);
@@ -26,48 +26,48 @@ describe("golden: PLAN.md 1.2 oyun içi stat ekranı", () => {
     expect(r.totals.health).toBe(34830);
   });
 
-  it("silah hasarı 129.118 (baz hasar div2hub, fark kalibrasyon kovasında, ±%0,01)", () => {
+  it("weapon damage 129,118 (base damage from div2hub, difference in the calibration bucket, ±0.01%)", () => {
     expect(Math.abs(r.weapon.damage - 129118)).toBeLessThan(13);
   });
 
-  it("RPM 977 (850 baz + Striker 3 parça %15)", () => {
+  it("RPM 977 (850 base + Striker 3-piece 15%)", () => {
     expect(r.weapon.rpm).toBe(977);
   });
 
-  it("reload 1,4 sn = 2,24 / (1 + %60); bonus Weapon Handling 25 + Reload Speed 35 (25'i Breakdown'da görünmüyor)", () => {
+  it("reload 1.4 s = 2.24 / (1 + 60%); bonus is Weapon Handling 25 + Reload Speed 35 (25 of it does not show in Breakdown)", () => {
     expect((r.totals.weaponHandling ?? 0) + (r.totals.reloadSpeed ?? 0)).toBeCloseTo(60, 5);
     expect(r.weapon.reloadSec).toBeCloseTo(1.4, 5);
   });
 
-  it("CHC sınırı aşılınca boşa giden miktarı uyarır", () => {
+  it("warns about the wasted amount when CHC exceeds the cap", () => {
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toMatchObject({ stat: "criticalHitChance", cap: 60 });
     expect(r.warnings[0].wasted).toBeCloseTo(4.7, 5);
   });
 });
 
-describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
+describe("stat aggregation (without the calibration bucket, computed by hand)", () => {
   const r = aggregate({ ...build, other: [] }, game);
 
-  it("gear + silah mod'ları + set/brand bonusları", () => {
+  it("gear + weapon mods + set/brand bonuses", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(8.7 + 6.0 + 15, 5);
     expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15, 5);
     expect(r.totals.headshotDamage).toBeCloseTo(14.0 + 8.2, 5);
-    // 6 core (113.2) + silah expertise 10
+    // 6 cores (113.2) + weapon expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.2, 5);
-    // Fenris 1 parça (wiki) + silahın AR core'u (div2hub) + Firewall E.M.I 3
+    // Fenris 1-piece (wiki) + the weapon's AR core (div2hub) + Firewall E.M.I 3
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15);
-    expect(r.totals.weaponHandling).toBe(25); // Striker 2 parça 15 + grip 10
-    expect(r.totals.rateOfFire).toBe(15); // Striker 3 parça
+    expect(r.totals.weaponHandling).toBe(25); // Striker 2-piece 15 + grip 10
+    expect(r.totals.rateOfFire).toBe(15); // Striker 3-piece
     expect(r.totals.protectionFromElites).toBe(24);
     expect(r.totals.armor).toBe(170000);
   });
 
-  it("sınırın altında uyarı vermez", () => {
+  it("gives no warning below the cap", () => {
     expect(r.warnings).toEqual([]);
   });
 
-  it("set bonusu parça sayısı eşiğinin altında uygulanmaz", () => {
+  it("a set bonus is not applied below its piece threshold", () => {
     const twoStriker = build.gear.filter((g) => !["holster", "kneepads"].includes(g.slot));
     const r2 = aggregate({ ...build, gear: twoStriker, other: [] }, game);
     expect(r2.totals.weaponHandling).toBe(25);
@@ -76,8 +76,8 @@ describe("stat toplama (kalibrasyon kovası olmadan, elle hesap)", () => {
   });
 });
 
-describe("aktif set ve markalar", () => {
-  it("referans build: 4 Striker, 1 Fenris; parçası olmayan set listelenmez", () => {
+describe("active sets and brands", () => {
+  it("reference build: 4 Striker, 1 Fenris; a set with no pieces is not listed", () => {
     expect(activeSets(build, game).map((s) => [s.def.id, s.pieces])).toEqual([
       ["striker", 4],
       ["fenris", 1],
@@ -85,26 +85,26 @@ describe("aktif set ve markalar", () => {
   });
 });
 
-describe("marka verisi", () => {
-  it("set ve marka kimlikleri tekil (çift kimlik bonusu iki kez sayardı)", () => {
+describe("brand data", () => {
+  it("set and brand ids are unique (a duplicate id would count the bonus twice)", () => {
     const ids = [...game.gearSets, ...game.brands].map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("wiki tablosundaki 37 marka yüklü", () => {
+  it("the 37 brands from the wiki table are loaded", () => {
     expect(game.brands).toHaveLength(37);
   });
 
-  it("2 Fenris: 1 ve 2 parça bonusu gelir, 3 parça gelmez", () => {
+  it("2 Fenris: the 1- and 2-piece bonuses apply, the 3-piece does not", () => {
     const b = structuredClone(build);
     b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
     const r = aggregate({ ...b, other: [] }, game);
-    expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15); // + silahın AR core'u + E.M.I
+    expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15); // + the weapon's AR core + E.M.I
     expect(r.totals.magazineSizePercent).toBe(32);
     expect(r.totals.stability).toBeUndefined();
   });
 
-  it("Providence 3 parça: HSD 13, CHC 8, CHD 13", () => {
+  it("Providence 3-piece: HSD 13, CHC 8, CHD 13", () => {
     const b = structuredClone(build);
     for (const slot of ["gloves", "backpack", "kneepads"]) {
       const g = b.gear.find((x) => x.slot === slot)!;
@@ -119,7 +119,7 @@ describe("marka verisi", () => {
   });
 });
 
-describe("what-if: göğüs CHC 8.7 → CHD (PLAN.md 1.3 madde 5)", () => {
+describe("what-if: chest CHC 8.7 → CHD (PLAN.md 1.3 item 5)", () => {
   const changed = structuredClone(build);
   changed.gear[1].attributes[0].stat = "criticalHitDamage";
   const before = aggregate(build, game);
@@ -127,27 +127,27 @@ describe("what-if: göğüs CHC 8.7 → CHD (PLAN.md 1.3 madde 5)", () => {
   const d = delta(before, after);
   const row = (stat: string) => d.stats.find((s) => s.stat === stat)!;
 
-  it("CHC 56.0'a iner, CHD 152.4'e çıkar", () => {
+  it("CHC drops to 56.0, CHD rises to 152.4", () => {
     expect(row("criticalHitChance").after).toBeCloseTo(56.0, 5);
     expect(row("criticalHitChance").delta).toBeCloseTo(-8.7, 5);
     expect(row("criticalHitDamage").after).toBeCloseTo(152.4, 5);
     expect(row("criticalHitDamage").delta).toBeCloseTo(8.7, 5);
   });
 
-  it("değişmeyen stat'ın farkı sıfır", () => {
+  it("an unchanged stat has zero delta", () => {
     expect(row("headshotDamage").delta).toBe(0);
     expect(d.weapon.damage).toBe(0);
   });
 });
 
-describe("şema", () => {
-  it("bilinmeyen stat anahtarını reddeder", () => {
+describe("schema", () => {
+  it("rejects an unknown stat key", () => {
     const bad = structuredClone(buildJson);
     bad.gear[0].attributes[0].stat = "critChance";
     expect(Build.safeParse(bad).success).toBe(false);
   });
 
-  it("aynı yuvaya iki parçayı reddeder", () => {
+  it("rejects two pieces in the same slot", () => {
     const bad = structuredClone(buildJson);
     bad.gear[1].slot = "mask";
     expect(Build.safeParse(bad).success).toBe(false);

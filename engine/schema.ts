@@ -22,7 +22,7 @@ export const StatKey = z.enum([
   "rifleDamage",
   "shotgunDamage",
   "pistolDamage",
-  // Buradan aşağısı sadece toplanır ve gösterilir; şarjör yüzdesi dışında DPS modeline girmez
+  // Everything below is only summed and shown; apart from magazine percent it does not enter the DPS model
   "magazineSizePercent",
   "accuracy",
   "optimalRange",
@@ -59,7 +59,7 @@ const Roll = z.object({
   stat: StatKey,
   value: z.number(),
   recalibrated: z.boolean().optional(),
-  // Named/exotic parçanın sabit attribute'u; recal edilemez
+  // Fixed attribute of a named/exotic piece; cannot be recalibrated
   fixed: z.boolean().optional(),
 });
 
@@ -89,13 +89,13 @@ const GearItem = z.object({
   attributes: z.array(Roll),
   talent: z.string().optional(),
   mod: Roll.optional(),
-  // Katalog parçasında var; elle yazılmış parçada yoksa yuvaya göre (maske/göğüs/çanta) varsayılır
+  // Present on a catalog piece; if missing on a hand-written piece it is assumed from the slot (mask/chest/backpack)
   modSlot: z.boolean().optional(),
   augment: z
     .object({
       id: AugmentId,
       level: z.number().int().min(1),
-      // Parçanın augment satırında yazan yüzde; seviye tablosu bilinmediği için elle girilir
+      // The percent shown on the piece's augment line; entered by hand because the level table is unknown
       value: z.number().min(0).optional(),
     })
     .optional(),
@@ -117,7 +117,7 @@ const Weapon = z.object({
   attribute: Roll.optional(),
   talent: z.string().optional(),
   mods: z.array(Roll),
-  // Seçilebilir mod yuvaları (katalog silahı); type uyumlu mod'ları süzer, takılı mod'un stat'ları toplanır
+  // Selectable mod slots (catalog weapon); type filters the compatible mods, the fitted mod's stats are summed
   modSlots: z
     .array(
       z.object({
@@ -137,13 +137,13 @@ export const Build = z.object({
   name: z.string(),
   gear: z
     .array(GearItem)
-    .refine((g) => new Set(g.map((i) => i.slot)).size === g.length, "Aynı yuvada birden fazla parça"),
+    .refine((g) => new Set(g.map((i) => i.slot)).size === g.length, "More than one piece in the same slot"),
   weapon: Weapon,
-  // DPS varsayımları, hepsi yüzde: isabet, kafa vuruşu oranı, hasarın cana giden payı
-  // mode: GameData.modes içinden bir kimlik; yoksa ya da bilinmiyorsa augment'ler açık sayılır
+  // DPS assumptions, all percent: accuracy, headshot rate, share of damage that goes to health
+  // mode: an id from GameData.modes; if missing or unknown, augments count as on
   assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional() }),
-  // Gear/silah dışı kaynaklar: SHD watch, specialization, kalibrasyon farkı
-  // calibrated: stat ekranından geriye hesaplanan fark. verified: değerler oyun içinden okundu.
+  // Sources outside gear/weapon: SHD watch, specialization, calibration difference
+  // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
     z.object({
       source: z.string(),
@@ -152,7 +152,7 @@ export const Build = z.object({
       verified: z.boolean().optional(),
     }),
   ),
-  // Specialization ağacı (GameData.specializations kimliği) ve düğüm adı → alınan kademe
+  // Specialization tree (a GameData.specializations id) and node name → tier taken
   specialization: z.object({ id: z.string(), tiers: z.record(z.string(), z.number().int().min(0)) }).optional(),
 });
 export type Build = z.infer<typeof Build>;
@@ -172,7 +172,7 @@ const BonusSet = z.object({
       pieces: z.number().int().min(1).max(4),
       effects: z.array(Roll),
       talent: z.string().optional(),
-      // İsabet başına 1 stack, stack başına %perStack toplam silah hasarı; decay kademeleri stack/sn
+      // 1 stack per hit, perStack% total weapon damage per stack; decay tiers in stacks/s
       stacking: z
         .object({
           perStack: z.number(),
@@ -182,12 +182,12 @@ const BonusSet = z.object({
         .optional(),
     }),
   ),
-  // Set göğsü/çantası takılıyken stacking değerlerini ezer
+  // Overrides the stacking values while the set chest/backpack is worn
   chestTalent: SetTalent.optional(),
   backpackTalent: SetTalent.optional(),
 });
 
-// costs[i]: (i+1). kademenin puanı; texts ve effects kademe başına. parent: hub ya da başka düğüm adı
+// costs[i]: points for tier i+1; texts and effects are per tier. parent: a hub or another node's name
 const Specialization = z.object({
   id: z.string(),
   name: z.string(),

@@ -1,16 +1,16 @@
 import { z } from "zod";
 import { Build } from "./schema";
 
-// Build → URL-güvenli base64 (UTF-8). Sunucu yok; kod adresin #b= kısmında taşınır.
-// shortcut: sıkıştırma yok, bağlantı ~5 KB; uzun gelirse CompressionStream("deflate-raw") ekle
+// Build → URL-safe base64 (UTF-8). No server; the code travels in the #b= part of the address.
+// shortcut: no compression, the link is ~5 KB; add CompressionStream("deflate-raw") if that gets too long
 export function encodeBuild(build: Build): string {
   let bin = "";
   for (const byte of new TextEncoder().encode(JSON.stringify(build))) bin += String.fromCharCode(byte);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// Bağlantı dışarıdan gelir: her zaman şemadan geçir, hata fırlatma.
-// shortcut: sürüm/göç yok; şema değişirse eski bağlantılar null döner
+// The link comes from outside: always run it through the schema, never throw.
+// shortcut: no versioning/migration; old links return null if the schema changes
 export function decodeBuild(code: string): Build | null {
   try {
     const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
@@ -22,7 +22,7 @@ export function decodeBuild(code: string): Build | null {
   }
 }
 
-// İçe aktarma: kayıtlar ada göre birleşir. Dosyada aynı ad iki kez geçerse sonuncusu sayılır.
+// Import: records merge by name. If a name appears twice in the file the last one wins.
 export function mergeBuilds(current: Build[], incoming: Build[], overwrite: boolean) {
   const list = [...current];
   let added = 0;
@@ -41,7 +41,7 @@ export function mergeBuilds(current: Build[], incoming: Build[], overwrite: bool
   return { list, added, replaced, skipped };
 }
 
-// localStorage içeriği: bozuk tek kayıt listenin geri kalanını düşürmesin
+// localStorage content: one corrupt record must not drop the rest of the list
 export function parseSavedBuilds(raw: string | null): Build[] {
   try {
     const list = z.array(z.unknown()).parse(JSON.parse(raw ?? "[]"));

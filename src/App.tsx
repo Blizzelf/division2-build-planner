@@ -21,7 +21,7 @@ export default function App() {
     <div className="shell">
       <header className="top">
         <span className="brand">
-          {/* İşaret: altı gear yuvası, biri seçili. Oyun amblemi değil. */}
+          {/* The mark: six gear slots, one selected. Not the game's emblem. */}
           <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <rect key={i} x={(i % 3) * 8} y={Math.floor(i / 3) * 9} width="6" height="7" fill={i === 4 ? "var(--accent)" : "var(--line-strong)"} />

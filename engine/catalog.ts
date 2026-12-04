@@ -1,4 +1,4 @@
-// div2hub/game-data CSV'lerini (CC BY 4.0) modelin şekline çevirir. Dosyaları okumaz; metni alır.
+// Converts the div2hub/game-data CSVs (CC BY 4.0) into the model's shape. Reads no files; takes the text.
 import { StatKey, type Build, type GameData, type WeaponType } from "./schema";
 
 type Roll = Build["weapon"]["mods"][number];
@@ -39,7 +39,7 @@ const RENAME: Record<string, StatKey> = {
   "armor-regeneration": "armorRegen",
 };
 
-// "12%" ya da "40". Modelde karşılığı olmayan stat (DTOC, swap speed...) null döner.
+// "12%" or "40". A stat the model lacks (DTOC, swap speed...) returns null.
 export function toRoll(id: string, raw: string): Roll | null {
   const percent = raw.trim().endsWith("%");
   const value = parseFloat(raw);
@@ -50,7 +50,7 @@ export function toRoll(id: string, raw: string): Roll | null {
   return stat.success && Number.isFinite(value) ? { stat: stat.data, value } : null;
 }
 
-// "a:12%|b:5%" gibi hücreler
+// Cells like "a:12%|b:5%"
 const rolls = (cell: string) =>
   cell.split("|").flatMap((part) => {
     const i = part.lastIndexOf(":");
@@ -73,27 +73,27 @@ const TYPES: [WeaponType, string][] = [
 
 const MOD_SLOTS = ["optics", "magazine", "muzzle", "underbarrel"] as const;
 
-// weapon_mods.csv'deki seçilebilir mod'lar; uyumluluğu N/A olanlar sadece named/exotic'e sabit takılı
+// Selectable mods in weapon_mods.csv; those with N/A compatibility are fixed to named/exotic weapons only
 export const readWeaponMods = (csv: string) =>
   parseCsv(csv)
     .filter((r) => r.compatibility !== "N/A")
     .map((r) => ({ name: r.name, category: r.category, compatibility: r.compatibility.split("|"), stats: rolls(r.stats) }));
 
-// Silahın seçilebilir 3. attribute'u (attributes.csv, weapon-minor), üst değerinde
+// The weapon's selectable 3rd attribute (attributes.csv, weapon-minor), at max value
 export const readWeaponAttributes = (csv: string) =>
   parseCsv(csv).flatMap((r) => {
     const roll = r.compatibility.split("|").includes("weapon-minor") && toRoll(r.stat_id, r.range_max);
     return roll ? [roll] : [];
   });
 
-// csv: attributes, weapon_mods ve TYPES'taki dosya adları → dosya metni
+// csv: attributes, weapon_mods and the file names in TYPES → file text
 export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
   const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
   const mods = new Map(parseCsv(csv.weapon_mods).map((r) => [r.name, r]));
   return TYPES.flatMap(([type, file]) =>
-    // Hasarı 0 olan (Cooler, su tabancası) DPS planlamasına girmez
+    // Zero-damage weapons (Cooler, a water gun) stay out of DPS planning
     parseCsv(csv[file]).filter((r) => Number(r.base_damage) > 0).map((r): CatalogWeapon => {
-      // Sabit core'lar üst değerinde (expertise'siz); seçilebilir 3. attribute ve seçilebilir mod'lar boş gelir
+      // Fixed cores at max value (no expertise); the selectable 3rd attribute and selectable mods come empty
       const coreAttrs = ["core_1", "core_2", "core_3"].flatMap((c) => {
         const a = attrs.get(fixed(r[c]));
         const roll = a && toRoll(a.stat_id, a.range_max);
@@ -122,14 +122,14 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
           mods: fixedMods,
           modSlots,
           ...(talent && { talent }),
-          note: "div2hub/game-data kataloğundan (web, oyundan doğrulanmadı). Core'lar üst değerinde; seçilebilir mod'lar ve 3. attribute listeden seçilir.",
+          note: "From the div2hub/game-data catalog (web, not verified in game). Cores are at max value; selectable mods and the 3rd attribute are picked from the list.",
         },
       };
     }),
   );
 }
 
-// 4 parça yeteneği sadece adıyla gelir; stacking gibi hesaplanan etkiler elle yazılır (data/y8/game.json)
+// The 4-piece talent comes by name only; computed effects such as stacking are hand-written (data/y8/game.json)
 export function readGearSets(csv: string): BonusSet[] {
   return parseCsv(csv).map((r) => ({
     id: slug(r.name),
@@ -145,14 +145,14 @@ export function readGearSets(csv: string): BonusSet[] {
   }));
 }
 
-// Yetenek adı → oyundaki İngilizce metni (gear_talents.csv)
+// Talent name → its in-game English text (gear_talents.csv)
 export const readTalents = (csv: string): Record<string, string> =>
   Object.fromEntries(parseCsv(csv).map((r) => [r.name, r.description]));
 
 type Spec = NonNullable<GameData["specializations"]>[number];
 
-// trees: ağaç kimliği (dosya adı) → CSV. Sadece "Increases <Stat> by N%" cümleleri stat'a çevrilir;
-// koşullu cümleler ("... with Rifles") ve modelde olmayan stat'lar sadece metin kalır.
+// trees: tree id (file name) → CSV. Only "Increases <Stat> by N%" sentences become stats;
+// conditional sentences ("... with Rifles") and stats the model lacks stay text only.
 export function readSpecializations(trees: Record<string, string>, talentsCsv: string, statsCsv: string): Spec[] {
   const text = readTalents(talentsCsv);
   const statId = new Map(parseCsv(statsCsv).map((r) => [r.name.toLowerCase(), r.id]));
@@ -180,8 +180,8 @@ export function readSpecializations(trees: Record<string, string>, talentsCsv: s
   });
 }
 
-// Katalog ile wiki marka adları biraz farklı yazılıyor ("Golan Gear Ltd" / "Golan Gear", "Ceska" / "Česká").
-// Aksan ve noktalama atılır, biri ötekinin başıysa aynı marka sayılır.
+// The catalog and the wiki spell brand names slightly differently ("Golan Gear Ltd" / "Golan Gear", "Ceska" / "Česká").
+// Accents and punctuation are dropped; if one is a prefix of the other they count as the same brand.
 const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
 export function brandId(name: string, game: GameData): string | undefined {
   const n = norm(name);
@@ -202,11 +202,11 @@ const SLOTS: [GearItem["slot"], string][] = [
 ];
 const CORE_TYPES = new Set<string>(["weaponDamage", "armor", "skillTier"]);
 
-// csv: attributes, brand_sets, gear_sets ve SLOTS'taki dosya adları. game: marka ve set kimlikleri için (withCatalogSets sonrası)
+// csv: attributes, brand_sets, gear_sets and the file names in SLOTS. game: for brand and set ids (after withCatalogSets)
 export function readGear(csv: Record<string, string>, game: GameData): GearItem[] {
   const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
   const defaultCore = new Map([...parseCsv(csv.brand_sets), ...parseCsv(csv.gear_sets)].map((r) => [r.name, r.default_core_stat_id]));
-  // "fixed:<attribute-id>" ya da "fixed:<attribute-id>:<değer>"; değer yoksa üst sınır
+  // "fixed:<attribute-id>" or "fixed:<attribute-id>:<value>"; no value means the max
   const fixedRoll = (cell: string) => {
     const [id, value] = fixed(cell).split(":");
     const a = attrs.get(id);
@@ -221,7 +221,7 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
       const setName = r.gear_set === "N/A" ? "" : r.gear_set;
       const brand = brandName && brandId(brandName, game);
       const gearSet = setName && game.gearSets.find((s) => s.name === setName)?.id;
-      // Seçilebilir core, markanın/setin varsayılan core'u olur, üst değerinde
+      // A selectable core becomes the brand's/set's default core, at max value
       const core = ["core_1", "core_2", "core_3"].flatMap((c) => {
         if (r[c].startsWith("fixed:")) return coreOf(fixedRoll(r[c]));
         if (!r[c].startsWith("type:")) return [];
@@ -249,21 +249,21 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
   );
 }
 
-// Gear'ın seçilebilir attribute'ları (attributes.csv, gear-minor), üst değerinde; category offensive/defensive/skill
+// Gear's selectable attributes (attributes.csv, gear-minor), at max value; category offensive/defensive/skill
 export const readGearAttributes = (csv: string) =>
   parseCsv(csv).flatMap((r) => {
     const roll = r.compatibility.split("|").includes("gear-minor") && toRoll(r.stat_id, r.range_max);
     return roll ? [{ category: r.category, roll }] : [];
   });
 
-// gear_mods.csv: her mod üst değerinde; category offensive/defensive/skill
+// gear_mods.csv: every mod at max value; category offensive/defensive/skill
 export const readGearMods = (csv: string) =>
   parseCsv(csv).flatMap((r) => {
     const roll = toRoll(r.stat_id, r.range_max);
     return roll ? [{ category: r.category, roll }] : [];
   });
 
-// Elle yazılmış set kalır; aynı isimli katalog seti eklenmez
+// A hand-written set stays; the catalog set of the same name is not added
 export function withCatalogSets(game: GameData, sets: BonusSet[]): GameData {
   const have = new Set(game.gearSets.map((s) => s.name));
   return { ...game, gearSets: [...game.gearSets, ...sets.filter((s) => !have.has(s.name))] };

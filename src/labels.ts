@@ -4,7 +4,7 @@ import type { Key } from "./i18n";
 export type Gear = Build["gear"][number];
 export type Roll = Gear["attributes"][number];
 
-// Oyundaki İngilizce adlar: stat ekranıyla birebir karşılaştırılabilsin. İki dilde de aynı.
+// The game's English names, so they compare one to one with the stat screen. Same in both languages.
 export const LABEL: Record<StatKey, string> = {
   weaponDamage: "Weapon Damage",
   armor: "Armor",
@@ -57,7 +57,7 @@ export const LABEL: Record<StatKey, string> = {
   skillEfficiency: "Skill Efficiency",
   repairSkills: "Repair Skills",
 };
-// Kısa adlar: kutucuk ve öneri satırları için
+// Short names: for tiles and suggestion rows
 export const SHORT: Partial<Record<StatKey, string>> = {
   weaponDamage: "WD",
   criticalHitChance: "CHC",
@@ -93,7 +93,7 @@ export const WEAPON_SLOT = { optics: "Optics", magazine: "Magazine", muzzle: "Mu
 
 type Fmt = (n: number, digits: number) => string;
 const amount = (r: Roll, fmt: Fmt) => `${fmt(Math.abs(r.value), FLAT.has(r.stat) ? 0 : 1)}${FLAT.has(r.stat) ? "" : "%"}`;
-// "Critical Hit Damage +12,0%"
+// "Critical Hit Damage +12.0%"
 export const effect = (r: Roll, fmt: Fmt) => `${LABEL[r.stat]} ${r.value < 0 ? "−" : "+"}${amount(r, fmt)}`;
-// "CHD 12" (kısa adı yoksa tam ad)
+// "CHD 12" (full name if there is no short one)
 export const brief = (r: Roll, fmt: Fmt) => `${SHORT[r.stat] ?? LABEL[r.stat]} ${fmt(r.value, FLAT.has(r.stat) || Number.isInteger(r.value) ? 0 : 1)}`;

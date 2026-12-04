@@ -5,7 +5,7 @@ import { LABEL, SLOT_KEYS, brief } from "./labels";
 import { game, useApp } from "./state";
 import { Delta } from "./ui";
 
-// Recal'da denenecek adaylar: kataloğun saldırı attribute'ları, üst değerinde
+// Candidates to try in recal: the catalog's offensive attributes, at their top value
 const OFFENSIVE = catalogGearAttributes.filter((a) => a.category === "offensive").map((a) => a.roll);
 
 function Line({ label, value, diff, digits, lowerIsBetter }: { label: string; value: number; diff: number; digits: number; lowerIsBetter?: boolean }) {

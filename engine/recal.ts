@@ -4,7 +4,7 @@ import type { Build, GameData } from "./schema";
 type Gear = Build["gear"][number];
 type Roll = Gear["attributes"][number];
 
-// gain: şimdiki DPS'e göre yüzde
+// gain: percent relative to current DPS
 export interface RecalSuggestion {
   slot: Gear["slot"];
   index: number;
@@ -14,11 +14,11 @@ export interface RecalSuggestion {
   gain: number;
 }
 
-// Prototype (Y8: yerine Schematics var) ve exotic parçalar recal edilemez. Kaynak web, oyundan doğrulanmadı.
+// Prototype (Y8: Schematics instead) and exotic pieces cannot be recalibrated. Source is the web, not verified in game.
 export const recalEligible = (g: Gear) => g.rarity === "highEnd" || g.rarity === "named" || g.rarity === "gearSet";
 
-// Parça başına tek recal yuvası: işaretli attribute varsa yalnız o, yoksa sabit olmayanların her biri denenir.
-// Core ve talent recal'ı önerilmez (şemada karşılığı yok).
+// One recalibration slot per piece: if an attribute is marked only that one is tried, otherwise each non-fixed one.
+// Core and talent recalibration is not suggested (the schema has no field for it).
 // catalog: builds saved before Roll.fixed existed carry no flag; a stat the catalog piece of the same name fixes counts as fixed.
 export function recalSuggestions(build: Build, game: GameData, candidates: Roll[], limit = 3, catalog: Gear[] = []): RecalSuggestion[] {
   const now = dps(build, game).dps;
@@ -31,14 +31,14 @@ export function recalSuggestions(build: Build, game: GameData, candidates: Roll[
     const indexes = marked >= 0 ? [marked] : g.attributes.flatMap((a, i) => (fixed(a) ? [] : [i]));
     for (const index of indexes)
       for (const c of candidates) {
-        // Aynı stat parçada iki kez olamaz (değiştirilen attribute'un kendisi dahil)
+        // The same stat cannot be on a piece twice (including the attribute being replaced)
         if (g.attributes.some((a) => a.stat === c.stat)) continue;
         const trial = structuredClone(build);
         const to: Roll = { stat: c.stat, value: c.value, recalibrated: true };
         trial.gear[gi].attributes[index] = to;
         const d = dps(trial, game).dps;
         const gain = (d / now - 1) * 100;
-        // 0,05'in altı bir ondalıkla "+%0,0" görünür; öneri sayılmaz
+        // Below 0.05 shows as "+0.0%" at one decimal; not counted as a suggestion
         if (gain >= 0.05) out.push({ slot: g.slot, index, from: g.attributes[index], to, dps: d, gain });
       }
   });

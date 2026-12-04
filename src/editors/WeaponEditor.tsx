@@ -70,7 +70,7 @@ export function WeaponEditor() {
               }
             >
               <option value="">{t("weapon.noAttr")}</option>
-              {/* named silahın sabit attribute'u listede olmayabilir */}
+              {/* a named weapon's fixed attribute may not be in the list */}
               {w.attribute && !catalogWeaponAttributes.some((a) => a.stat === w.attribute!.stat) && (
                 <option value={w.attribute.stat}>{LABEL[w.attribute.stat]}</option>
               )}

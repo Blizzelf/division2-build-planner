@@ -73,7 +73,7 @@ Short answer: good for comparing two builds **against each other**, not for abso
 - The recalibration rules (Prototype and Exotic pieces cannot be recalibrated, one slot per piece) come from Ubisoft's help page and patch notes and are not verified in game. Prototype Schematics are not modeled.
 - Game values are from December 2026 (Year 8) and change with patches.
 
-What is verified, what is estimated and what the model leaves out is listed in section 3 of [PLAN.md](PLAN.md) (in Turkish).
+What is verified, what is estimated and what the model leaves out is listed in section 3 of [PLAN.md](PLAN.md).
 
 ## Scope
 

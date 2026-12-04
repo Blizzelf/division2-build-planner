@@ -1,5 +1,5 @@
-// div2hub/game-data CSV'lerini sabit bir commit'ten data/div2hub/ altına olduğu gibi kopyalar.
-// Güncellemek için COMMIT'i değiştir, `npm run data:sync` çalıştır, testleri koştur.
+// Copies the div2hub/game-data CSVs from a pinned commit into data/div2hub/ as they are.
+// To update, change COMMIT, run `npm run data:sync`, run the tests.
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 

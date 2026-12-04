@@ -24,7 +24,7 @@ An installable (PWA) desktop web app that adds up stats from gear, weapon, mods 
 
 ## Rules
 
-- The repository is in English: README, commit messages, new documents, new code comments and new test names. Older documents (PLAN.md, `docs/superpowers/`) and older comments are still in Turkish until they are translated.
+- The repository is in English: README, documents, commit messages, code comments and test names. The only Turkish text is the `tr` dictionary in `src/i18n.ts` and the test data that exercises it.
 - The app starts in English; Turkish is a choice in Settings. No plain text in components: every UI string is added to both the `en` and `tr` dictionaries in `src/i18n.ts` (a missing key does not compile). Stat, item, brand, set and talent names and game texts stay in the game's English in both languages, so they can be compared with the stat screen. Numbers are formatted per language with `useApp().fmt` (`en-US` / `tr-TR`).
 - Text that the app shows from data (`note`, `source` in the build file) is written in English.
 - An engine change starts with a test: write the test, see it fail, then write the code.
