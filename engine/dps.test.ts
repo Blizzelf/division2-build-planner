@@ -253,3 +253,24 @@ describe("talents", () => {
     expect(aggregate(withTalent("In Sync", 100), game).totals).toEqual(aggregate(plain, game).totals);
   });
 });
+
+describe("talents at the edges", () => {
+  it("an empty magazine gives 0 DPS, not NaN", () => {
+    const b = structuredClone(sample);
+    noAugments(b);
+    b.weapon.magSize = 0;
+    b.weapon.mods = b.weapon.mods.filter((m) => m.stat !== "magazineSize");
+    b.weapon.modSlots?.forEach((s) => s.mod && (s.mod.stats = s.mod.stats.filter((m) => m.stat !== "magazineSize")));
+    b.assumptions.talentUptime = {};
+    const r = dps(b, catalogGame);
+    expect(r.magazine).toBe(0);
+    expect(r.dps).toBe(0);
+    expect(r.talents.every((x) => x.effect === 0)).toBe(true);
+  });
+
+  it("a talent adds nothing, not NaN, when DPS is 0", () => {
+    const b = structuredClone(sample);
+    b.assumptions = { ...b.assumptions, accuracy: 0 };
+    expect(dps(b, catalogGame).talents).toEqual([{ name: "Kill Confirmed", effect: 0 }]);
+  });
+});

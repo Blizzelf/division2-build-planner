@@ -42,6 +42,7 @@ export function AssumptionsEditor() {
             ))}
           </div>
           <p className="hint">{t("assume.uptimeHint")}</p>
+          {uptimes.flatMap((u) => (u.note ? [<p key={u.talent} className="hint" lang="en">{u.talent}: {u.note}</p>] : []))}
         </>
       )}
     </section>

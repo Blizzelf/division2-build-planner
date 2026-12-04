@@ -71,7 +71,9 @@ function core(build: Build, game: GameData, skip?: string) {
   const rpsBottom = halves ? rps * (1 + halves.bottom.rateOfFire / 100) : rps;
   const firingSec = magazine / 2 / rpsTop + magazine / 2 / rpsBottom;
   const cycleSec = firingSec + s.weapon.reloadSec;
-  const meanRps = magazine / firingSec;
+  // An empty magazine fires nothing; keep the plain fire rate so nothing divides by zero
+  const meanRps = firingSec > 0 ? magazine / firingSec : rps;
+  const perCycleSec = (n: number) => (cycleSec > 0 ? n / cycleSec : 0);
 
   // Stacking set bonus: the first set that meets its piece threshold. The set chest/backpack overrides the values.
   let perStack = 0;
@@ -100,7 +102,7 @@ function core(build: Build, game: GameData, skip?: string) {
       else amplified *= 1 + (e.value * up(name, e.uptime)) / 100;
     } else if (e.kind === "critStacks") {
       // each stack lasts e.seconds, so the average count is the critical hits landed in that window
-      twd += e.perStack * Math.min(e.maxStacks, ((magazine * acc * chc) / cycleSec) * e.seconds);
+      twd += e.perStack * Math.min(e.maxStacks, perCycleSec(magazine * acc * chc) * e.seconds);
     } else if (e.kind === "hitStacks") {
       const avg = simulateStacks({ rps: meanRps, magazine, reloadSec: s.weapon.reloadSec, accuracy: acc, maxStacks: e.maxStacks, decay: [{ upTo: e.maxStacks, perSec: e.decayPerSec }] });
       amplified *= 1 + (e.perStack * avg * up(name, e.uptime)) / 100;
@@ -121,7 +123,7 @@ function core(build: Build, game: GameData, skip?: string) {
   const bulletDamage = halves ? (bullet(halves.top.weaponDamage, 0) + bullet(0, halves.bottom.totalWeaponDamage)) / 2 : bullet(0, 0);
 
   return {
-    dps: (bulletDamage * acc * magazine) / cycleSec,
+    dps: perCycleSec(bulletDamage * acc * magazine),
     bulletDamage,
     avgStacks,
     maxStacks,
@@ -136,5 +138,11 @@ export function dps(build: Build, game: GameData) {
   const r = core(build, game);
   const { modeled, ...rest } = r;
   // What each talent adds: DPS with it over DPS without it
-  return { ...rest, talents: modeled.map((name) => ({ name, effect: r.dps / core(build, game, name).dps - 1 })) };
+  return {
+    ...rest,
+    talents: modeled.map((name) => {
+      const without = core(build, game, name).dps;
+      return { name, effect: without > 0 ? r.dps / without - 1 : 0 };
+    }),
+  };
 }
