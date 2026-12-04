@@ -100,6 +100,10 @@ describe("bonus armor talents", () => {
     expect(withTalent("Protector", (b) => void (b.skills = [{ name: "Crusader Shield" }])).bonusArmor).toBeCloseTo(plain.armor * 0.05 * 0.5, 3);
   });
 
+  it("Protector gives nothing with a shield that is locked (a Striker Shield without its Firewall node)", () => {
+    expect(withTalent("Protector", (b) => void ((b.skills = [{ name: "Striker Shield" }]), (b.specialization = { id: "firewall", tiers: {} }))).bonusArmor).toBe(0);
+  });
+
   it("the sample build has none: its score stays", () => {
     expect(plain.bonusArmor).toBe(0);
     expect(plain.score).toBeCloseTo((plain.armor + plain.health) / (0.5 * 0.64 + 0.5), 3);

@@ -1,4 +1,5 @@
 import type { Build, GameData, TalentEffect } from "./schema";
+import { survival } from "./survival";
 import { aggregate, TYPE_DAMAGE } from "./stats";
 import { activeTalents, specTalents } from "./talents";
 
@@ -99,13 +100,15 @@ function core(build: Build, game: GameData, skip?: string) {
     break;
   }
 
+  // A buff that needs bonus armor counts only while a talent gives it; asked only when such a buff is on
+  const bonusArmor = talents.some(({ e }) => e.kind === "buff" && e.withBonusArmor) && survival(build, game).bonusSources.length > 0;
   const chc = Math.min(t("criticalHitChance"), (game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100) / 100);
   // Talent buckets (community model, PLAN 2.4.3): weapon damage pool, total weapon damage, amplified
   let wd = 0;
   let twd = perStack * avgStacks;
   let amplified = 1;
   for (const { name, e } of talents) {
-    if (e.kind === "buff") {
+    if (e.kind === "buff" && (!e.withBonusArmor || bonusArmor)) {
       if (e.bucket === "weaponDamage") wd += e.value * up(name, e.uptime);
       else if (e.bucket === "totalWeaponDamage") twd += e.value * up(name, e.uptime);
       else amplified *= 1 + (e.value * up(name, e.uptime)) / 100;
@@ -139,7 +142,8 @@ function core(build: Build, game: GameData, skip?: string) {
     perStack,
     magazine,
     cycleSec,
-    modeled: [...new Set(talents.map((x) => x.name))],
+    // a talent that only gives bonus armor changes toughness, not damage
+    modeled: [...new Set(talents.filter((x) => x.e.kind !== "bonusArmor").map((x) => x.name))],
   };
 }
 

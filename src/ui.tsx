@@ -1,7 +1,7 @@
 import { catalogTalents } from "../engine/div2hub";
 import { StatKey } from "../engine/schema";
 import { LABEL, type Roll } from "./labels";
-import { countedTalents } from "../engine/talents";
+import { countedTalents, toughnessOnly } from "../engine/talents";
 import { game, useApp } from "./state";
 
 export const pct = (v: number) => Math.min(100, Math.max(0, v));
@@ -10,6 +10,8 @@ export const pct = (v: number) => Math.min(100, Math.max(0, v));
 // The engine's calculated talents, for the "counts toward DPS" tag
 const counted = countedTalents(game);
 export const isCounted = (name: string) => counted.has(name);
+// The tag's dictionary key for a gear or weapon talent
+export const talentTag = (name: string) => (!counted.has(name) ? "talent.notCounted" : toughnessOnly(name, game) ? "talent.inToughness" : "talent.inDps");
 
 export function Talent({ name, note }: { name: string; note?: string }) {
   const text = catalogTalents[name];

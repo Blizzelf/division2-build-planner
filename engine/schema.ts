@@ -196,7 +196,8 @@ const BonusSet = z.object({
 // weaponDamage joins the additive WD pool, totalWeaponDamage the Striker stack multiplier, amplified is its own multiplier.
 // uptime: default percent of the time the condition holds (an assumption, not a game value)
 export const TalentEffect = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct }),
+  // withBonusArmor: only while another talent gives bonus armor (Intimidate)
+  z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct, withBonusArmor: z.boolean().optional() }),
   // stacks gained per critical hit, each lasting `seconds`; total weapon damage
   z.object({ kind: z.literal("critStacks"), perStack: z.number(), maxStacks: z.number(), seconds: z.number() }),
   // stacks gained per hit while the condition holds, losing decayPerSec; amplified
@@ -210,8 +211,9 @@ export const TalentEffect = z.discriminatedUnion("kind", [
   // a stat added while the condition holds; values[i] is tier i+1 of a specialization node, the last one where there is no tier
   // weaponTypes: only with these weapon types. uptime: missing means always on
   z.object({ kind: z.literal("stat"), stat: StatKey, values: z.array(z.number()).min(1), uptime: Pct.optional(), weaponTypes: z.array(WeaponType).optional() }),
-  // bonus armor as a percent of Total Armor, added to the pool the sudden hits empty. withShield: only while a shield is out
-  z.object({ kind: z.literal("bonusArmor"), value: z.number(), uptime: Pct, withShield: z.boolean().optional() }),
+  // bonus armor as a percent of Total Armor, added to the pool the sudden hits empty. withShield: only while a shield is out.
+  // repair: armor refilled, not bonus armor (Unbreakable): it adds to the pool the same way but turns on no withBonusArmor buff
+  z.object({ kind: z.literal("bonusArmor"), value: z.number(), uptime: Pct, withShield: z.boolean().optional(), repair: z.boolean().optional() }),
 ]);
 export type TalentEffect = z.infer<typeof TalentEffect>;
 

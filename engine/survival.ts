@@ -40,11 +40,15 @@ export function survival(build: Build, game: GameData) {
   const shield = shields.sort((a, b) => b.health - a.health)[0];
 
   // shortcut: bonus armor joins the pool like armor, at value × uptime; how the game layers it is not verified
-  const bonusArmor = activeTalents(build, game).reduce((sum, name) => {
-    const up = (fallback: number) => (build.assumptions.talentUptime?.[name] ?? fallback) / 100;
-    const effects = game.talentEffects?.find((x) => x.talent === name)?.effects ?? [];
-    return sum + effects.reduce((n, e) => n + (e.kind === "bonusArmor" && (!e.withShield || shield) ? armor * (e.value / 100) * up(e.uptime) : 0), 0);
-  }, 0);
+  // bonusSources: talents that give bonus armor now (a repair is not one), for buffs that need it (Intimidate)
+  let bonusArmor = 0;
+  const bonusSources: string[] = [];
+  for (const name of activeTalents(build, game))
+    for (const e of game.talentEffects?.find((x) => x.talent === name)?.effects ?? []) {
+      if (e.kind !== "bonusArmor" || (e.withShield && !shield)) continue;
+      bonusArmor += armor * (e.value / 100) * ((build.assumptions.talentUptime?.[name] ?? e.uptime) / 100);
+      if (!e.repair) bonusSources.push(name);
+    }
   const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
   const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
   const score = (armor + bonusArmor + health) / factor;
@@ -52,5 +56,5 @@ export function survival(build: Build, game: GameData) {
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
   const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
   const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
-  return { armor, bonusArmor, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  return { armor, bonusArmor, bonusSources, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

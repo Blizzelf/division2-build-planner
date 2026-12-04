@@ -37,6 +37,12 @@ export function countedTalents(game: GameData): Set<string> {
   ]);
 }
 
+// A counted talent that changes only toughness, not DPS (bonus armor)
+export function toughnessOnly(name: string, game: GameData) {
+  const effects = game.talentEffects?.find((t) => t.talent === name)?.effects ?? [];
+  return effects.length > 0 && effects.every((e) => e.kind === "bonusArmor");
+}
+
 // The build's conditional talents and the uptime in use (the build's own, else the default)
 export function talentUptimes(build: Build, game: GameData): { talent: string; uptime: number; note?: string }[] {
   return activeTalents(build, game).flatMap((name) => {

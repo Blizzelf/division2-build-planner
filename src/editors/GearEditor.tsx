@@ -2,7 +2,7 @@ import { catalogGear, catalogGearMods } from "../../engine/div2hub";
 import { AugmentId } from "../../engine/schema";
 import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, type Gear } from "../labels";
 import { game, useApp } from "../state";
-import { Num, RollRow, Talent, isCounted } from "../ui";
+import { Num, RollRow, Talent, talentTag } from "../ui";
 
 // Picking replaces the piece in the slot with the catalog one; expertise and augment are reset
 function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: string; onPick: (g: Gear) => void }) {
@@ -53,7 +53,7 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
         </span>
         <h2>{g.name}</h2>
       </header>
-      {g.talent && <Talent name={g.talent} note={t(isCounted(g.talent) ? "talent.inDps" : "talent.notCounted")} />}
+      {g.talent && <Talent name={g.talent} note={t(talentTag(g.talent))} />}
       <GearPicker slot={slot} slotName={slotName} onPick={pick} />
       <select
         aria-label={t("gear.setAria", { slot: slotName })}

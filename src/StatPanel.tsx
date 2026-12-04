@@ -77,6 +77,7 @@ export function StatPanel() {
         <Line label={t("row.magazine")} value={nowDps.magazine} diff={nowDps.magazine - ref.d.magazine} digits={1} />
         <Line label={t("row.reload")} value={now.weapon.reloadSec} diff={now.weapon.reloadSec - ref.s.weapon.reloadSec} digits={2} lowerIsBetter />
         <Line label={t("row.armor")} value={sv.armor} diff={sv.armor - rsv.armor} digits={0} />
+        {(sv.bonusArmor > 0 || rsv.bonusArmor > 0) && <Line label={t("row.bonusArmor")} value={sv.bonusArmor} diff={sv.bonusArmor - rsv.bonusArmor} digits={0} />}
         <Line label={t("row.health")} value={sv.health} diff={sv.health - rsv.health} digits={0} />
         {sv.shield && <Line label={t("row.shield")} value={sv.shield.health} diff={sv.shield.health - (rsv.shield?.health ?? 0)} digits={0} />}
         <Line label={t("row.toughness")} value={sv.scoreWithShield} diff={sv.scoreWithShield - rsv.scoreWithShield} digits={0} />

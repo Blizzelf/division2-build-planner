@@ -187,8 +187,27 @@ describe("talents", () => {
       return dps(b, game).dps;
     };
     expect(dps(withTalent("Vicious Cycle"), game).dps).toBeCloseTo(pool(22.5), 3);
-    expect(dps(withTalent("Intimidate", 100), game).dps).toBeCloseTo(pool(36), 3);
     expect(ratio(withTalent("Septic Shock"))).toBeCloseTo(1.1, 6);
+  });
+
+  it("Intimidate counts only with bonus armor from another talent; Unbreakable's repair and a Protector without a shield give none", () => {
+    const on = (b: Build, backpack: string, wd = 0) => {
+      const x = structuredClone(b);
+      x.gear.find((g) => g.slot === "backpack")!.talent = backpack;
+      if (wd) x.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: wd }] });
+      return dps(x, game).dps;
+    };
+    const intimidate = withTalent("Intimidate", 100);
+    expect(on(intimidate, "Adrenaline Rush")).toBeCloseTo(on(plain, "Adrenaline Rush", 36), 3);
+    expect(on(intimidate, "Unbreakable")).toBeCloseTo(on(plain, "Unbreakable"), 6);
+    expect(on(intimidate, "Protector")).toBeCloseTo(on(plain, "Protector"), 6);
+    expect(on({ ...intimidate, skills: [{ name: "Crusader Shield" }] }, "Protector")).toBeCloseTo(on({ ...plain, skills: [{ name: "Crusader Shield" }] }, "Protector", 36), 3);
+  });
+
+  it("the per-talent breakdown lists only talents that change damage", () => {
+    const b = structuredClone(withTalent("Intimidate", 100));
+    b.gear.find((g) => g.slot === "backpack")!.talent = "Adrenaline Rush";
+    expect(dps(b, game).talents.map((x) => x.name)).toEqual(["Intimidate"]);
   });
 
   it("an amplified buff counts by its default uptime: Weakest Link 30% × 50%", () => {

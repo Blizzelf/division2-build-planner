@@ -3,7 +3,7 @@ import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import { catalogGame } from "./div2hub";
 import { Build, GameData } from "./schema";
-import { activeTalents, countedTalents, specTalents, talentUptimes } from "./talents";
+import { activeTalents, countedTalents, specTalents, talentUptimes, toughnessOnly } from "./talents";
 
 const game = GameData.parse(gameJson);
 const base = Build.parse(buildJson);
@@ -30,6 +30,10 @@ describe("talent effect data", () => {
       "Adrenaline Rush": "library",
       Protector: "library",
       Unbreakable: "library",
+      "Perfect Intimidate": "div2hub",
+      "Perfect Adrenaline Rush": "div2hub",
+      "Perfect Protector": "div2hub",
+      "Perfect Unbreakable": "div2hub",
     });
   });
 
@@ -44,12 +48,18 @@ describe("talent effect data", () => {
   it("holds batch 2: full stacks times the stack value, uptime estimated", () => {
     // Vicious Cycle 30 x 1.5, Intimidate 9 x 4, Septic Shock 9 stacks: +20% damage taken
     expect(effects("Vicious Cycle")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 45, uptime: 50 }]);
-    expect(effects("Intimidate")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 36, uptime: 50 }]);
+    // Intimidate needs bonus armor from another talent
+    expect(effects("Intimidate")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 36, uptime: 50, withBonusArmor: true }]);
+    expect(effects("Perfect Intimidate")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 40, uptime: 50, withBonusArmor: true }]);
     expect(effects("Septic Shock")?.effects).toEqual([{ kind: "buff", bucket: "amplified", value: 20, uptime: 50 }]);
     // Adrenaline Rush 3 x 20; Protector only while a shield is out; Unbreakable one 95% refill per fight
     expect(effects("Adrenaline Rush")?.effects).toEqual([{ kind: "bonusArmor", value: 60, uptime: 50 }]);
     expect(effects("Protector")?.effects).toEqual([{ kind: "bonusArmor", value: 5, uptime: 50, withShield: true }]);
-    expect(effects("Unbreakable")?.effects).toEqual([{ kind: "bonusArmor", value: 95, uptime: 100 }]);
+    // Unbreakable repairs armor: it is no bonus armor for Intimidate
+    expect(effects("Unbreakable")?.effects).toEqual([{ kind: "bonusArmor", value: 95, uptime: 100, repair: true }]);
+    expect(effects("Perfect Unbreakable")?.effects).toEqual([{ kind: "bonusArmor", value: 100, uptime: 100, repair: true }]);
+    expect(effects("Perfect Adrenaline Rush")?.effects).toEqual([{ kind: "bonusArmor", value: 69, uptime: 50 }]);
+    expect(effects("Perfect Protector")?.effects).toEqual([{ kind: "bonusArmor", value: 25, uptime: 50, withShield: true }]);
     // the catalog already gives Bullet King a 1000 magazine and no reload
     expect(effects("Bullet Hell")?.effects).toEqual([]);
   });
@@ -122,6 +132,13 @@ describe("countedTalents", () => {
     for (const n of ["Obliterate", "Kill Confirmed", "Striker's Gamble", "Press the Advantage", "Risk Management"]) expect(counted.has(n)).toBe(true);
     for (const n of ["Vicious Cycle", "Intimidate", "Septic Shock", "Bullet Hell", "Adrenaline Rush", "Protector", "Unbreakable"]) expect(counted.has(n), n).toBe(true);
     expect(counted.has("Actum Est")).toBe(false);
+  });
+
+  it("tells toughness talents apart from damage talents", () => {
+    expect(toughnessOnly("Adrenaline Rush", catalogGame)).toBe(true);
+    expect(toughnessOnly("Unbreakable", catalogGame)).toBe(true);
+    expect(toughnessOnly("Intimidate", catalogGame)).toBe(false);
+    expect(toughnessOnly("Actum Est", catalogGame)).toBe(false);
   });
 });
 
