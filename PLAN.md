@@ -45,7 +45,7 @@ From the Stats tab in the gameplay video (3 December 2026). The golden test foll
 | Health Damage | 21.0% | St. Elmo |
 | Reload Time / Reload Speed Bonus | 1.4 s / 60.0% | Insulated Grip, Striker 2-piece, watch |
 | Accuracy / Stability / Weapon Handling | 47.0% / 35.0% / 25.0% | |
-| Armor / Health | 1.1M / 395.0k | |
+| Armor / Health | 1.1M / 395.0k | Calculated 1,084,369 / 394,953 (3.2); gloves and backpack expertise 10, Entropy Lv1 5% |
 
 The old screen from the first write-up: WD 129,540, CHC 70.6%, CHD 169.7%, HSD 83.2%, Armor/Health 893.6k / 335.3k.
 
@@ -209,6 +209,8 @@ All of them can be edited from the interface. When the real value arrives it wil
 | Can Prototype pieces be recalibrated | no (the suggestion engine skips them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
 | Paradox percentage (Lv1) | 1.5% per piece | Forum scrap |
 | Risk Management stack value | 0.9% | Same as div2hub gear_talents.csv (0.65 → 0.9) |
+| Armor and Health | Armor = (Σ slot base armor × (1 + expertise/100) + armor cores) × (1 + Total Armor %/100); Health = (270,000 + Health incl. 30 × SHD level + Entropy % × Armor) × (1 + Total Health %/100) | Slot base armor at level 40 (mask 80,297, chest 157,961, backpack 130,844, holster 111,889, kneepads 98,726, gloves 80,297) from the fandom Gear page and reddit; gloves from one source. Health matches both in-game screens to four digits (395.0k, and 335.3k without Entropy); Armor only to the screen's "1.1M". Not verified: how brand Total Armor % and +% Health bonuses combine with the watch (added together here) |
+| Effective toughness | (Armor + Health) / (elite share × (1 − Protection from Elites) + (1 − elite share)) | How many sudden hits the build takes. Protection from Elites stops at 80% (web, several sources). Elite share 50% is an estimate, editable under Assumptions. Armor regen and armor on kill do not enter it. Entropy gives no Health where augments are off |
 | Talent effects in DPS: Obliterate, Perfect Obliterate, Measured, Kill Confirmed, Weakest Link, In Sync, Heartstopper | numbers in `data/y8/game.json` → `talentEffects` | Obliterate, Measured, In Sync from the Library (in game); the others from div2hub. Damage buckets follow the community model (2.4.3). Conditional talents count as value × uptime; the uptimes (Kill Confirmed 50%, Weakest Link 50%, In Sync 50%, Heartstopper pulse 80%) are estimates and can be changed per build under Assumptions. Talents change DPS only, not the stat totals. Kill Confirmed's short red-core buff and Heartstopper's bonus armor are not counted |
 | Weapon and gear set catalog | `data/div2hub/` | Community data; not verified in game |
 | Hit rate / headshot / share going to health | 85% / 20% / 25% | Arbitrary starting point |
@@ -254,7 +256,7 @@ All of them can be edited from the interface. When the real value arrives it wil
 | Handling | Stability | 10% | 0.2 |
 | Handling | Accuracy | 10% | 0.2 |
 
-In addition, the health bonus from SHD levels above 1000: +34,830 Health.
+In addition, +34,830 Health from the SHD level: 30 per level × 1161.
 
 The four Offensive values had previously been entered from memory and came out the same; so the calibration difference did not change (CHC +25.0, CHD +76.0, HSD +41.3 are still waiting to be explained). The 12 non-offensive stats and the health bonus are only summed and shown, they do not enter DPS.
 
@@ -269,5 +271,5 @@ The four Offensive values had previously been entered from memory and came out t
 - Max roll percentage and value cap check (2.4.2)
 - The Actum Est shock round and the other weapon talents not in 3.2: their texts appear on the cards, the effect does not enter the calculation
 - Augments other than Echo, Paradox, Quantum
-- Out-of-cover damage, armor calculation (prototype expertise +30% armor is stored but not summed)
+- Out-of-cover damage; bonus armor and damage-reduction talents (Adrenaline Rush, Kill Confirmed's blue core, brand damage resistance)
 - Unsaved changes warning: the "Open" button replaces the current edits without asking

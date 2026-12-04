@@ -30,6 +30,13 @@ describe("language", () => {
     expect(fmtNumber("tr", 64.7, 1)).toBe("64,7");
   });
 
+  it("has the survival texts", () => {
+    for (const k of ["row.toughness", "assume.eliteShare", "assume.eliteHint"] as const) {
+      expect(dict.en[k]).toBeTruthy();
+      expect(dict.tr[k]).toBeTruthy();
+    }
+  });
+
   it("has the talent uptime texts", () => {
     expect(dict.en["assume.uptime"]).toContain("{name}");
     expect(dict.tr["assume.uptime"]).toContain("{name}");

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { catalogGear, catalogGearAttributes } from "../engine/div2hub";
 import { recalEligible, recalSuggestions } from "../engine/recal";
+import { survival } from "../engine/survival";
 import { LABEL, SLOT_KEYS, brief } from "./labels";
 import { game, useApp } from "./state";
 import { Delta } from "./ui";
@@ -21,7 +22,9 @@ function Line({ label, value, diff, digits, lowerIsBetter }: { label: string; va
 }
 
 export function StatPanel() {
-  const { build, edit, now, nowDps, ref, t, fmt, percent, setScreen } = useApp();
+  const { build, reference, edit, now, nowDps, ref, t, fmt, percent, setScreen } = useApp();
+  const sv = useMemo(() => survival(build, game), [build]);
+  const rsv = useMemo(() => survival(reference, game), [reference]);
   const total = (stat: "criticalHitChance" | "criticalHitDamage" | "headshotDamage", s = now) => s.totals[stat] ?? 0;
   const chc = total("criticalHitChance");
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
@@ -73,6 +76,9 @@ export function StatPanel() {
         <Line label={t("row.rpm")} value={now.weapon.rpm} diff={now.weapon.rpm - ref.s.weapon.rpm} digits={0} />
         <Line label={t("row.magazine")} value={nowDps.magazine} diff={nowDps.magazine - ref.d.magazine} digits={1} />
         <Line label={t("row.reload")} value={now.weapon.reloadSec} diff={now.weapon.reloadSec - ref.s.weapon.reloadSec} digits={2} lowerIsBetter />
+        <Line label={t("row.armor")} value={sv.armor} diff={sv.armor - rsv.armor} digits={0} />
+        <Line label={t("row.health")} value={sv.health} diff={sv.health - rsv.health} digits={0} />
+        <Line label={t("row.toughness")} value={sv.score} diff={sv.score - rsv.score} digits={0} />
       </dl>
       <button type="button" className="link" onClick={() => setScreen("compare")}>
         {t("panel.allStats")}

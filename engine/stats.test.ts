@@ -3,6 +3,7 @@ import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame as game } from "./div2hub";
 import { Build } from "./schema";
 import { activeSets, aggregate, delta } from "./stats";
+import { survival } from "./survival";
 
 // The sample build's specialization is read from the catalog tree; the golden test must hold together with the catalog
 const build = Build.parse(buildJson);
@@ -37,6 +38,21 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
   it("reload 1.4 s = 2.24 / (1 + 60%); bonus is Weapon Handling 25 + Reload Speed 35 (25 of it does not show in Breakdown)", () => {
     expect((r.totals.weaponHandling ?? 0) + (r.totals.reloadSpeed ?? 0)).toBeCloseTo(60, 5);
     expect(r.weapon.reloadSec).toBeCloseTo(1.4, 5);
+  });
+
+  // Armor 1.1M / Health 395.0k on the screen; the formulas are in PLAN.md 3.2 (Health matches to four digits)
+  it("armor 1,084,369 shows as 1.1M and health 394,953 as 395.0k", () => {
+    const r = survival(build, game);
+    expect(r.armor).toBeCloseTo(1084369, -1);
+    expect((r.armor / 1e6).toFixed(1)).toBe("1.1");
+    expect(r.health).toBeCloseTo(394953, -1);
+    expect((r.health / 1e3).toFixed(1)).toBe("395.0");
+  });
+
+  it("without Entropy the health is the old screen's 335.3k", () => {
+    const b = structuredClone(build);
+    b.gear.forEach((g) => g.augment?.id === "entropy" && delete g.augment);
+    expect((survival(b, game).health / 1e3).toFixed(1)).toBe("335.3");
   });
 
   it("warns about the wasted amount when CHC exceeds the cap", () => {

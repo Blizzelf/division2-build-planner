@@ -141,8 +141,9 @@ export const Build = z.object({
   weapon: Weapon,
   // DPS assumptions, all percent: accuracy, headshot rate, share of damage that goes to health
   // mode: an id from GameData.modes; if missing or unknown, augments count as on
+  // eliteShare: percent of incoming hits from elites (Protection from Elites applies); overrides GameData.survival's default
   // talentUptime: talent name → percent of the time a conditional talent is up; overrides GameData.talentEffects' default
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional() }),
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional() }),
   // Sources outside gear/weapon: SHD watch, specialization, calibration difference
   // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
@@ -231,6 +232,8 @@ export const GameData = z.object({
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),
   specializations: z.array(Specialization).optional(),
+  // Level 40 base armor per slot (before expertise), base health, Protection from Elites cap, default share of hits from elites
+  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), pfeCap: Pct, eliteShare: Pct }).optional(),
   talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;

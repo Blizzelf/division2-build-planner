@@ -49,7 +49,7 @@
       "gearSet": "striker",
       "core": [{ "type": "weaponDamage", "value": 20.9 }],
       "attributes": [{ "stat": "headshotDamage", "value": 14.0 }],
-      "augment": { "id": "entropy", "level": 1 },
+      "augment": { "id": "entropy", "level": 1, "value": 5 },
       "expertise": 30
     },
     {
@@ -62,7 +62,8 @@
       "attributes": [
         { "stat": "criticalHitChance", "value": 6.0, "recalibrated": true },
         { "stat": "headshotDamage", "value": 8.2 }
-      ]
+      ],
+      "expertise": 10
     },
     {
       "id": "memento",
@@ -75,7 +76,8 @@
         { "type": "skillTier", "value": 1 }
       ],
       "attributes": [],
-      "talent": "Kill Confirmed"
+      "talent": "Kill Confirmed",
+      "expertise": 10
     }
   ],
   "weapon": {

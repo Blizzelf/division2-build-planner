@@ -17,6 +17,7 @@ export function AssumptionsEditor() {
         <Field label={t("assume.accuracy")} value={a.accuracy} onChange={(v) => edit((b) => void (b.assumptions.accuracy = pct(v)))} />
         <Field label={t("assume.headshot")} value={a.headshotRate} onChange={(v) => edit((b) => void (b.assumptions.headshotRate = pct(v)))} />
         <Field label={t("assume.health")} value={a.healthShare} onChange={(v) => edit((b) => void (b.assumptions.healthShare = pct(v)))} />
+        <Field label={t("assume.eliteShare")} value={a.eliteShare ?? game.survival?.eliteShare ?? 0} onChange={(v) => edit((b) => void (b.assumptions.eliteShare = pct(v)))} />
         <label className="stack">
           <span>{t("assume.mode")}</span>
           <select value={mode.id} onChange={(e) => edit((b) => void (b.assumptions.mode = e.target.value))}>
@@ -29,6 +30,7 @@ export function AssumptionsEditor() {
         </label>
       </div>
       {!mode.augments && <p className="hint">{t("assume.augmentsOff", { mode: modeName(mode) })}</p>}
+      <p className="hint">{t("assume.eliteHint")}</p>
       {uptimes.length > 0 && (
         <>
           <div className="cols">
