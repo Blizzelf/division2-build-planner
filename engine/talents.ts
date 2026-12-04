@@ -24,10 +24,11 @@ export function activeTalents(build: Build, game: GameData): string[] {
   return [...new Set([...worn, ...sets, ...specTalents(build, game).map((x) => x.name)])];
 }
 
-// Talent names the engine calculates: talentEffects, and each gear set's stacking, chest and backpack talents
+// Gear, weapon and set talent names the engine calculates: talentEffects, and each gear set's stacking, chest and backpack talents.
+// Specialization nodes are not in it; specTalents lists those for a build.
 export function countedTalents(game: GameData): Set<string> {
   return new Set([
-    ...(game.talentEffects ?? []).map((t) => t.talent),
+    ...(game.talentEffects ?? []).map((t) => t.talent).filter((n) => !isSpecName(n, game)),
     ...game.gearSets.flatMap((s) => [
       ...s.bonuses.flatMap((b) => (b.stacking && b.talent ? [b.talent] : [])),
       ...(s.chestTalent ? [s.chestTalent.name] : []),

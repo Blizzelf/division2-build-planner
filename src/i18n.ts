@@ -177,7 +177,7 @@ const tr = {
   "spec.tier": "Kademe {tier} ({points} puan)",
   "spec.needs": "Oyunda önce {parent} alınmalı.",
   "spec.hint":
-    'Sadece "Increases … by N%" ve "+N …" kademeleri stat\'a eklenir; "DPS\'e giriyor" etiketli düğümler süre payıyla hesaplanır, diğerleri metin olarak durur. Kalibrasyon satırına specialization\'dan gelen bir değer koyduysan oradan düş.',
+    'Sadece "Increases … by N%" ve "+N …" kademeleri stat\'a eklenir; "DPS\'e giriyor" etiketli düğümler yetenek olarak hesaplanır, diğerleri metin olarak durur. Kalibrasyon satırına specialization\'dan gelen bir değer koyduysan oradan düş.',
 
   "sources.title": "Gear ve silah dışı kaynaklar",
   "sources.hint": "SHD Watch gibi kaynakları buraya oyundaki değerleriyle ekle. Eklediğin kadarını kalibrasyon satırlarından düş.",
@@ -383,7 +383,7 @@ const en: Record<Key, string> = {
   "spec.tier": "Tier {tier} ({points} points)",
   "spec.needs": "In game {parent} has to be taken first.",
   "spec.hint":
-    'Only "Increases … by N%" and "+N …" tiers are added to stats; nodes tagged "counts toward DPS" are calculated by their uptime, the rest stay as text. If you put a specialization value in the calibration row, subtract it there.',
+    'Only "Increases … by N%" and "+N …" tiers are added to stats; nodes tagged "counts toward DPS" are calculated as talents, the rest stay as text. If you put a specialization value in the calibration row, subtract it there.',
 
   "sources.title": "Sources outside gear and weapon",
   "sources.hint": "Add sources like the SHD Watch here with their in-game values. Subtract what you add from the calibration rows.",

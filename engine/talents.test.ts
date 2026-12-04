@@ -88,7 +88,11 @@ describe("specTalents", () => {
     expect(talentUptimes(b, catalogGame)).toContainEqual({ talent: "Gunner Barrage", uptime: 30, note: expect.stringContaining("estimated") });
     // always on with the right weapon: no uptime to ask
     expect(talentUptimes(withSpec("sharpshooter", { "One in the Head": 5 }, "Rifle"), catalogGame).map((x) => x.talent)).not.toContain("Sharpshooter One in the Head");
-    expect(countedTalents(catalogGame).has("Gunner Emplacement")).toBe(true);
+  });
+
+  it("they are not gear talents: a piece or weapon card never shows a node's name as counted", () => {
+    const counted = countedTalents(catalogGame);
+    for (const n of ["Sharpshooter One in the Head", "Gunner Barrage", "Gunner Emplacement"]) expect(counted.has(n), n).toBe(false);
   });
 });
 
