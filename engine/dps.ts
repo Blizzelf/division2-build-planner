@@ -143,6 +143,9 @@ function core(build: Build, game: GameData, skip?: string) {
   };
 }
 
+// The DPS alone. dps() runs the model once more per talent for its breakdown; a caller that compares many builds does not need that.
+export const dpsTotal = (build: Build, game: GameData) => core(build, game).dps;
+
 export function dps(build: Build, game: GameData) {
   const r = core(build, game);
   const { modeled, ...rest } = r;

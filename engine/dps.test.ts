@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import { catalogGame } from "./div2hub";
-import { dps, simulateStacks } from "./dps";
+import { dps, dpsTotal, simulateStacks } from "./dps";
 import { Build, GameData } from "./schema";
 import { aggregate } from "./stats";
 
@@ -159,6 +159,13 @@ describe("dps", () => {
   it("with a Striker backpack the stack value comes from Risk Management", () => {
     const b = vary((b) => void (piece(b, "backpack").gearSet = "striker"));
     expect(dps(b, game).perStack).toBe(0.9);
+  });
+});
+
+describe("dpsTotal", () => {
+  it("is the same number as dps().dps, without the per-talent breakdown", () => {
+    expect(dpsTotal(sample, catalogGame)).toBe(dps(sample, catalogGame).dps);
+    expect(dpsTotal(base, game)).toBe(dps(base, game).dps);
   });
 });
 
