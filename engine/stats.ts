@@ -3,7 +3,7 @@ import type { Build, GameData, StatKey, WeaponType } from "./schema";
 export interface Contribution { source: string; stat: StatKey; value: number }
 export interface CapWarning { stat: StatKey; total: number; cap: number; wasted: number }
 
-const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
+export const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
   AR: "assaultRifleDamage",
   SMG: "smgDamage",
   LMG: "lmgDamage",

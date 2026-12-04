@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import buildJson from "../builds/blizzelf-striker.json";
+import gameJson from "../data/y8/game.json";
+import { catalogGame } from "./div2hub";
+import { Build, GameData } from "./schema";
+import { activeTalents, countedTalents, talentUptimes } from "./talents";
+
+const game = GameData.parse(gameJson);
+const base = Build.parse(buildJson);
+const effects = (name: string) => game.talentEffects?.find((t) => t.talent === name);
+
+describe("talent effect data", () => {
+  it("has the first seven talents with their source", () => {
+    const sources = Object.fromEntries((game.talentEffects ?? []).map((t) => [t.talent, t.source]));
+    expect(sources).toEqual({
+      Obliterate: "library",
+      "Perfect Obliterate": "div2hub",
+      Measured: "library",
+      "Kill Confirmed": "div2hub",
+      "Weakest Link": "div2hub",
+      "In Sync": "library",
+      Heartstopper: "div2hub",
+    });
+  });
+
+  it("holds the game's numbers", () => {
+    expect(effects("Obliterate")?.effects).toEqual([{ kind: "critStacks", perStack: 1, maxStacks: 20, seconds: 10 }]);
+    expect(effects("Perfect Obliterate")?.effects).toEqual([{ kind: "critStacks", perStack: 1, maxStacks: 24, seconds: 10 }]);
+    expect(effects("Measured")?.effects).toEqual([{ kind: "halves", top: { rateOfFire: 25, weaponDamage: -25 }, bottom: { rateOfFire: -18, totalWeaponDamage: 30 } }]);
+    expect(effects("Heartstopper")?.effects).toEqual([{ kind: "hitStacks", perStack: 1.1, maxStacks: 50, decayPerSec: 1, uptime: 80 }]);
+    expect(effects("Weakest Link")?.effects).toEqual([{ kind: "buff", bucket: "amplified", value: 30, uptime: 50 }]);
+  });
+
+  it("marks every assumed uptime as estimated", () => {
+    for (const t of game.talentEffects ?? [])
+      if (t.effects.some((e) => "uptime" in e)) expect(t.note).toMatch(/estimated/);
+  });
+});
+
+describe("activeTalents", () => {
+  it("lists gear, weapon and 4-piece set talents once each", () => {
+    const names = activeTalents(base, catalogGame);
+    expect(names).toEqual(expect.arrayContaining(["Kill Confirmed", "Actum Est", "Striker's Gamble"]));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("counts a talent worn on two pieces once", () => {
+    const b = structuredClone(base);
+    b.gear.forEach((g) => (g.talent = "Obliterate"));
+    expect(activeTalents(b, catalogGame).filter((n) => n === "Obliterate")).toHaveLength(1);
+  });
+
+  it("leaves out a set talent below four pieces", () => {
+    const b = structuredClone(base);
+    b.gear.filter((g) => g.gearSet === "striker").slice(1).forEach((g) => delete g.gearSet);
+    expect(activeTalents(b, catalogGame)).not.toContain("Striker's Gamble");
+  });
+
+  it("reads an older build without talent uptimes", () => {
+    expect(Build.parse(buildJson).assumptions.talentUptime).toBeUndefined();
+    expect(Build.safeParse({ ...buildJson, assumptions: { ...buildJson.assumptions, talentUptime: { "Kill Confirmed": 120 } } }).success).toBe(false);
+  });
+});
+
+describe("countedTalents", () => {
+  it("has the modeled talents and the Striker talents, not the others", () => {
+    const counted = countedTalents(catalogGame);
+    for (const n of ["Obliterate", "Kill Confirmed", "Striker's Gamble", "Press the Advantage", "Risk Management"]) expect(counted.has(n)).toBe(true);
+    expect(counted.has("Actum Est")).toBe(false);
+  });
+});
+
+describe("talentUptimes", () => {
+  it("lists the build's conditional talents with the uptime in use", () => {
+    expect(talentUptimes(base, catalogGame)).toEqual([{ talent: "Kill Confirmed", uptime: 50, note: expect.stringContaining("estimated") }]);
+    const b = structuredClone(base);
+    b.assumptions.talentUptime = { "Kill Confirmed": 20 };
+    expect(talentUptimes(b, catalogGame)[0].uptime).toBe(20);
+  });
+
+  it("leaves out talents that need no uptime", () => {
+    const b = structuredClone(base);
+    b.weapon.talent = "Obliterate";
+    expect(talentUptimes(b, catalogGame).map((x) => x.talent)).toEqual(["Kill Confirmed"]);
+  });
+});

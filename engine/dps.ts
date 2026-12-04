@@ -1,5 +1,6 @@
-import type { Build, GameData } from "./schema";
-import { aggregate } from "./stats";
+import type { Build, GameData, TalentEffect } from "./schema";
+import { aggregate, TYPE_DAMAGE } from "./stats";
+import { activeTalents } from "./talents";
 
 interface StackSim {
   rps: number;
@@ -38,12 +39,14 @@ export function simulateStacks({ rps, magazine, reloadSec, accuracy, maxStacks, 
   return avg;
 }
 
-export function dps(build: Build, game: GameData) {
+// skip: a talent left out, to measure what that talent adds
+function core(build: Build, game: GameData, skip?: string) {
   const s = aggregate(build, game);
   const t = (k: keyof typeof s.totals) => (s.totals[k] ?? 0) / 100;
   const a = build.assumptions;
   const w = build.weapon;
   const rps = s.weapon.rpm / 60;
+  const acc = a.accuracy / 100;
   // Augments are off in Raid, Incursion, Dark Zone and Conflict (PLAN 1.3)
   const augmentsOn = game.modes.find((m) => m.id === a.mode)?.augments ?? true;
   const augment = (id: string) =>
@@ -57,6 +60,19 @@ export function dps(build: Build, game: GameData) {
     Math.floor((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
     (1 - 2 * Math.min(augment("paradox"), 0.45));
 
+  const talents = activeTalents(build, game)
+    .filter((name) => name !== skip)
+    .flatMap((name) => (game.talentEffects?.find((x) => x.talent === name)?.effects ?? []).map((e) => ({ name, e })));
+  const up = (name: string, fallback: number) => (a.talentUptime?.[name] ?? fallback) / 100;
+  const halves = talents.find((x) => x.e.kind === "halves")?.e as Extract<TalentEffect, { kind: "halves" }> | undefined;
+
+  // shortcut: a talent's rate of fire multiplies the fire rate; how it combines with the Rate of Fire stat is not verified
+  const rpsTop = halves ? rps * (1 + halves.top.rateOfFire / 100) : rps;
+  const rpsBottom = halves ? rps * (1 + halves.bottom.rateOfFire / 100) : rps;
+  const firingSec = magazine / 2 / rpsTop + magazine / 2 / rpsBottom;
+  const cycleSec = firingSec + s.weapon.reloadSec;
+  const meanRps = magazine / firingSec;
+
   // Stacking set bonus: the first set that meets its piece threshold. The set chest/backpack overrides the values.
   let perStack = 0;
   let maxStacks = 0;
@@ -68,28 +84,57 @@ export function dps(build: Build, game: GameData) {
     const has = (slot: string) => worn.some((g) => g.slot === slot);
     perStack = (has("backpack") && set.backpackTalent?.perStack) || st.perStack;
     maxStacks = (has("chest") && set.chestTalent?.maxStacks) || st.maxStacks;
-    avgStacks = simulateStacks({ rps, magazine, reloadSec: s.weapon.reloadSec, accuracy: a.accuracy / 100, maxStacks, decay: st.decay });
+    avgStacks = simulateStacks({ rps: meanRps, magazine, reloadSec: s.weapon.reloadSec, accuracy: acc, maxStacks, decay: st.decay });
     break;
   }
 
   const chc = Math.min(t("criticalHitChance"), (game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100) / 100);
+  // Talent buckets (community model, PLAN 2.4.3): weapon damage pool, total weapon damage, amplified
+  let wd = 0;
+  let twd = perStack * avgStacks;
+  let amplified = 1;
+  for (const { name, e } of talents) {
+    if (e.kind === "buff") {
+      if (e.bucket === "weaponDamage") wd += e.value * up(name, e.uptime);
+      else if (e.bucket === "totalWeaponDamage") twd += e.value * up(name, e.uptime);
+      else amplified *= 1 + (e.value * up(name, e.uptime)) / 100;
+    } else if (e.kind === "critStacks") {
+      // each stack lasts e.seconds, so the average count is the critical hits landed in that window
+      twd += e.perStack * Math.min(e.maxStacks, ((magazine * acc * chc) / cycleSec) * e.seconds);
+    } else if (e.kind === "hitStacks") {
+      const avg = simulateStacks({ rps: meanRps, magazine, reloadSec: s.weapon.reloadSec, accuracy: acc, maxStacks: e.maxStacks, decay: [{ upTo: e.maxStacks, perSec: e.decayPerSec }] });
+      amplified *= 1 + (e.perStack * avg * up(name, e.uptime)) / 100;
+    }
+  }
+
   const health = a.healthShare / 100;
+  const pool = (s.totals.weaponDamage ?? 0) + (s.totals[TYPE_DAMAGE[w.type]] ?? 0) + wd;
   // Community model (PLAN 2.4.3, needs verification): CHD and HSD add up; set amplification, target type and Echo are separate multipliers
-  const bulletDamage =
-    s.weapon.damage *
-    (1 + (perStack / 100) * avgStacks) *
+  const bullet = (extraWd: number, extraTwd: number) =>
+    w.baseDamage *
+    (1 + (pool + extraWd) / 100) *
+    (1 + (twd + extraTwd) / 100) *
     (1 + chc * t("criticalHitDamage") + (a.headshotRate / 100) * t("headshotDamage")) *
     (1 + health * t("healthDamage") + (1 - health) * t("armorDamage")) *
-    (1 + augment("echo"));
+    (1 + augment("echo")) *
+    amplified;
+  const bulletDamage = halves ? (bullet(halves.top.weaponDamage, 0) + bullet(0, halves.bottom.totalWeaponDamage)) / 2 : bullet(0, 0);
 
-  const cycleSec = magazine / rps + s.weapon.reloadSec;
   return {
-    dps: (bulletDamage * (a.accuracy / 100) * magazine) / cycleSec,
+    dps: (bulletDamage * acc * magazine) / cycleSec,
     bulletDamage,
     avgStacks,
     maxStacks,
     perStack,
     magazine,
     cycleSec,
+    modeled: [...new Set(talents.map((x) => x.name))],
   };
+}
+
+export function dps(build: Build, game: GameData) {
+  const r = core(build, game);
+  const { modeled, ...rest } = r;
+  // What each talent adds: DPS with it over DPS without it
+  return { ...rest, talents: modeled.map((name) => ({ name, effect: r.dps / core(build, game, name).dps - 1 })) };
 }

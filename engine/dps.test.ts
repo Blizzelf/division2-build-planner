@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
+import { catalogGame } from "./div2hub";
 import { dps, simulateStacks } from "./dps";
 import { Build, GameData } from "./schema";
 import { aggregate } from "./stats";
 
 const game = GameData.parse(gameJson);
-const base = Build.parse(buildJson);
+const sample = Build.parse(buildJson);
+// The mechanics below are checked without talent effects; Memento's Kill Confirmed is checked under "talents"
+const base = structuredClone(sample);
+delete base.gear.find((g) => g.slot === "backpack")!.talent;
 const vary = (fn: (b: Build) => void) => {
   const b = structuredClone(base);
   fn(b);
@@ -155,5 +159,97 @@ describe("dps", () => {
   it("with a Striker backpack the stack value comes from Risk Management", () => {
     const b = vary((b) => void (piece(b, "backpack").gearSet = "striker"));
     expect(dps(b, game).perStack).toBe(0.9);
+  });
+});
+
+describe("talents", () => {
+  // no Striker stacks, no augments, every bullet hits: each talent's share is easy to see
+  const plain = vary((b) => {
+    noAugments(b);
+    perfectAim(b);
+    b.gear.forEach((g) => delete g.gearSet);
+  });
+  const withTalent = (name: string, uptime?: number, fn: (b: Build) => void = () => {}) =>
+    structuredClone({ ...plain, weapon: { ...plain.weapon, talent: name }, assumptions: { ...plain.assumptions, ...(uptime !== undefined && { talentUptime: { [name]: uptime } }) } }) as Build;
+  const ratio = (b: Build, g = game) => dps(b, g).dps / dps(plain, g).dps;
+
+  it("an amplified buff counts by its default uptime: Weakest Link 30% × 50%", () => {
+    expect(ratio(withTalent("Weakest Link"))).toBeCloseTo(1.15, 6);
+    expect(dps(withTalent("Weakest Link"), game).talents).toEqual([{ name: "Weakest Link", effect: expect.closeTo(0.15, 6) }]);
+  });
+
+  it("the build's own uptime wins; 0 means no effect", () => {
+    expect(ratio(withTalent("Weakest Link", 100))).toBeCloseTo(1.3, 6);
+    expect(ratio(withTalent("Weakest Link", 0))).toBeCloseTo(1, 9);
+  });
+
+  it("a weapon damage buff joins the additive WD pool", () => {
+    const pooled = vary((b) => {
+      Object.assign(b, structuredClone(plain));
+      b.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: 30 }] });
+    });
+    expect(dps(withTalent("In Sync", 100), game).dps).toBeCloseTo(dps(pooled, game).dps, 3);
+  });
+
+  it("talents count in a mode where augments are off", () => {
+    const raid = withTalent("Weakest Link");
+    raid.assumptions.mode = "raid";
+    expect(ratio(raid)).toBeCloseTo(1.15, 6);
+  });
+
+  it("Obliterate: one stack per critical hit for 10 s, at most 20, from capped CHC", () => {
+    const r = dps(plain, game);
+    const critsPerSec = (r.magazine * 1 * 0.6) / r.cycleSec; // CHC 64.7 is capped at 60
+    const stacks = Math.min(20, critsPerSec * 10);
+    expect(ratio(withTalent("Obliterate"))).toBeCloseTo(1 + stacks / 100, 6);
+  });
+
+  it("Obliterate does nothing without critical hits", () => {
+    const noCrit = (b: Build) => {
+      b.gear.forEach((g) => (g.attributes = g.attributes.filter((a) => a.stat !== "criticalHitChance")));
+      b.other.forEach((o) => (o.stats = o.stats.filter((x) => x.stat !== "criticalHitChance")));
+      b.weapon.coreAttrs = b.weapon.coreAttrs.filter((a) => a.stat !== "criticalHitChance");
+      b.weapon.mods = b.weapon.mods.filter((a) => a.stat !== "criticalHitChance");
+      if (b.weapon.attribute?.stat === "criticalHitChance") delete b.weapon.attribute;
+      b.weapon.modSlots?.forEach((m) => m.mod && (m.mod.stats = m.mod.stats.filter((x) => x.stat !== "criticalHitChance")));
+    };
+    const off = withTalent("Obliterate");
+    noCrit(off);
+    const none = structuredClone(off);
+    delete none.weapon.talent;
+    expect(dps(off, game).dps).toBeCloseTo(dps(none, game).dps, 6);
+  });
+
+  it("Measured: top half faster and weaker, bottom half slower and stronger", () => {
+    const s = aggregate(plain, game);
+    const r = dps(plain, game);
+    const pool = (s.totals.weaponDamage ?? 0) + (s.totals.assaultRifleDamage ?? 0);
+    const rest = r.bulletDamage / s.weapon.damage;
+    const top = plain.weapon.baseDamage * (1 + (pool - 25) / 100) * rest;
+    const bottom = s.weapon.damage * 1.3 * rest;
+    const rps = s.weapon.rpm / 60;
+    const half = r.magazine / 2;
+    const expected = (half * (top + bottom)) / (half / (rps * 1.25) + half / (rps * 0.82) + s.weapon.reloadSec);
+    expect(dps(withTalent("Measured"), game).dps).toBeCloseTo(expected, 3);
+  });
+
+  it("Heartstopper: amplified stacks on hits, one lost per second, times the pulsed share", () => {
+    const s = aggregate(plain, game);
+    const r = dps(plain, game);
+    const avg = simulateStacks({ rps: s.weapon.rpm / 60, magazine: r.magazine, reloadSec: s.weapon.reloadSec, accuracy: 1, maxStacks: 50, decay: [{ upTo: 50, perSec: 1 }] });
+    expect(ratio(withTalent("Heartstopper"))).toBeCloseTo(1 + 0.8 * 1.1 * avg / 100, 6);
+  });
+
+  it("Kill Confirmed on the sample build: +15 weapon damage on average", () => {
+    const off = structuredClone(sample);
+    off.assumptions.talentUptime = { "Kill Confirmed": 0 };
+    const pooled = structuredClone(off);
+    pooled.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: 15 }] });
+    expect(dps(sample, catalogGame).dps).toBeCloseTo(dps(pooled, catalogGame).dps, 3);
+    expect(dps(sample, catalogGame).dps).toBeGreaterThan(dps(off, catalogGame).dps);
+  });
+
+  it("talents change DPS only, not the stat totals the game shows", () => {
+    expect(aggregate(withTalent("In Sync", 100), game).totals).toEqual(aggregate(plain, game).totals);
   });
 });

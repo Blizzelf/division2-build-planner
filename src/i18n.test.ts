@@ -30,6 +30,12 @@ describe("language", () => {
     expect(fmtNumber("tr", 64.7, 1)).toBe("64,7");
   });
 
+  it("has the talent uptime texts", () => {
+    expect(dict.en["assume.uptime"]).toContain("{name}");
+    expect(dict.tr["assume.uptime"]).toContain("{name}");
+    expect(dict.en["assume.uptimeHint"]).toMatch(/estimate/i);
+  });
+
   it("both dictionaries have the same keys and no empty text", () => {
     expect(Object.keys(dict.en).sort()).toEqual(Object.keys(dict.tr).sort());
     expect(Object.values(dict.en).every((v) => v.trim() !== "")).toBe(true);

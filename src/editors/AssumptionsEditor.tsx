@@ -1,3 +1,4 @@
+import { talentUptimes } from "../../engine/talents";
 import { game, useApp } from "../state";
 import { Field, pct } from "../ui";
 
@@ -5,6 +6,7 @@ export function AssumptionsEditor() {
   const { build, edit, t, modeName } = useApp();
   const a = build.assumptions;
   const mode = game.modes.find((m) => m.id === a.mode) ?? game.modes[0];
+  const uptimes = talentUptimes(build, game);
   return (
     <section className="card">
       <header>
@@ -27,6 +29,21 @@ export function AssumptionsEditor() {
         </label>
       </div>
       {!mode.augments && <p className="hint">{t("assume.augmentsOff", { mode: modeName(mode) })}</p>}
+      {uptimes.length > 0 && (
+        <>
+          <div className="cols">
+            {uptimes.map((u) => (
+              <Field
+                key={u.talent}
+                label={t("assume.uptime", { name: u.talent })}
+                value={u.uptime}
+                onChange={(v) => edit((b) => void (b.assumptions.talentUptime = { ...b.assumptions.talentUptime, [u.talent]: pct(v) }))}
+              />
+            ))}
+          </div>
+          <p className="hint">{t("assume.uptimeHint")}</p>
+        </>
+      )}
     </section>
   );
 }

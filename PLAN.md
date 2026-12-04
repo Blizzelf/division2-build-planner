@@ -157,7 +157,7 @@ The build in section 1 should be used as test data. The values the engine produc
 | v0.2 | UI: 6 slots + weapon selection, attribute editing, recalibration "what-if" | Done (no catalog, see section 3) |
 | v0.3 | DPS estimate + Striker stack simulation + augment effects (Echo/Paradox/Quantum) | Done (values are estimates, see section 3) |
 | v0.4 | Save/share builds (URL), side-by-side comparison of two builds | Done (see 3.1) |
-| v1.0 | More gear set/brand data, specialization and SHD watch, mod/game mode filters (augments disabled in raid etc.) | Partial: 37 brands, 30 gear sets (excluding 4-piece talents), a catalog of 291 weapons and 519 gear pieces, 6 specialization trees and game mode are done; talent effects are missing (see 3.1, 3.4) |
+| v1.0 | More gear set/brand data, specialization and SHD watch, mod/game mode filters (augments disabled in raid etc.) | Partial: 37 brands, 30 gear sets (excluding 4-piece talents), a catalog of 291 weapons and 519 gear pieces, 6 specialization trees and game mode are done; seven talent effects are calculated (3.2), the rest are missing (3.4) |
 
 ### 2.8 Open questions
 
@@ -209,6 +209,7 @@ All of them can be edited from the interface. When the real value arrives it wil
 | Can Prototype pieces be recalibrated | no (the suggestion engine skips them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
 | Paradox percentage (Lv1) | 1.5% per piece | Forum scrap |
 | Risk Management stack value | 0.9% | Same as div2hub gear_talents.csv (0.65 → 0.9) |
+| Talent effects in DPS: Obliterate, Perfect Obliterate, Measured, Kill Confirmed, Weakest Link, In Sync, Heartstopper | numbers in `data/y8/game.json` → `talentEffects` | Obliterate, Measured, In Sync from the Library (in game); the others from div2hub. Damage buckets follow the community model (2.4.3). Conditional talents count as value × uptime; the uptimes (Kill Confirmed 50%, Weakest Link 50%, In Sync 50%, Heartstopper pulse 80%) are estimates and can be changed per build under Assumptions. Talents change DPS only, not the stat totals. Kill Confirmed's short red-core buff and Heartstopper's bonus armor are not counted |
 | Weapon and gear set catalog | `data/div2hub/` | Community data; not verified in game |
 | Hit rate / headshot / share going to health | 85% / 20% / 25% | Arbitrary starting point |
 | Bonuses of the other 36 brands | `data/y8/game.json` | Wiki; not verified in game |
@@ -259,14 +260,14 @@ The four Offensive values had previously been entered from memory and came out t
 
 ### 3.4 Not in the model
 
-- 4-piece talents of gear sets other than Striker: the sets can be picked from the catalog, their text is shown on the "Set and brand bonuses" card (with the "not in the math" label), but their effect does not enter DPS
+- 4-piece talents of gear sets other than Striker and Heartbreaker: the sets can be picked from the catalog, their text is shown on the "Set and brand bonuses" card (with the "not in the math" label), but their effect does not enter DPS
 - Specialization's conditional talents (like One in the Head) and items (grenade, signature weapon): shown as text, not in the calculation; no tree order check
 - SHD Watch calculation by level: the sample build has the full values (3.3), but a low-level player enters their points by hand
-- The effect of gear talents and exotic talents (Coyote's Mask Pack Instincts, Memento Kill Confirmed etc.): the name and the in-game text appear on the piece card, the effect does not enter the calculation
+- The effect of gear talents and exotic talents other than the seven in 3.2 (Coyote's Mask Pack Instincts etc.): the name and the in-game text appear on the piece card with the "not in the math" label
 - Prototype pieces: the prototype rarity is not a separate row in the catalog
 - The effect of Accuracy and Stability on hit rate: hit rate is a hand-entered assumption. (Reload Speed and Weapon Handling do enter reload time.)
 - Max roll percentage and value cap check (2.4.2)
-- Memento's Kill Confirmed buff, the Actum Est shock round and other weapon talents: their texts appear on the cards, the effect does not enter the calculation
+- The Actum Est shock round and the other weapon talents not in 3.2: their texts appear on the cards, the effect does not enter the calculation
 - Augments other than Echo, Paradox, Quantum
 - Out-of-cover damage, armor calculation (prototype expertise +30% armor is stored but not summed)
 - Unsaved changes warning: the "Open" button replaces the current edits without asking

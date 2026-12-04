@@ -1,11 +1,16 @@
 import { catalogTalents } from "../engine/div2hub";
 import { StatKey } from "../engine/schema";
 import { LABEL, type Roll } from "./labels";
-import { useApp } from "./state";
+import { countedTalents } from "../engine/talents";
+import { game, useApp } from "./state";
 
 export const pct = (v: number) => Math.min(100, Math.max(0, v));
 
 // Talent name and its in-game text; name only if the catalog has no text
+// The engine's calculated talents, for the "counts toward DPS" tag
+const counted = countedTalents(game);
+export const isCounted = (name: string) => counted.has(name);
+
 export function Talent({ name, note }: { name: string; note?: string }) {
   const text = catalogTalents[name];
   return (

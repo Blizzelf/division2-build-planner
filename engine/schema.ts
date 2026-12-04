@@ -141,7 +141,8 @@ export const Build = z.object({
   weapon: Weapon,
   // DPS assumptions, all percent: accuracy, headshot rate, share of damage that goes to health
   // mode: an id from GameData.modes; if missing or unknown, augments count as on
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional() }),
+  // talentUptime: talent name → percent of the time a conditional talent is up; overrides GameData.talentEffects' default
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional() }),
   // Sources outside gear/weapon: SHD watch, specialization, calibration difference
   // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
@@ -187,6 +188,24 @@ const BonusSet = z.object({
   backpackTalent: SetTalent.optional(),
 });
 
+// How a talent changes weapon damage. Buckets follow the community model (PLAN 2.4.3, not verified in game):
+// weaponDamage joins the additive WD pool, totalWeaponDamage the Striker stack multiplier, amplified is its own multiplier.
+// uptime: default percent of the time the condition holds (an assumption, not a game value)
+export const TalentEffect = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct }),
+  // stacks gained per critical hit, each lasting `seconds`; total weapon damage
+  z.object({ kind: z.literal("critStacks"), perStack: z.number(), maxStacks: z.number(), seconds: z.number() }),
+  // stacks gained per hit while the condition holds, losing decayPerSec; amplified
+  z.object({ kind: z.literal("hitStacks"), perStack: z.number(), maxStacks: z.number(), decayPerSec: z.number(), uptime: Pct }),
+  // the top and bottom half of the magazine fire differently (Measured)
+  z.object({
+    kind: z.literal("halves"),
+    top: z.object({ rateOfFire: z.number(), weaponDamage: z.number() }),
+    bottom: z.object({ rateOfFire: z.number(), totalWeaponDamage: z.number() }),
+  }),
+]);
+export type TalentEffect = z.infer<typeof TalentEffect>;
+
 // costs[i]: points for tier i+1; texts and effects are per tier. parent: a hub or another node's name
 const Specialization = z.object({
   id: z.string(),
@@ -212,5 +231,6 @@ export const GameData = z.object({
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),
   specializations: z.array(Specialization).optional(),
+  talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;

@@ -2,7 +2,7 @@ import { catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "../.
 import { WeaponType } from "../../engine/schema";
 import { LABEL, RARITY, WEAPON_SLOT, effect } from "../labels";
 import { useApp } from "../state";
-import { Field, Num, RollRow, Talent } from "../ui";
+import { Field, Num, RollRow, Talent, isCounted } from "../ui";
 
 export function WeaponEditor() {
   const { build, edit, t, fmt } = useApp();
@@ -13,7 +13,7 @@ export function WeaponEditor() {
         <span className="slot">{t("weapon.title", { type: w.type })}</span>
         <h2>{w.name}</h2>
       </header>
-      {w.talent && <Talent name={w.talent} note={t("talent.notCounted")} />}
+      {w.talent && <Talent name={w.talent} note={t(isCounted(w.talent) ? "talent.inDps" : "talent.notCounted")} />}
       <label className="stack">
         <span>{t("weapon.pick")}</span>
         <select

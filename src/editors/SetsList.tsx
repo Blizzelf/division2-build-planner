@@ -1,7 +1,7 @@
 import { activeSets } from "../../engine/stats";
 import { effect } from "../labels";
 import { game, useApp } from "../state";
-import { Talent } from "../ui";
+import { Talent, isCounted } from "../ui";
 
 export function SetsList() {
   const { build, t, fmt } = useApp();
@@ -23,7 +23,7 @@ export function SetsList() {
                 <span className="need">{b.pieces}</span>
                 <div>
                   {b.effects.map((r) => effect(r, fmt)).join(", ")}
-                  {b.talent && <Talent name={b.talent} note={b.stacking ? t("talent.inDps") : kind === "gearSet" ? t("talent.notCounted") : undefined} />}
+                  {b.talent && <Talent name={b.talent} note={isCounted(b.talent) ? t("talent.inDps") : kind === "gearSet" ? t("talent.notCounted") : undefined} />}
                 </div>
               </li>
             ))}
