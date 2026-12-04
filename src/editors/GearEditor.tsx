@@ -150,6 +150,7 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             </option>
           ))}
         </select>
+        <Num label={t("gear.expertise", { slot: slotName })} value={g.expertise ?? 0} onChange={(v) => edit((b) => void (b.gear[i].expertise = Math.min(100, Math.max(0, Math.round(v)))))} />
         {g.augment && (
           <Num
             label={t("gear.augValue", { slot: slotName })}

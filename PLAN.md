@@ -169,7 +169,7 @@ The build in section 1 should be used as test data. The values the engine produc
 
 ## 3. Status (4 December 2026)
 
-**Desktop app (4 December 2026):** the interface was rewritten as a shell + five screens (Build, Compare, Saved, Library, Settings) + a fixed right panel; Turkish and English; the recalibration suggestion is in the engine (`engine/recal.ts`); saved builds can be exported/imported; installable web app (manifest, service worker, fonts hosted in the repo). 90 tests and typecheck pass. Design and plan: `docs/superpowers/`. Publishing to GitHub Pages is waiting for the user's approval. Next projects (separate): Prototype Schematics data, AI build advisor, Remotion promo video.
+**Desktop app (4 December 2026):** the interface was rewritten as a shell + five screens (Build, Compare, Saved, Library, Settings) + a fixed right panel; Turkish and English; the recalibration suggestion is in the engine (`engine/recal.ts`); saved builds can be exported/imported; installable web app (manifest, service worker, fonts hosted in the repo). 90 tests and typecheck pass. Design and plan: `docs/superpowers/`. Publishing to GitHub Pages is waiting for the user's approval. Next projects (separate): Prototype Schematics data, Remotion promo video.
 
 v0.1–v0.4 and part of v1.0 have been written. The div2hub/game-data weapon, gear piece and gear set catalog and the specialization trees are wired in; the text of set, piece and weapon talents is shown; gear and weapon mods and the weapon's 3rd attribute are picked from a list. 68 tests and typecheck pass. Repo: https://github.com/Blizzelf/division2-build-planner (public). Code structure and rules: `CLAUDE.md`.
 

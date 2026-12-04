@@ -16,7 +16,7 @@ export function survival(build: Build, game: GameData) {
   const augmentsOn = game.modes.find((m) => m.id === build.assumptions.mode)?.augments ?? true;
   const entropy = !augmentsOn ? 0 : build.gear.reduce((sum, g) => sum + (g.augment?.id === "entropy" ? (g.augment.value ?? 0) : 0), 0);
   const health = ((d?.baseHealth ?? 0) + t("health") + (entropy / 100) * armor) * (1 + t("totalHealth") / 100);
-  const pfe = Math.min(t("protectionFromElites"), d?.pfeCap ?? 100);
+  const pfe = Math.min(t("protectionFromElites"), game.caps.find((c) => c.stat === "protectionFromElites")?.value ?? 100);
   const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
   const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
   return { armor, health, pfe, eliteShare, score: (armor + health) / factor, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };

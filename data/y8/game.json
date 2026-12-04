@@ -5,9 +5,9 @@
     "modes: the modes where augments are off are from PLAN.md 1.3.",
     "gearSets: only Striker is written by hand here, with its stacking calculation. The other 29 sets are added in the interface from data/div2hub/gear/gear_sets.csv; 2 and 3 piece stat bonuses are counted, 4 piece talents are not calculated, except those in talentEffects.",
     "talentEffects: talent numbers from data/y8/library.md (read in game) where the Library lists the talent, otherwise from data/div2hub; damage buckets follow the community model (PLAN 2.4.3). Every uptime is an estimated default, editable per build.",
-    "survival: per-slot level 40 base armor from the fandom Gear page and reddit (three sources); expertise adds 1% of the piece's base armor per grade; base health 270,000 plus 30 per SHD level. With these the sample build gives Health 394,953 and 335,313 without Entropy, the two in-game screens (395.0k, 335.3k). How brand Total Armor % and +% Health bonuses combine with the watch is not verified; they are added to the watch's 10%. eliteShare is an estimated default."
+    "survival: per-slot level 40 base armor from the fandom Gear page and reddit (three sources); expertise adds 1% of the piece's base armor per grade; base health 270,000 plus 30 per SHD level. The Protection from Elites cap of 80 (web, several sources) is in caps. With these the sample build gives Health 394,953 and 335,313 without Entropy, the two in-game screens (395.0k, 335.3k). How brand Total Armor % and +% Health bonuses combine with the watch is not verified; they are added to the watch's 10%. eliteShare is an estimated default."
   ],
-  "caps": [{ "stat": "criticalHitChance", "value": 60 }],
+  "caps": [{ "stat": "criticalHitChance", "value": 60 }, { "stat": "protectionFromElites", "value": 80 }],
   "base": [{ "stat": "criticalHitDamage", "value": 25 }],
   "modes": [
     { "id": "open", "name": "Open world and missions", "augments": true },
@@ -196,7 +196,7 @@
       { "pieces": 2, "effects": [{ "stat": "rifleDamage", "value": 24 }] },
       { "pieces": 3, "effects": [{ "stat": "weaponHandling", "value": 30 }] } ] }
   ],
-  "survival": { "slotArmor": { "mask": 80297, "chest": 157961, "backpack": 130844, "holster": 111889, "kneepads": 98726, "gloves": 80297 }, "baseHealth": 270000, "pfeCap": 80, "eliteShare": 50 },
+  "survival": { "slotArmor": { "mask": 80297, "chest": 157961, "backpack": 130844, "holster": 111889, "kneepads": 98726, "gloves": 80297 }, "baseHealth": 270000, "eliteShare": 50 },
   "talentEffects": [
     { "talent": "Obliterate", "source": "library", "effects": [{ "kind": "critStacks", "perStack": 1, "maxStacks": 20, "seconds": 10 }] },
     { "talent": "Perfect Obliterate", "source": "div2hub", "effects": [{ "kind": "critStacks", "perStack": 1, "maxStacks": 24, "seconds": 10 }] },

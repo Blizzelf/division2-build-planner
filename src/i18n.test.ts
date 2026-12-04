@@ -31,7 +31,7 @@ describe("language", () => {
   });
 
   it("has the survival texts", () => {
-    for (const k of ["row.toughness", "assume.eliteShare", "assume.eliteHint"] as const) {
+    for (const k of ["row.toughness", "assume.eliteShare", "assume.eliteHint", "gear.expertise"] as const) {
       expect(dict.en[k]).toBeTruthy();
       expect(dict.tr[k]).toBeTruthy();
     }

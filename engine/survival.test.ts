@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame as game } from "./div2hub";
 import { Build } from "./schema";
+import { aggregate } from "./stats";
 import { survival } from "./survival";
 
 const build = Build.parse(buildJson);
@@ -11,7 +12,7 @@ describe("survival data", () => {
   it("has the level 40 base armor of each slot and the base health", () => {
     expect(slotArmor).toEqual({ mask: 80297, chest: 157961, backpack: 130844, holster: 111889, kneepads: 98726, gloves: 80297 });
     expect(game.survival!.baseHealth).toBe(270000);
-    expect(game.survival!.pfeCap).toBe(80);
+    expect(game.caps).toContainEqual({ stat: "protectionFromElites", value: 80 });
   });
 });
 
@@ -61,6 +62,8 @@ describe("survival score", () => {
     const b = structuredClone(build);
     b.other.push({ source: "test", stats: [{ stat: "protectionFromElites", value: 71 }] });
     expect(survival(b, game).pfe).toBe(80);
+    // the player sees the wasted part like the CHC cap
+    expect(aggregate(b, game).warnings).toContainEqual({ stat: "protectionFromElites", total: 95, cap: 80, wasted: 15 });
   });
 
   it("armor regen and armor on kill are shown but do not change the score", () => {

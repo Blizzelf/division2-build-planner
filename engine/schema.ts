@@ -232,8 +232,8 @@ export const GameData = z.object({
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),
   specializations: z.array(Specialization).optional(),
-  // Level 40 base armor per slot (before expertise), base health, Protection from Elites cap, default share of hits from elites
-  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), pfeCap: Pct, eliteShare: Pct }).optional(),
+  // Level 40 base armor per slot (before expertise), base health, default share of hits from elites
+  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct }).optional(),
   talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;
