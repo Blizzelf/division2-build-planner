@@ -1,10 +1,12 @@
 import { SPEC_POINTS, specSummary } from "../../engine/stats";
+import { specTalents } from "../../engine/talents";
 import { effect } from "../labels";
 import { game, useApp } from "../state";
 
 export function SpecEditor() {
   const { build, edit, t, fmt } = useApp();
   const spec = specSummary(build, game);
+  const inDps = new Set(specTalents(build, game).map((x) => x.name));
   // For display: the number of nodes in the node's parent chain (hubs are not counted)
   const depth = (name?: string): number => {
     const parent = spec?.spec.nodes.find((n) => n.name === name);
@@ -42,9 +44,11 @@ export function SpecEditor() {
               </span>
             ))}
           </p>
+          {spec.pointsNote && <p className="hint" lang="en">{spec.pointsNote}</p>}
           <ul className="spec">
             {spec.nodes.map(({ node, tier }) => {
               const fx = tier ? node.effects[tier - 1] : [];
+              const needs = spec.problems.find((p) => p.node === node.name)?.needs;
               return (
                 <li key={node.name} style={{ marginLeft: `${depth(node.parent) * 1.25}rem` }} className={tier ? "on" : "off"}>
                   <label className="row">
@@ -69,8 +73,10 @@ export function SpecEditor() {
                   </label>
                   <p className="talent">
                     {fx.length > 0 && <span className="tag">{fx.map((r) => effect(r, fmt)).join(", ")}</span>}
+                    {inDps.has(`${spec.spec.name} ${node.name}`) && <span className="tag">{t("talent.inDps")}</span>}
                     <span lang="en"> {node.texts[Math.max(0, tier - 1)]}</span>
                   </p>
+                  {needs && <p className="warn">{t("spec.needs", { parent: needs })}</p>}
                 </li>
               );
             })}

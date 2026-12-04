@@ -1,6 +1,6 @@
 import type { Build, GameData, TalentEffect } from "./schema";
 import { aggregate, TYPE_DAMAGE } from "./stats";
-import { activeTalents } from "./talents";
+import { activeTalents, specTalents } from "./talents";
 
 interface StackSim {
   rps: number;
@@ -41,10 +41,23 @@ export function simulateStacks({ rps, magazine, reloadSec, accuracy, maxStacks, 
 
 // skip: a talent left out, to measure what that talent adds
 function core(build: Build, game: GameData, skip?: string) {
-  const s = aggregate(build, game);
-  const t = (k: keyof typeof s.totals) => (s.totals[k] ?? 0) / 100;
   const a = build.assumptions;
   const w = build.weapon;
+  const talents = activeTalents(build, game)
+    .filter((name) => name !== skip)
+    .flatMap((name) => (game.talentEffects?.find((x) => x.talent === name)?.effects ?? []).map((e) => ({ name, e })))
+    .filter(({ e }) => e.kind !== "stat" || !e.weaponTypes || e.weaponTypes.includes(w.type));
+  const up = (name: string, fallback: number) => (a.talentUptime?.[name] ?? fallback) / 100;
+  // A conditional stat (a tree node's rate of fire, headshot damage...) joins the totals at value × uptime, so fire rate and reload follow it
+  const tiers = new Map(specTalents(build, game).map((x) => [x.name, x.tier]));
+  const s = aggregate(
+    build,
+    game,
+    talents.flatMap(({ name, e }) =>
+      e.kind === "stat" ? [{ stat: e.stat, value: e.values[Math.min(tiers.get(name) ?? e.values.length, e.values.length) - 1] * up(name, e.uptime ?? 100) }] : [],
+    ),
+  );
+  const t = (k: keyof typeof s.totals) => (s.totals[k] ?? 0) / 100;
   const rps = s.weapon.rpm / 60;
   const acc = a.accuracy / 100;
   // Augments are off in Raid, Incursion, Dark Zone and Conflict (PLAN 1.3)
@@ -60,10 +73,6 @@ function core(build: Build, game: GameData, skip?: string) {
     Math.floor((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
     (1 - 2 * Math.min(augment("paradox"), 0.45));
 
-  const talents = activeTalents(build, game)
-    .filter((name) => name !== skip)
-    .flatMap((name) => (game.talentEffects?.find((x) => x.talent === name)?.effects ?? []).map((e) => ({ name, e })));
-  const up = (name: string, fallback: number) => (a.talentUptime?.[name] ?? fallback) / 100;
   const halves = talents.find((x) => x.e.kind === "halves")?.e as Extract<TalentEffect, { kind: "halves" }> | undefined;
 
   // shortcut: a talent's rate of fire multiplies the fire rate; how it combines with the Rate of Fire stat is not verified

@@ -7,7 +7,7 @@ import { Num } from "../ui";
 export function SkillsEditor() {
   const { build, edit, t, fmt } = useApp();
   const skills = build.skills ?? [];
-  const shield = survival(build, game).shield;
+  const { shield, lockedSkills } = survival(build, game);
   const setSkill = (i: number, name: string) =>
     edit((b) => {
       const list = [...(b.skills ?? [])];
@@ -22,7 +22,8 @@ export function SkillsEditor() {
       </header>
       {[0, 1].map((i) => {
         const sk = skills[i];
-        const isShield = !!sk && !!game.shields?.some((s) => s.name === sk.name);
+        const locked = lockedSkills.find((l) => l.skill === sk?.name);
+        const isShield = !!sk && !locked && !!game.shields?.some((s) => s.name === sk.name);
         return (
           <div key={i} className="stack">
             <label className="stack">
@@ -36,7 +37,8 @@ export function SkillsEditor() {
                 ))}
               </select>
             </label>
-            {sk && !isShield && <p className="hint">{t("skills.notCounted")}</p>}
+            {locked && <p className="warn">{t("skills.needsSpec", { spec: locked.spec, node: locked.node })}</p>}
+            {sk && !locked && !isShield && <p className="hint">{t("skills.notCounted")}</p>}
             {sk && isShield && (
               <>
                 <p className="hint">

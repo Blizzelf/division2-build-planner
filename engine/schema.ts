@@ -207,14 +207,17 @@ export const TalentEffect = z.discriminatedUnion("kind", [
     top: z.object({ rateOfFire: z.number(), weaponDamage: z.number() }),
     bottom: z.object({ rateOfFire: z.number(), totalWeaponDamage: z.number() }),
   }),
+  // a stat added while the condition holds; values[i] is tier i+1 of a specialization node, the last one where there is no tier
+  // weaponTypes: only with these weapon types. uptime: missing means always on
+  z.object({ kind: z.literal("stat"), stat: StatKey, values: z.array(z.number()).min(1), uptime: Pct.optional(), weaponTypes: z.array(WeaponType).optional() }),
 ]);
 export type TalentEffect = z.infer<typeof TalentEffect>;
 
-// costs[i]: points for tier i+1; texts and effects are per tier. parent: a hub or another node's name
+// costs[i]: points for tier i+1; texts and effects are per tier. parent: a hub or another node's name; a hub's parent is a node
 const Specialization = z.object({
   id: z.string(),
   name: z.string(),
-  hubs: z.array(z.object({ name: z.string(), budget: z.number() })),
+  hubs: z.array(z.object({ name: z.string(), budget: z.number(), parent: z.string().optional() })),
   nodes: z.array(
     z.object({
       name: z.string(),
@@ -235,10 +238,15 @@ export const GameData = z.object({
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),
   specializations: z.array(Specialization).optional(),
+  // Points added to a tree's total once every node outside its hubs is fully upgraded (the game's total differs from the catalog's)
+  specPointFixes: z.array(z.object({ spec: z.string(), points: z.number(), note: z.string() })).optional(),
+  // Skill variants that belong to one tree: usable only with that tree active and the node taken
+  specSkills: z.array(z.object({ skill: z.string(), spec: z.string(), node: z.string() })).optional(),
   // Level 40 base armor per slot (before expertise), base health, default share of hits from elites
   survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct, shieldCover: Pct }).optional(),
   // Shield health at skill tier 0 and the percent bonus for tiers 1–6 (web, two wikis; not verified in game)
   shields: z.array(z.object({ name: z.string(), baseHealth: z.number(), tierBonus: z.array(z.number()).length(6) })).optional(),
-  talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
+  // talent: a gear, weapon or set talent's name, or "<Tree> <Node>" for a specialization node. source "game": read on the game's own card
+  talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub", "game"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;

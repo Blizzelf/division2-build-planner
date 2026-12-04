@@ -4,8 +4,10 @@
     "brands: thedivision.fandom.com/wiki/Brand_Sets table, read on 3 December 2026. Not verified in game; exception Fenris 2 pieces: wiki 30%, in game 32% (user, 4 December 2026).",
     "modes: the modes where augments are off are from PLAN.md 1.3.",
     "gearSets: only Striker is written by hand here, with its stacking calculation. The other 29 sets are added in the interface from data/div2hub/gear/gear_sets.csv; 2 and 3 piece stat bonuses are counted, 4 piece talents are not calculated, except those in talentEffects.",
-    "talentEffects: talent numbers from data/y8/library.md (read in game) where the Library lists the talent, otherwise from data/div2hub; damage buckets follow the community model (PLAN 2.4.3). Every uptime is an estimated default, editable per build.",
+    "talentEffects: talent numbers from data/y8/library.md (read in game) where the Library lists the talent, otherwise from data/div2hub; damage buckets follow the community model (PLAN 2.4.3). Every uptime is an estimated default, editable per build. Entries named 'Tree Node' (Gunner Barrage) are specialization nodes, read on the game's node cards (user's videos, 4 December 2026); they count only while the node is taken.",
     "survival: per-slot level 40 base armor from the fandom Gear page and reddit (three sources); expertise adds 1% of the piece's base armor per grade; base health 270,000 plus 30 per SHD level. The Protection from Elites cap of 80 (web, several sources) is in caps. With these the sample build gives Health 394,953 and 335,313 without Entropy, the two in-game screens (395.0k, 335.3k). How brand Total Armor % and +% Health bonuses combine with the watch is not verified; they are added to the watch's 10%. eliteShare and shieldCover are estimated defaults.",
+    "specPointFixes: the game's 165/165 screen and a respec test (user's videos, 4 December 2026) against the div2hub tree costs. Applied only to a tree with every node outside the weapon hub fully upgraded.",
+    "specSkills: each tree's own skill variant and the node that unlocks it, from the game's node cards (user's video, 4 December 2026) and the div2hub tree files. Striker Drone is an ordinary drone, not a Firewall skill.",
     "shields: tier 0 health and the tier 1-6 percent bonus from the fandom Skills pages and NamuWiki, which agree; neither is shown to be current for Year 8, so they are not verified in game. A shield health read in game can be entered per build and replaces the calculation."
   ],
   "caps": [{ "stat": "criticalHitChance", "value": 60 }, { "stat": "protectionFromElites", "value": 80 }],
@@ -197,6 +199,17 @@
       { "pieces": 2, "effects": [{ "stat": "rifleDamage", "value": 24 }] },
       { "pieces": 3, "effects": [{ "stat": "weaponHandling", "value": 30 }] } ] }
   ],
+  "specPointFixes": [
+    { "spec": "sharpshooter", "points": -1, "note": "calibrated: the fully upgraded Sharpshooter tree is 165 points in game, the catalog sums to 166. The One in the Head branch (27) and the weapon and signature nodes match the game; which other node costs one point less is not known." }
+  ],
+  "specSkills": [
+    { "skill": "Striker Shield", "spec": "firewall", "node": "Striker" },
+    { "skill": "Tactician Drone", "spec": "sharpshooter", "node": "Tactician" },
+    { "skill": "Banshee Pulse", "spec": "gunner", "node": "Banshee" },
+    { "skill": "Mender Seeker Mine", "spec": "survivalist", "node": "Mender" },
+    { "skill": "Artillery Turret", "spec": "demolitionist", "node": "Artillery" },
+    { "skill": "Artificer Hive", "spec": "technician", "node": "Artificer" }
+  ],
   "survival": { "slotArmor": { "mask": 80297, "chest": 157961, "backpack": 130844, "holster": 111889, "kneepads": 98726, "gloves": 80297 }, "baseHealth": 270000, "eliteShare": 50, "shieldCover": 50 },
   "shields": [
     { "name": "Bulwark Shield", "baseHealth": 2654490, "tierBonus": [67, 133, 200, 266, 333, 400] },
@@ -211,6 +224,9 @@
     { "talent": "Kill Confirmed", "source": "div2hub", "note": "long-term buff only: +1% weapon damage per trophy, 30 stacks; 50% = 15 stacks on average, uptime is estimated, not a game value. The short red-core buff is unclear in the text and not counted.", "effects": [{ "kind": "buff", "bucket": "weaponDamage", "value": 30, "uptime": 50 }] },
     { "talent": "Weakest Link", "source": "div2hub", "note": "share of damage dealt to the lowest-ranking enemies; uptime is estimated, not a game value", "effects": [{ "kind": "buff", "bucket": "amplified", "value": 30, "uptime": 50 }] },
     { "talent": "In Sync", "source": "library", "note": "both buffs up (doubled to +30% weapon damage); uptime is estimated, not a game value", "effects": [{ "kind": "buff", "bucket": "weaponDamage", "value": 30, "uptime": 50 }] },
-    { "talent": "Heartstopper", "source": "div2hub", "note": "share of hits on pulsed enemies; uptime is estimated, not a game value. Its bonus armor is not counted yet.", "effects": [{ "kind": "hitStacks", "perStack": 1.1, "maxStacks": 50, "decayPerSec": 1, "uptime": 80 }] }
+    { "talent": "Heartstopper", "source": "div2hub", "note": "share of hits on pulsed enemies; uptime is estimated, not a game value. Its bonus armor is not counted yet.", "effects": [{ "kind": "hitStacks", "perStack": 1.1, "maxStacks": 50, "decayPerSec": 1, "uptime": 80 }] },
+    { "talent": "Sharpshooter One in the Head", "source": "game", "note": "specialization node; headshot damage with Rifles and Marksman Rifles only, 3% per tier (all five tiers read on the game card)", "effects": [{ "kind": "stat", "stat": "headshotDamage", "values": [3, 6, 9, 12, 15], "weaponTypes": ["Rifle", "MMR"] }] },
+    { "talent": "Gunner Barrage", "source": "game", "note": "specialization node; +5% rate of fire for 5 s after a kill. The share of firing time inside that window is estimated, not a game value.", "effects": [{ "kind": "stat", "stat": "rateOfFire", "values": [5], "uptime": 30 }] },
+    { "talent": "Gunner Emplacement", "source": "game", "note": "specialization node; +10% weapon handling after standing still for 1 s. The share of time spent standing still is estimated, not a game value.", "effects": [{ "kind": "stat", "stat": "weaponHandling", "values": [10], "uptime": 50 }] }
   ]
 }

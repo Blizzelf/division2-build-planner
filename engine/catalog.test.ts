@@ -242,6 +242,14 @@ describe("div2hub specialization trees", () => {
     expect(node("Flashbang Grenade").texts[0]).toMatch(/blind/);
   });
 
+  it("a plain '+N Stat' sentence converts too; one with a condition after the stat name does not", () => {
+    const of = (tree: string, name: string) => specs.find((s) => s.id === tree)!.nodes.find((n) => n.name === name)!.effects.flat();
+    expect(of("technician", "Amped")).toEqual([{ stat: "skillTier", value: 1 }]);
+    expect(of("technician", "Overclocked CPU")).toEqual([{ stat: "skillDamage", value: 10 }]);
+    expect(of("technician", "Enhanced Diagnostics")).toEqual([{ stat: "repairSkills", value: 10 }]);
+    expect(of("firewall", "Bull Rush")).toEqual([]); // "+30% Bonus Armor during cover to cover moves"
+  });
+
   // The sample build without its own specialization
   const noSpec = () => ({ ...Build.parse(buildJson), specialization: undefined });
 
@@ -256,6 +264,44 @@ describe("div2hub specialization trees", () => {
     expect(s.points).toBe(15 + 3 + 3 + 3); // Flashbang has at most 1 tier
     expect(s.hubs.find((h) => h.name === "Weapon Damage Hub")!.used).toBe(15);
     expect(SPEC_POINTS).toBe(165);
+  });
+
+  // Every node outside the weapon hub at its top tier, plus three weapon nodes
+  const fullTree = (id: string) => {
+    const spec = specs.find((s) => s.id === id)!;
+    const tiers = Object.fromEntries(spec.nodes.filter((n) => n.parent !== "Weapon Damage Hub").map((n) => [n.name, n.costs.length]));
+    return { id, tiers: { ...tiers, "E.M.I": 3, Onslaught: 3, "Spray and Pray": 3 } as Record<string, number> };
+  };
+
+  it("a taken node needs its parent at tier 1 or more (game video: the children unlock at One in the Head tier 1)", () => {
+    const problems = (id: string, tiers: Record<string, number>) => specSummary({ ...noSpec(), specialization: { id, tiers } }, catalogGame)!.problems;
+    expect(problems("sharpshooter", { "Breath Control": 1 })).toEqual([{ node: "Breath Control", needs: "One in the Head" }]);
+    expect(problems("sharpshooter", { "Breath Control": 3, "One in the Head": 1 })).toEqual([]);
+    // a weapon node hangs off a hub with no parent: free to take
+    expect(problems("sharpshooter", { "E.M.I": 3 })).toEqual([]);
+    // Technician's Skill Hub hangs off Faraday Field
+    expect(problems("technician", { "Overclocked CPU": 1 })).toEqual([{ node: "Overclocked CPU", needs: "Faraday Field" }]);
+    expect(problems("technician", { "Overclocked CPU": 1, "Faraday Field": 1 })).toEqual([]);
+    // an untaken node is never a problem
+    expect(problems("sharpshooter", {})).toEqual([]);
+    expect(specSummary(Build.parse(buildJson), catalogGame)!.problems).toEqual([]);
+  });
+
+  it("a full Sharpshooter tree is 165 points as in game; div2hub lists one point too many, outside the One in the Head branch", () => {
+    const points = (tiers: Record<string, number>) => specSummary({ ...noSpec(), specialization: { id: "sharpshooter", tiers } }, catalogGame)!;
+    const full = fullTree("sharpshooter").tiers;
+    expect(points(full).points).toBe(165);
+    expect(points(full).pointsNote).toMatch(/calibrated/);
+    // the correction holds only when the unknown node is surely taken
+    const partial = { ...full };
+    delete partial["Breath Control"];
+    expect(points(partial).points).toBe(157);
+    expect(points(partial).pointsNote).toBeUndefined();
+    // a fourth weapon node still goes over
+    expect(points({ ...full, Gunslinger: 3 }).points).toBe(180);
+    // game video: the One in the Head branch costs 27 (15 + 9 + 3)
+    expect(points({ "One in the Head": 5, "Breath Control": 3, "Emergency Cleanse": 1 }).points).toBe(27);
+    for (const id of ["demolitionist", "firewall", "gunner", "survivalist"]) expect(specSummary({ ...noSpec(), specialization: fullTree(id) }, catalogGame)!.points, id).toBe(165);
   });
 
   it("an unknown tree id adds nothing", () => {

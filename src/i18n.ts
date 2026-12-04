@@ -30,6 +30,7 @@ const tr = {
   "skills.calculated": "Hesaplanan kalkan sağlığı: {health}",
   "skills.fromGame": "Oyunda görünen kalkan sağlığı (boşsa hesaplanan kullanılır)",
   "skills.notCounted": "Bu skill hesaba girmiyor; şimdilik yalnız kalkanlar sayılıyor.",
+  "skills.needsSpec": "Bu skill {spec} specialization'ı ve {node} düğümü ister; o olmadan hesaba girmiyor.",
   "skills.hint": "Kalkan değerleri iki wiki'den, oyunda doğrulanmadı. Tier = Skill Tier + armor core sayısı, en çok 6. Oyunda gördüğün değeri girersen o kullanılır.",
   "assume.shieldCover": "Kalkanın karşıladığı vuruş payı %",
   "assume.shieldHint": "Tahmini. Kalkan önce kırılırsa sağlığı dayanıklılığa eklenir; sen önce düşersen kalkan yalnız bu payı karşılamış olur.",
@@ -174,8 +175,9 @@ const tr = {
   "spec.tierAria": "{node} kademesi",
   "spec.notTaken": "Alınmadı",
   "spec.tier": "Kademe {tier} ({points} puan)",
+  "spec.needs": "Oyunda önce {parent} alınmalı.",
   "spec.hint":
-    'Sadece "Increases … by N%" kademeleri stat\'a eklenir; diğerleri metin olarak durur. Kalibrasyon satırına specialization\'dan gelen bir değer koyduysan oradan düş.',
+    'Sadece "Increases … by N%" ve "+N …" kademeleri stat\'a eklenir; "DPS\'e giriyor" etiketli düğümler süre payıyla hesaplanır, diğerleri metin olarak durur. Kalibrasyon satırına specialization\'dan gelen bir değer koyduysan oradan düş.',
 
   "sources.title": "Gear ve silah dışı kaynaklar",
   "sources.hint": "SHD Watch gibi kaynakları buraya oyundaki değerleriyle ekle. Eklediğin kadarını kalibrasyon satırlarından düş.",
@@ -234,6 +236,7 @@ const en: Record<Key, string> = {
   "skills.calculated": "Calculated shield health: {health}",
   "skills.fromGame": "Shield health shown in game (the calculated one is used when empty)",
   "skills.notCounted": "This skill is not in the math; only shields count for now.",
+  "skills.needsSpec": "This skill needs the {spec} specialization with its {node} node; without it, it is not in the math.",
   "skills.hint": "Shield values come from two wikis and are not verified in game. Tier = Skill Tier + number of armor cores, at most 6. A value you enter from the game is used instead.",
   "assume.shieldCover": "Share of hits the shield takes %",
   "assume.shieldHint": "Estimated. If the shield breaks first its health adds to the toughness; if you fall first the shield has only taken this share.",
@@ -378,8 +381,9 @@ const en: Record<Key, string> = {
   "spec.tierAria": "{node} tier",
   "spec.notTaken": "Not taken",
   "spec.tier": "Tier {tier} ({points} points)",
+  "spec.needs": "In game {parent} has to be taken first.",
   "spec.hint":
-    'Only "Increases … by N%" tiers are added to stats; the rest stay as text. If you put a specialization value in the calibration row, subtract it there.',
+    'Only "Increases … by N%" and "+N …" tiers are added to stats; nodes tagged "counts toward DPS" are calculated by their uptime, the rest stay as text. If you put a specialization value in the calibration row, subtract it there.',
 
   "sources.title": "Sources outside gear and weapon",
   "sources.hint": "Add sources like the SHD Watch here with their in-game values. Subtract what you add from the calibration rows.",

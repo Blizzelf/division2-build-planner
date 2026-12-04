@@ -1,10 +1,27 @@
 import type { Build, GameData } from "./schema";
-import { activeSets } from "./stats";
+import { activeSets, specSummary } from "./stats";
 
-// Talents the build has on: gear and weapon talents, and set talents whose piece count is met. Each name once.
+// Specialization nodes the build has taken that talentEffects calculates, with the tier taken.
+// The name is "<Tree> <Node>", so a node cannot be mistaken for a gear talent. A node that needs another weapon type is left out.
+export function specTalents(build: Build, game: GameData): { name: string; tier: number }[] {
+  const s = specSummary(build, game);
+  if (!s) return [];
+  return s.nodes.flatMap((n) => {
+    const name = `${s.spec.name} ${n.node.name}`;
+    const def = n.tier > 0 ? game.talentEffects?.find((t) => t.talent === name) : undefined;
+    const applies = def?.effects.some((e) => e.kind !== "stat" || !e.weaponTypes || e.weaponTypes.includes(build.weapon.type));
+    return applies ? [{ name, tier: n.tier }] : [];
+  });
+}
+
+// A "<Tree> <Node>" name; typed as a gear or weapon talent it does not turn the node on
+const isSpecName = (name: string, game: GameData) => !!game.specializations?.some((s) => s.nodes.some((n) => name === `${s.name} ${n.name}`));
+
+// Talents the build has on: gear and weapon talents, set talents whose piece count is met, and calculated specialization nodes. Each name once.
 export function activeTalents(build: Build, game: GameData): string[] {
   const sets = activeSets(build, game).flatMap((s) => s.def.bonuses.flatMap((b) => (b.talent && s.pieces >= b.pieces ? [b.talent] : [])));
-  return [...new Set([...build.gear.flatMap((g) => (g.talent ? [g.talent] : [])), ...(build.weapon.talent ? [build.weapon.talent] : []), ...sets])];
+  const worn = [...build.gear.flatMap((g) => (g.talent ? [g.talent] : [])), ...(build.weapon.talent ? [build.weapon.talent] : [])].filter((n) => !isSpecName(n, game));
+  return [...new Set([...worn, ...sets, ...specTalents(build, game).map((x) => x.name)])];
 }
 
 // Talent names the engine calculates: talentEffects, and each gear set's stacking, chest and backpack talents
@@ -24,7 +41,7 @@ export function talentUptimes(build: Build, game: GameData): { talent: string; u
   return activeTalents(build, game).flatMap((name) => {
     const def = game.talentEffects?.find((t) => t.talent === name);
     const e = def?.effects.find((x) => "uptime" in x);
-    if (!def || !e || !("uptime" in e)) return [];
+    if (!def || !e || !("uptime" in e) || e.uptime === undefined) return [];
     return [{ talent: name, uptime: build.assumptions.talentUptime?.[name] ?? e.uptime, ...(def.note && { note: def.note }) }];
   });
 }

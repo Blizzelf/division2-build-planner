@@ -17,7 +17,6 @@ export const TYPE_DAMAGE: Record<WeaponType, StatKey> = {
 export const SPEC_POINTS = 165;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-// shortcut: a child node can be taken without its parent (tree order is not checked); warn here if needed
 export function specSummary(build: Build, game: GameData) {
   const sel = build.specialization;
   const spec = sel && game.specializations?.find((s) => s.id === sel.id);
@@ -26,10 +25,27 @@ export function specSummary(build: Build, game: GameData) {
     const tier = Math.min(sel.tiers[node.name] ?? 0, node.costs.length);
     return { node, tier, cost: sum(node.costs.slice(0, tier)) };
   });
+  const hub = (name?: string) => spec.hubs.find((h) => h.name === name);
+  // Tree order (PLAN 3.3): a node opens once its parent node is at tier 1; a hub passes the question up to its own parent.
+  // A break is reported, not enforced: the node's effect still counts.
+  const missing = (parent?: string): string | undefined => {
+    if (!parent) return undefined;
+    const h = hub(parent);
+    if (h) return missing(h.parent);
+    return nodes.find((n) => n.node.name === parent)?.tier ? undefined : parent;
+  };
+  // The catalog's total can differ from the game's; the fix is known only for a tree with every node outside the hubs fully upgraded
+  const fix = game.specPointFixes?.find((f) => f.spec === spec.id);
+  const full = nodes.every((n) => hub(n.node.parent) || n.tier === n.node.costs.length);
   return {
     spec,
     nodes,
-    points: sum(nodes.map((n) => n.cost)),
+    points: sum(nodes.map((n) => n.cost)) + (fix && full ? fix.points : 0),
+    ...(fix && full && { pointsNote: fix.note }),
+    problems: nodes.flatMap((n) => {
+      const needs = n.tier ? missing(n.node.parent) : undefined;
+      return needs ? [{ node: n.node.name, needs }] : [];
+    }),
     hubs: spec.hubs.map((h) => ({ ...h, used: sum(nodes.filter((n) => n.node.parent === h.name).map((n) => n.cost)) })),
     effects: nodes.flatMap((n) => (n.tier ? n.node.effects[n.tier - 1] : [])),
   };
@@ -45,7 +61,8 @@ export function activeSets(build: Build, game: GameData) {
   );
 }
 
-export function aggregate(build: Build, game: GameData) {
+// extra: stats from conditional talents, already averaged over their uptime; only the DPS model passes them
+export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; value: number }[] = []) {
   const contributions: Contribution[] = [];
   const add = (source: string, rolls: { stat: StatKey; value: number }[]) =>
     rolls.forEach(({ stat, value }) => contributions.push({ source, stat, value }));
@@ -71,6 +88,7 @@ export function aggregate(build: Build, game: GameData) {
   if (spec) add(`Specialization (${spec.spec.name})`, spec.effects);
 
   for (const o of build.other) add(o.source, o.stats);
+  add("Talents (average)", extra);
 
   const totals: Partial<Record<StatKey, number>> = {};
   for (const c of contributions) totals[c.stat] = (totals[c.stat] ?? 0) + c.value;

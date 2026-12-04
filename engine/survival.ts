@@ -26,9 +26,15 @@ export function survival(build: Build, game: GameData) {
   // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)
   // A tier is a whole step: a typed 1.5 counts as 1
   const tier = clampTier(t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));
+  // A tree's own skill (the Striker Shield of Firewall) works only with that tree active and its node taken
+  const lockedSkills = (build.skills ?? []).flatMap((sk) => {
+    const r = game.specSkills?.find((x) => x.skill === sk.name);
+    const open = r && build.specialization?.id === r.spec && (build.specialization.tiers[r.node] ?? 0) > 0;
+    return r && !open ? [{ skill: sk.name, spec: game.specializations?.find((x) => x.id === r.spec)?.name ?? r.spec, node: r.node }] : [];
+  });
   const shields = (build.skills ?? []).flatMap((sk) => {
     const def = game.shields?.find((x) => x.name === sk.name);
-    if (!def) return [];
+    if (!def || lockedSkills.some((l) => l.skill === sk.name)) return [];
     const bonus = tier > 0 ? def.tierBonus[tier - 1] : 0;
     const fromGame = (sk.shieldHealth ?? 0) > 0;
     return [{ name: def.name, tier, health: fromGame ? sk.shieldHealth! : def.baseHealth * (1 + (bonus + t("skillHealth")) / 100), fromGame }];
@@ -38,5 +44,5 @@ export function survival(build: Build, game: GameData) {
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
   const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
   const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
-  return { armor, health, pfe, eliteShare, score, shield, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  return { armor, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

@@ -117,6 +117,11 @@ describe("shields", () => {
     expect(r.scoreWithShield).toBeCloseTo(Math.min(r.score + r.shield!.health, r.score / 0.5), 3);
   });
 
+  it("Technician's Amped (+1 Skill Tier) raises the shield tier by one", () => {
+    const b = { ...build, skills: [{ name: "Bulwark Shield" }], specialization: { id: "technician", tiers: { Amped: 1 } } };
+    expect(survival(b, game).shield!.tier).toBe(survival({ ...b, specialization: undefined }, game).shield!.tier + 1);
+  });
+
   it("no skills: no shield and the score stays", () => {
     const r = survival(build, game);
     expect(r.shield).toBeUndefined();
@@ -147,6 +152,56 @@ describe("shields", () => {
   it("Shield Health % and Skill Health % add to the tier bonus", () => {
     const b = withSkills([{ name: "Bulwark Shield" }], (b) => b.other.push({ source: "test", stats: [{ stat: "skillHealth", value: 20 }] }));
     expect(survival(b, game).shield?.health).toBeCloseTo(2654490 * (1 + (133 + 20) / 100), 3);
+  });
+});
+
+describe("specialization skills", () => {
+  const withSkill = (name: string, specialization?: Build["specialization"]) => ({ ...build, skills: [{ name }], specialization });
+  const firewall = (tiers: Record<string, number>) => ({ id: "firewall", tiers });
+
+  it("lists the six skills that belong to a tree, with the node that unlocks each", () => {
+    expect(game.specSkills).toEqual([
+      { skill: "Striker Shield", spec: "firewall", node: "Striker" },
+      { skill: "Tactician Drone", spec: "sharpshooter", node: "Tactician" },
+      { skill: "Banshee Pulse", spec: "gunner", node: "Banshee" },
+      { skill: "Mender Seeker Mine", spec: "survivalist", node: "Mender" },
+      { skill: "Artillery Turret", spec: "demolitionist", node: "Artillery" },
+      { skill: "Artificer Hive", spec: "technician", node: "Artificer" },
+    ]);
+    for (const r of game.specSkills!) expect(game.specializations!.find((s) => s.id === r.spec)!.nodes.map((n) => n.name), r.skill).toContain(r.node);
+  });
+
+  it("the Striker Shield counts only with Firewall and its Striker node", () => {
+    const ok = survival(withSkill("Striker Shield", firewall({ Striker: 1 })), game);
+    expect(ok.shield?.name).toBe("Striker Shield");
+    expect(ok.lockedSkills).toEqual([]);
+    for (const spec of [firewall({}), { id: "gunner", tiers: { Banshee: 1 } }, undefined]) {
+      const r = survival(withSkill("Striker Shield", spec), game);
+      expect(r.shield).toBeUndefined();
+      expect(r.scoreWithShield).toBe(r.score);
+      expect(r.lockedSkills).toEqual([{ skill: "Striker Shield", spec: "Firewall", node: "Striker" }]);
+    }
+  });
+
+  it("a skill that belongs to no tree is never locked", () => {
+    for (const spec of [undefined, { id: "gunner", tiers: {} }]) {
+      const r = survival(withSkill("Bulwark Shield", spec), game);
+      expect(r.shield?.name).toBe("Bulwark Shield");
+      expect(r.lockedSkills).toEqual([]);
+    }
+    // "Striker Drone" is an ordinary drone, not the Firewall skill
+    expect(survival(withSkill("Striker Drone"), game).lockedSkills).toEqual([]);
+  });
+
+  it("a locked skill that is not a shield is listed too; a build with no skills has none", () => {
+    expect(survival(withSkill("Banshee Pulse", firewall({})), game).lockedSkills).toEqual([{ skill: "Banshee Pulse", spec: "Gunner", node: "Banshee" }]);
+    expect(survival(build, game).lockedSkills).toEqual([]);
+    expect(survival({ ...build, specialization: undefined }, game).score).toBe(survival(build, game).score);
+  });
+
+  it("with a locked and an open shield the open one counts", () => {
+    const r = survival({ ...build, skills: [{ name: "Striker Shield" }, { name: "Bulwark Shield" }], specialization: { id: "gunner", tiers: {} } }, game);
+    expect(r.shield?.name).toBe("Bulwark Shield");
   });
 });
 

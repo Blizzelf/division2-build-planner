@@ -3,14 +3,14 @@ import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
 import { catalogGame } from "./div2hub";
 import { Build, GameData } from "./schema";
-import { activeTalents, countedTalents, talentUptimes } from "./talents";
+import { activeTalents, countedTalents, specTalents, talentUptimes } from "./talents";
 
 const game = GameData.parse(gameJson);
 const base = Build.parse(buildJson);
 const effects = (name: string) => game.talentEffects?.find((t) => t.talent === name);
 
 describe("talent effect data", () => {
-  it("has the first seven talents with their source", () => {
+  it("has the talents with their source", () => {
     const sources = Object.fromEntries((game.talentEffects ?? []).map((t) => [t.talent, t.source]));
     expect(sources).toEqual({
       Obliterate: "library",
@@ -20,6 +20,9 @@ describe("talent effect data", () => {
       "Weakest Link": "div2hub",
       "In Sync": "library",
       Heartstopper: "div2hub",
+      "Sharpshooter One in the Head": "game",
+      "Gunner Barrage": "game",
+      "Gunner Emplacement": "game",
     });
   });
 
@@ -59,6 +62,33 @@ describe("activeTalents", () => {
   it("reads an older build without talent uptimes", () => {
     expect(Build.parse(buildJson).assumptions.talentUptime).toBeUndefined();
     expect(Build.safeParse({ ...buildJson, assumptions: { ...buildJson.assumptions, talentUptime: { "Kill Confirmed": 120 } } }).success).toBe(false);
+  });
+});
+
+describe("specTalents", () => {
+  const withSpec = (id: string, tiers: Record<string, number>, type: Build["weapon"]["type"] = "AR") => ({ ...base, weapon: { ...base.weapon, type }, specialization: { id, tiers } });
+
+  it("lists the taken nodes the engine calculates, keyed by tree and node, with the tier", () => {
+    expect(specTalents(withSpec("gunner", { Barrage: 1, Emplacement: 1, Incessant: 3 }), catalogGame)).toEqual([
+      { name: "Gunner Emplacement", tier: 1 },
+      { name: "Gunner Barrage", tier: 1 },
+    ]);
+    expect(specTalents(withSpec("gunner", {}), catalogGame)).toEqual([]);
+    expect(specTalents(base, catalogGame)).toEqual([]); // the sample build's Firewall has none
+  });
+
+  it("leaves out a node that does not apply to the weapon type", () => {
+    expect(specTalents(withSpec("sharpshooter", { "One in the Head": 4 }, "Rifle"), catalogGame)).toEqual([{ name: "Sharpshooter One in the Head", tier: 4 }]);
+    expect(specTalents(withSpec("sharpshooter", { "One in the Head": 4 }, "AR"), catalogGame)).toEqual([]);
+  });
+
+  it("they are active talents, and the conditional ones ask for an uptime", () => {
+    const b = withSpec("gunner", { Barrage: 1 });
+    expect(activeTalents(b, catalogGame)).toContain("Gunner Barrage");
+    expect(talentUptimes(b, catalogGame)).toContainEqual({ talent: "Gunner Barrage", uptime: 30, note: expect.stringContaining("estimated") });
+    // always on with the right weapon: no uptime to ask
+    expect(talentUptimes(withSpec("sharpshooter", { "One in the Head": 5 }, "Rifle"), catalogGame).map((x) => x.talent)).not.toContain("Sharpshooter One in the Head");
+    expect(countedTalents(catalogGame).has("Gunner Emplacement")).toBe(true);
   });
 });
 

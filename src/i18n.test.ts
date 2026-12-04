@@ -37,6 +37,15 @@ describe("language", () => {
     }
   });
 
+  it("has the specialization order and skill texts, with their placeholders", () => {
+    for (const lang of ["en", "tr"] as const) {
+      expect(makeT(lang)("spec.needs", { parent: "One in the Head" })).toContain("One in the Head");
+      const s = makeT(lang)("skills.needsSpec", { spec: "Firewall", node: "Striker" });
+      expect(s).toContain("Firewall");
+      expect(s).toContain("Striker");
+    }
+  });
+
   it("has the shield texts", () => {
     for (const k of ["tile.skills", "skills.none", "skills.pick", "skills.slot", "skills.tier", "skills.calculated", "skills.fromGame", "skills.notCounted", "skills.hint", "row.shield", "assume.shieldCover", "assume.shieldHint"] as const) {
       expect(dict.en[k]).toBeTruthy();

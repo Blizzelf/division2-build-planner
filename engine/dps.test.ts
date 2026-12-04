@@ -254,6 +254,74 @@ describe("talents", () => {
   });
 });
 
+describe("specialization talents", () => {
+  // no Striker stacks, no augments, every bullet hits, no tree: each node's share is easy to see
+  const plain = vary((b) => {
+    noAugments(b);
+    perfectAim(b);
+    b.gear.forEach((g) => delete g.gearSet);
+    delete b.specialization;
+  });
+  const withSpec = (id: string, tiers: Record<string, number>, fn: (b: Build) => void = () => {}) => {
+    const b = structuredClone(plain);
+    b.specialization = { id, tiers };
+    fn(b);
+    return b;
+  };
+  const other = (stat: "headshotDamage" | "rateOfFire" | "weaponHandling", value: number) => (b: Build) => void b.other.push({ source: "test", stats: [{ stat, value }] });
+  const run = (b: Build) => dps(b, catalogGame);
+
+  it("One in the Head: headshot damage by tier, with a Rifle or a Marksman Rifle only", () => {
+    const aim = (type: Build["weapon"]["type"]) => (b: Build) => {
+      b.weapon.type = type;
+      b.assumptions.headshotRate = 50;
+    };
+    const build = (tier: number, type: Build["weapon"]["type"], extra = 0) =>
+      withSpec("sharpshooter", tier ? { "One in the Head": tier } : {}, (b) => {
+        aim(type)(b);
+        if (extra) other("headshotDamage", extra)(b);
+      });
+    expect(run(build(5, "Rifle")).dps).toBeCloseTo(run(build(0, "Rifle", 15)).dps, 3);
+    expect(run(build(2, "MMR")).dps).toBeCloseTo(run(build(0, "MMR", 6)).dps, 3);
+    expect(run(build(5, "Rifle")).dps).toBeGreaterThan(run(build(0, "Rifle")).dps);
+    expect(run(build(5, "Rifle")).talents).toEqual([{ name: "Sharpshooter One in the Head", effect: expect.any(Number) }]);
+    // an assault rifle gets nothing and the talent is not listed
+    expect(run(build(5, "AR")).dps).toBeCloseTo(run(build(0, "AR")).dps, 6);
+    expect(run(build(5, "AR")).talents).toEqual([]);
+  });
+
+  it("Barrage: +5% rate of fire for its uptime (30% estimated); the build's own uptime wins", () => {
+    const barrage = (uptime?: number) => withSpec("gunner", { Barrage: 1 }, (b) => uptime !== undefined && void (b.assumptions.talentUptime = { "Gunner Barrage": uptime }));
+    expect(run(barrage()).dps).toBeCloseTo(run(withSpec("gunner", {}, other("rateOfFire", 1.5))).dps, 3);
+    expect(run(barrage(100)).dps).toBeCloseTo(run(withSpec("gunner", {}, other("rateOfFire", 5))).dps, 3);
+    expect(run(barrage(0)).dps).toBeCloseTo(run(withSpec("gunner", {})).dps, 6);
+    expect(run(barrage(100)).talents).toEqual([{ name: "Gunner Barrage", effect: expect.any(Number) }]);
+    expect(run(barrage(100)).talents[0].effect).toBeGreaterThan(0);
+  });
+
+  it("Emplacement: +10% weapon handling for its uptime, so a shorter reload", () => {
+    const b = withSpec("gunner", { Emplacement: 1 }, (x) => void (x.assumptions.talentUptime = { "Gunner Emplacement": 100 }));
+    const pooled = withSpec("gunner", {}, other("weaponHandling", 10));
+    expect(run(b).cycleSec).toBeCloseTo(run(pooled).cycleSec, 9);
+    expect(run(b).cycleSec).toBeLessThan(run(withSpec("gunner", {})).cycleSec);
+  });
+
+  it("the nodes change DPS only, not the stat totals the game shows", () => {
+    const b = withSpec("gunner", { Barrage: 1, Emplacement: 1 });
+    expect(aggregate(b, catalogGame).totals).toEqual(aggregate(withSpec("gunner", {}), catalogGame).totals);
+  });
+
+  it("a node's name typed as a weapon talent does not turn the node on", () => {
+    const b = withSpec("gunner", {}, (x) => void (x.weapon.talent = "Gunner Barrage"));
+    expect(run(b).talents).toEqual([]);
+    expect(run(b).dps).toBeCloseTo(run(withSpec("gunner", {})).dps, 6);
+  });
+
+  it("the sample build (Firewall, assault rifle) is unchanged: 7,525,192", () => {
+    expect(Math.round(dps(sample, catalogGame).dps)).toBe(7525192);
+  });
+});
+
 describe("talents at the edges", () => {
   it("an empty magazine gives 0 DPS, not NaN", () => {
     const b = structuredClone(sample);

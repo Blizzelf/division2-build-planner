@@ -151,15 +151,17 @@ export const readTalents = (csv: string): Record<string, string> =>
 
 type Spec = NonNullable<GameData["specializations"]>[number];
 
-// trees: tree id (file name) → CSV. Only "Increases <Stat> by N%" sentences become stats;
+// trees: tree id (file name) → CSV. Only "Increases <Stat> by N%" and "+N[%] <Stat>" sentences become stats;
 // conditional sentences ("... with Rifles") and stats the model lacks stay text only.
 export function readSpecializations(trees: Record<string, string>, talentsCsv: string, statsCsv: string): Spec[] {
   const text = readTalents(talentsCsv);
   const statId = new Map(parseCsv(statsCsv).map((r) => [r.name.toLowerCase(), r.id]));
   const effectOf = (t: string) => {
-    const m = /^Increases (.+) by (\d+(?:\.\d+)?)%$/.exec(t.trim());
-    const id = m && statId.get(m[1].toLowerCase());
-    const roll = id && toRoll(id, `${m[2]}%`);
+    const inc = /^Increases (.+) by (\d+(?:\.\d+)?%)$/.exec(t.trim());
+    const plus = /^\+ ?(\d+(?:\.\d+)?%?) (.+)$/.exec(t.trim());
+    const [name, raw] = inc ? [inc[1], inc[2]] : plus ? [plus[2], plus[1]] : [];
+    const id = name && statId.get(name.toLowerCase());
+    const roll = id && raw && toRoll(id, raw);
     return roll ? [roll] : [];
   };
   return Object.entries(trees).map(([id, csv]) => {
@@ -168,7 +170,7 @@ export function readSpecializations(trees: Record<string, string>, talentsCsv: s
     return {
       id,
       name,
-      hubs: rows.filter((r) => r.type === "hub").map((r) => ({ name: r.name, budget: Number(r.budget) })),
+      hubs: rows.filter((r) => r.type === "hub").map((r) => ({ name: r.name, budget: Number(r.budget), ...(r.parent !== "N/A" && { parent: r.parent }) })),
       nodes: rows
         .filter((r) => r.type === "node")
         .map((r) => {
