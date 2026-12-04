@@ -104,6 +104,9 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
         return m ? rolls(m.stats) : [];
       });
       const modSlots = MOD_SLOTS.flatMap((slot) => (r[slot].startsWith("type:") ? [{ slot, type: r[slot].slice(5) }] : []));
+      // The weapon's base headshot damage: in the stat screen's total, though its Breakdown does not list it (PLAN.md 3.3)
+      const hsd = Number(r.hsd);
+      if (hsd > 0) coreAttrs.push({ stat: "headshotDamage", value: hsd, fixed: true });
       const talent = fixed(r.talent_slot);
       const a = attrs.get(fixed(r.minor_1));
       const attribute = a && toRoll(a.stat_id, a.range_max);

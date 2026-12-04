@@ -32,6 +32,12 @@ describe("div2hub weapon catalog", () => {
     expect(catalogWeapons.filter((c) => c.rarity === "exotic")).toHaveLength(49);
   });
 
+  // PLAN 3.3: the stat screen's Headshot Damage total holds only with St. Elmo's base 55 (the hsd column)
+  it("a weapon carries its base headshot damage: AR 55, SMG 50, LMG 65, Rifle 80, Shotgun 45, none on a marksman rifle", () => {
+    const base = (type: string) => [...new Set(catalogWeapons.filter((c) => c.weapon.type === type && c.rarity === "highEnd").map((c) => c.weapon.coreAttrs.find((a) => a.fixed && a.stat === "headshotDamage")?.value))];
+    expect(["AR", "SMG", "LMG", "Rifle", "Shotgun", "MMR"].map(base)).toEqual([[55], [50], [65], [80], [45], [undefined]]);
+  });
+
   it("St. Elmo's Engine: base values, fixed cores and mods", () => {
     const c = catalogWeapons.find((x) => x.weapon.name === "St. Elmo's Engine")!;
     expect(c.rarity).toBe("exotic");
@@ -39,6 +45,7 @@ describe("div2hub weapon catalog", () => {
     expect(c.weapon.coreAttrs).toEqual([
       { stat: "assaultRifleDamage", value: 15 },
       { stat: "healthDamage", value: 21 },
+      { stat: "headshotDamage", value: 55, fixed: true },
     ]);
     expect(c.weapon.mods).toEqual(
       expect.arrayContaining([
@@ -317,7 +324,8 @@ describe("reference build is consistent with the catalog", () => {
     const build = Build.parse(buildJson);
     const c = catalogWeapons.find((x) => x.weapon.name === build.weapon.name)!;
     expect(build.weapon).toMatchObject({ baseDamage: c.weapon.baseDamage, rpm: c.weapon.rpm, reloadSec: c.weapon.reloadSec });
-    expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs);
+    // the saved build predates the fixed flag (share.test.ts keeps it that way)
+    expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs.map(({ stat, value }) => ({ stat, value })));
   });
 
   it("active tree is Firewall (game video), all 165 points spent; 15 of the AR damage is from E.M.I 3, no AR left in calibration", () => {

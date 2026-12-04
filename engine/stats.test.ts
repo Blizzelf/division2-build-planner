@@ -79,7 +79,8 @@ describe("stat aggregation (without the calibration bucket, computed by hand)", 
   it("gear + weapon mods + set/brand bonuses", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(8.7 + 6.0 + 15, 5);
     expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15, 5);
-    expect(r.totals.headshotDamage).toBeCloseTo(14.0 + 8.2, 5);
+    // kneepads + gloves + the weapon's base 55
+    expect(r.totals.headshotDamage).toBeCloseTo(14.0 + 8.2 + 55, 5);
     // 6 cores (113.2) + weapon expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.2, 5);
     // Fenris 1-piece (wiki) + the weapon's AR core (div2hub) + Firewall E.M.I 3

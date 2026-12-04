@@ -90,7 +90,8 @@
     "reloadSec": 2.24,
     "coreAttrs": [
       { "stat": "assaultRifleDamage", "value": 15 },
-      { "stat": "healthDamage", "value": 21.0 }
+      { "stat": "healthDamage", "value": 21.0 },
+      { "stat": "headshotDamage", "value": 55 }
     ],
     "attribute": { "stat": "accuracy", "value": 12 },
     "talent": "Actum Est",
@@ -101,7 +102,7 @@
       { "stat": "criticalHitChance", "value": 15 }
     ],
     "expertise": 10,
-    "note": "baseDamage 46,917.5, rpm 850, reloadSec 2.24 and the AR Damage core of 15 come from the div2hub/game-data catalog (web, not verified in game; core assumed at max roll). The stat screen value of 129,118 matches without calibration as WD 133.2 + AR 42 (Fenris 12, core 15, Firewall E.M.I 3 15) (game video, 3 Dec 2026). Third attribute Accuracy 12% is from the in-game weapon card. rpm 850 also matches 977 / 1.15 (Striker 3-piece). Health Damage 21 is from the stat screen. magSize 30 is from the catalog; Insulated Magazine +40 is from the in-game mod card. The in-game 87 = floor(70 x 1.25): the +25% magazine bonus has no visible source and sits in the calibration bucket (ACR, Born Great and Carbine 7 show 37 without a mod and 56 with a +15 mod; game video, 4 Dec 2026)."
+    "note": "baseDamage 46,917.5, rpm 850, reloadSec 2.24 and the AR Damage core of 15 come from the div2hub/game-data catalog (web, not verified in game; core assumed at max roll). The stat screen value of 129,118 matches without calibration as WD 133.2 + AR 42 (Fenris 12, core 15, Firewall E.M.I 3 15) (game video, 3 Dec 2026). Third attribute Accuracy 12% is from the in-game weapon card. rpm 850 also matches 977 / 1.15 (Striker 3-piece). Health Damage 21 is from the stat screen. Headshot Damage 55 is the weapon's base value (div2hub hsd column); the stat screen's total holds only with it, though its Breakdown does not list it. magSize 30 is from the catalog; Insulated Magazine +40 is from the in-game mod card. The in-game 87 = floor(70 x 1.25): the +25% magazine bonus has no visible source and sits in the calibration bucket (ACR, Born Great and Carbine 7 show 37 without a mod and 56 with a +15 mod; game video, 4 Dec 2026)."
   },
   "assumptions": { "accuracy": 85, "headshotRate": 20, "healthShare": 25 },
   "other": [
@@ -127,11 +128,6 @@
         { "stat": "accuracy", "value": 10 },
         { "stat": "health", "value": 34830 }
       ]
-    },
-    {
-      "source": "St. Elmo's base Headshot Damage (div2hub hsd column; matches the stat screen Breakdown total)",
-      "verified": true,
-      "stats": [{ "stat": "headshotDamage", "value": 55 }]
     },
     {
       "source": "Calibration (the part the stat screen Breakdown does not list)",
