@@ -1,6 +1,8 @@
 import type { Build, GameData } from "./schema";
 import { aggregate } from "./stats";
 
+const clampTier = (n: number) => Math.max(0, Math.min(6, Math.floor(n)));
+
 // Total Armor and Health as the stat screen shows them (PLAN.md 3.2), and how many sudden hits they take.
 // score = (armor + health) / average damage factor per hit; armor is a pool emptied before health, it does not reduce damage
 export function survival(build: Build, game: GameData) {
@@ -22,7 +24,8 @@ export function survival(build: Build, game: GameData) {
   const score = (armor + health) / factor;
 
   // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)
-  const tier = Math.min(6, t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));
+  // A tier is a whole step: a typed 1.5 counts as 1
+  const tier = clampTier(t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));
   const shields = (build.skills ?? []).flatMap((sk) => {
     const def = game.shields?.find((x) => x.name === sk.name);
     if (!def) return [];

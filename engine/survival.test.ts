@@ -149,3 +149,18 @@ describe("shields", () => {
     expect(survival(b, game).shield?.health).toBeCloseTo(2654490 * (1 + (133 + 20) / 100), 3);
   });
 });
+
+describe("shield tier at the edges", () => {
+  const tierWith = (extra: number) => {
+    const b = structuredClone(build);
+    b.skills = [{ name: "Crusader Shield" }];
+    b.other.push({ source: "test", stats: [{ stat: "skillTier", value: extra }] });
+    return survival(b, game).shield!;
+  };
+  it("a fractional skill tier rounds down instead of giving NaN", () => {
+    expect(tierWith(0.5)).toMatchObject({ tier: 2, health: expect.closeTo(1327245 * 1.66, 3) });
+  });
+  it("a negative total gives tier 0, not -1", () => {
+    expect(tierWith(-9)).toMatchObject({ tier: 0, health: 1327245 });
+  });
+});
