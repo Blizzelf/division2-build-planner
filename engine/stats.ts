@@ -1,5 +1,13 @@
 import type { Build, GameData, StatKey, WeaponType } from "./schema";
 
+type Augment = NonNullable<Build["gear"][number]["augment"]>;
+// A piece's augment percent: the value read in game if typed, else the level's value from the table (stops at the top level)
+export function augmentValue(a: Pick<Augment, "id" | "level" | "value">, game: GameData): number {
+  if (a.value !== undefined) return a.value;
+  const t = game.augments?.find((x) => x.id === a.id);
+  return t ? t.base + t.step * (Math.min(a.level, t.maxLevel) - 1) : 0;
+}
+
 export interface Contribution { source: string; stat: StatKey; value: number }
 export interface CapWarning { stat: StatKey; total: number; cap: number; wasted: number }
 

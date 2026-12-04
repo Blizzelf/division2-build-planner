@@ -1,5 +1,5 @@
 import type { Build, GameData } from "./schema";
-import { aggregate } from "./stats";
+import { aggregate, augmentValue } from "./stats";
 import { activeTalents } from "./talents";
 
 const clampTier = (n: number) => Math.max(0, Math.min(6, Math.floor(n)));
@@ -17,7 +17,7 @@ export function survival(build: Build, game: GameData) {
   // Entropy: health from a percent of Total Armor, added before the watch's +10% Health (matches the in-game screen)
   // Augments are off in Raid, Incursion, Dark Zone and Conflict (PLAN 1.3)
   const augmentsOn = game.modes.find((m) => m.id === build.assumptions.mode)?.augments ?? true;
-  const entropy = !augmentsOn ? 0 : build.gear.reduce((sum, g) => sum + (g.augment?.id === "entropy" ? (g.augment.value ?? 0) : 0), 0);
+  const entropy = !augmentsOn ? 0 : build.gear.reduce((sum, g) => sum + (g.augment?.id === "entropy" ? augmentValue(g.augment, game) : 0), 0);
   const health = ((d?.baseHealth ?? 0) + t("health") + (entropy / 100) * armor) * (1 + t("totalHealth") / 100);
   const pfe = Math.min(t("protectionFromElites"), game.caps.find((c) => c.stat === "protectionFromElites")?.value ?? 100);
   // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)

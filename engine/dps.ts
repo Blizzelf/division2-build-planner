@@ -1,6 +1,6 @@
 import type { Build, GameData, TalentEffect } from "./schema";
 import { survival } from "./survival";
-import { aggregate, TYPE_DAMAGE } from "./stats";
+import { aggregate, augmentValue, TYPE_DAMAGE } from "./stats";
 import { activeTalents, specTalents } from "./talents";
 
 interface StackSim {
@@ -65,7 +65,7 @@ function core(build: Build, game: GameData, skip?: string) {
   const augmentsOn = game.modes.find((m) => m.id === a.mode)?.augments ?? true;
   const augment = (id: string) =>
     augmentsOn
-      ? build.gear.reduce((sum, g) => sum + (g.augment?.id === id ? (g.augment.value ?? 0) : 0), 0) / 100
+      ? build.gear.reduce((sum, g) => sum + (g.augment?.id === id ? augmentValue(g.augment, game) : 0), 0) / 100
       : 0;
 
   // Paradox: chance p per bullet for +2 bullets (PLAN 2.4.4). p is capped at 0.45, otherwise the magazine goes to infinity.

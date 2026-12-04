@@ -95,7 +95,7 @@ const GearItem = z.object({
     .object({
       id: AugmentId,
       level: z.number().int().min(1),
-      // The percent shown on the piece's augment line; entered by hand because the level table is unknown
+      // The percent shown on the piece's augment line, as read in game; missing: taken from the level (GameData.augments)
       value: z.number().min(0).optional(),
     })
     .optional(),
@@ -250,6 +250,8 @@ export const GameData = z.object({
   survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct, shieldCover: Pct }).optional(),
   // Shield health at skill tier 0 and the percent bonus for tiers 1–6 (web, two wikis; not verified in game)
   shields: z.array(z.object({ name: z.string(), baseHealth: z.number(), tierBonus: z.array(z.number()).length(6) })).optional(),
+  // Augment value by level: base at level 1, plus step per level, up to maxLevel (div2hub augments.csv)
+  augments: z.array(z.object({ id: AugmentId, base: z.number(), step: z.number(), maxLevel: z.number().int() })).optional(),
   // talent: a gear, weapon or set talent's name, or "<Tree> <Node>" for a specialization node. source "game": read on the game's own card
   // effects empty: counted, the catalog's numbers already hold what the talent does (Bullet Hell)
   talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub", "game"]), note: z.string().optional(), effects: z.array(TalentEffect) })).optional(),

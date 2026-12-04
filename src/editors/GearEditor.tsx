@@ -1,4 +1,5 @@
-import { catalogGear, catalogGearMods } from "../../engine/div2hub";
+import { augmentValue } from "../../engine/augments";
+import { catalogAugments, catalogGear, catalogGearMods } from "../../engine/div2hub";
 import { AugmentId } from "../../engine/schema";
 import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, type Gear } from "../labels";
 import { game, useApp } from "../state";
@@ -139,7 +140,12 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             edit((b) => {
               const x = b.gear[i];
               if (!e.target.value) delete x.augment;
-              else x.augment = { level: 1, value: 0, ...x.augment, id: e.target.value as AugmentId };
+              else {
+                // a new type keeps the item's level (Y8S4) and takes that level's value
+                const id = e.target.value as AugmentId;
+                const level = x.augment?.level ?? 1;
+                x.augment = { id, level, value: augmentValue({ id, level }, game) };
+              }
             })
           }
         >
@@ -150,6 +156,25 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             </option>
           ))}
         </select>
+        {g.augment && (
+          <select
+            aria-label={t("gear.augLevel", { slot: slotName })}
+            value={g.augment.level}
+            onChange={(e) =>
+              edit((b) => {
+                const a = b.gear[i].augment!;
+                const level = Number(e.target.value);
+                b.gear[i].augment = { id: a.id, level, value: augmentValue({ id: a.id, level }, game) };
+              })
+            }
+          >
+            {Array.from({ length: game.augments?.find((x) => x.id === g.augment!.id)?.maxLevel ?? 10 }, (_, n) => (
+              <option key={n} value={n + 1}>
+                {t("gear.level", { n: n + 1 })}
+              </option>
+            ))}
+          </select>
+        )}
         <Num label={t("gear.expertise", { slot: slotName })} value={g.expertise ?? 0} onChange={(v) => edit((b) => void (b.gear[i].expertise = Math.min(100, Math.max(0, Math.round(v)))))} />
         {g.augment && (
           <Num
@@ -159,6 +184,11 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
           />
         )}
       </div>
+      {g.augment && (
+        <p className="hint" lang="en">
+          {catalogAugments.find((a) => a.id === g.augment!.id)?.text.replace("{}", `${fmt(augmentValue(g.augment, game), 1)}%`)}
+        </p>
+      )}
     </section>
   );
 }

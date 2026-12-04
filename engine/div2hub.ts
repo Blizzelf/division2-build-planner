@@ -1,5 +1,6 @@
 // Loads the CSVs under data/div2hub (npm run data:sync) with Vite ?raw
 import attributes from "../data/div2hub/attributes.csv?raw";
+import augments from "../data/div2hub/augments.csv?raw";
 import backpacks from "../data/div2hub/gear/backpacks.csv?raw";
 import brand_sets from "../data/div2hub/gear/brand_sets.csv?raw";
 import chests from "../data/div2hub/gear/chests.csv?raw";
@@ -30,9 +31,11 @@ import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import gameTalents from "../data/y8/talents.json";
-import { parseCsv, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
+import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
+// The nine augments with their game text and value table
+export const catalogAugments = readAugments(augments);
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogWeaponMods = readWeaponMods(weapon_mods);
 export const catalogWeaponAttributes = readWeaponAttributes(attributes);
@@ -52,6 +55,7 @@ export const catalogGame = {
     specialization_talents,
     stats,
   ),
+  augments: catalogAugments.map(({ id, base, step, maxLevel }) => ({ id, base, step, maxLevel })),
 };
 export const catalogGear = readGear(
   { attributes, brand_sets, gear_sets, masks, chests, backpacks, gloves, holsters, knees },

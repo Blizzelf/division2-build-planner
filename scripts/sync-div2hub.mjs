@@ -7,6 +7,7 @@ const COMMIT = "ad478ec7dadd8b62a495a08359fbcf3fee54b7fb";
 const FILES = [
   "LICENSE",
   "attributes.csv",
+  "augments.csv",
   "gear/backpacks.csv",
   "gear/brand_sets.csv",
   "gear/chests.csv",

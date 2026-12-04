@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { catalogGear, catalogGearAttributes } from "../engine/div2hub";
+import { augmentTips } from "../engine/augments";
 import { recalEligible, recalSuggestions } from "../engine/recal";
 import { survival } from "../engine/survival";
 import { LABEL, SLOT_KEYS, brief } from "./labels";
@@ -29,6 +30,7 @@ export function StatPanel() {
   const chc = total("criticalHitChance");
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
+  const levelUps = useMemo(() => augmentTips(build, game), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
@@ -106,6 +108,27 @@ export function StatPanel() {
           </ul>
         )}
         <p className="hint">{t("recal.note")}</p>
+      </section>
+
+      <section className="tips">
+        <h2>{t("aug.title")}</h2>
+        {levelUps.length === 0 ? (
+          <p className="hint">{t("aug.none")}</p>
+        ) : (
+          <ul>
+            {levelUps.map((x) => {
+              // each counted augment changes either DPS or toughness
+              const key = x.next.dps > 0 ? "dps" : "toughness";
+              return (
+                <li key={x.slot}>
+                  <span>{t("aug.tip", { slot: slotName(x.slot), name: x.id[0].toUpperCase() + x.id.slice(1), from: x.level, to: x.level + 1, kind: t(`aug.${key}`), max: x.maxLevel, top: percent(x.top[key], 1) })}</span>
+                  <span className="delta up">+{percent(x.next[key], 1)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="hint">{t("aug.note")}</p>
       </section>
     </aside>
   );

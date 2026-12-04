@@ -1,5 +1,5 @@
 // Converts the div2hub/game-data CSVs (CC BY 4.0) into the model's shape. Reads no files; takes the text.
-import { StatKey, type Build, type GameData, type WeaponType } from "./schema";
+import { AugmentId, StatKey, type Build, type GameData, type WeaponType } from "./schema";
 
 type Roll = Build["weapon"]["mods"][number];
 type BonusSet = GameData["gearSets"][number];
@@ -269,6 +269,15 @@ export const readGearMods = (csv: string) =>
   });
 
 // A hand-written set stays; the catalog set of the same name is not added
+// Augments: "1.6%" style values; the level count follows from min, max and the step per level
+export const readAugments = (csv: string) =>
+  parseCsv(csv).flatMap((r) => {
+    const id = AugmentId.safeParse(r.name.toLowerCase());
+    if (!id.success) return [];
+    const [base, max, step] = [r.min_value, r.max_value, r.fidelity].map((v) => parseFloat(v));
+    return [{ id: id.data, name: r.name, text: r.description, base, step, maxLevel: Math.round((max - base) / step) + 1 }];
+  });
+
 export function withCatalogSets(game: GameData, sets: BonusSet[]): GameData {
   const have = new Set(game.gearSets.map((s) => s.name));
   return { ...game, gearSets: [...game.gearSets, ...sets.filter((s) => !have.has(s.name))] };
