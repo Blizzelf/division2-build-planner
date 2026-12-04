@@ -21,11 +21,11 @@ From the piece cards in the gameplay video (3 December 2026). Differences from t
 | Holster | Striker's Holster (Prototype) | Paradox Lv1 | WD 21.0 | CHD 16.8 |
 | Kneepads | Striker's Kneepads (Prototype) | Entropy Lv1 | WD 20.9 | HSD 14.0 |
 | Gloves | Tassar Fist Enhancers (Fenris Group AB, High-End) | – | WD 15.0 | CHC 6.0 (recalibrated), HSD 8.2 |
-| Backpack | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | – (gear mod slot empty) |
+| Backpack | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | –; gear mod PfE 12.0 (fitted after the video) |
 
 - Expertise on Prototype pieces: +30% Armor; +10% Armor on the gloves and backpack
 - Prototype pieces keep their gear mod slot: the Gear Modding screen shows a "Defensive System: Mending" mod (+12.0% Protection from Elites) on the prototype mask and on the chest (screenshots, 4 December 2026). The piece card lists a fitted mod among the attributes, which is why no empty slot showed on the cards
-- The same screen shows a "Defensive Protocol: Resilience" mod (+12.0% Protection from Elites) on Memento. It was fitted after the stat screen in 1.2 was read (24.0% there), so the saved build leaves Memento's slot empty
+- The same screen shows a "Defensive Protocol: Resilience" mod (+12.0% Protection from Elites) on Memento. It was fitted after the Stats tab was read (24.0% there, 3.3), so the saved build's total is 36.0: three mods of 12. The 36 is a sum of the three cards, not a number read on the Stats tab
 - Augment lines on that screen: Quantum level 1 "Provides a 1.6% chance of gaining 70% damage resistance for 2s. The bonus cannot refresh while active."; Paradox level 1 1.5%
 - Weapon: St. Elmo's Engine (Exotic AR, Actum Est), expertise +10% WD, 3rd attribute Accuracy 12%
   - Mods: Conductor Rail (+15% CHD), Insulated Magazine (+40), Insulated Grip (+10% Weapon Handling), Overcharged Muzzle (+15% CHC)

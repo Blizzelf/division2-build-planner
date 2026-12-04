@@ -72,6 +72,7 @@
         { "type": "skillTier", "value": 1 }
       ],
       "attributes": [],
+      "mod": { "stat": "protectionFromElites", "value": 12.0 },
       "talent": "Kill Confirmed",
       "expertise": 10
     }

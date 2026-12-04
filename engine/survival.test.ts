@@ -42,10 +42,10 @@ describe("armor and health", () => {
 
 describe("survival score", () => {
   const r = survival(build, game);
-  it("the sample build: PfE 24 and half the hits from elites", () => {
-    expect(r.pfe).toBe(24);
+  it("the sample build: PfE 36 (three gear mods of 12) and half the hits from elites", () => {
+    expect(r.pfe).toBe(36);
     expect(r.eliteShare).toBe(50);
-    expect(r.score).toBeCloseTo((r.armor + r.health) / (0.5 * 0.76 + 0.5), 3);
+    expect(r.score).toBeCloseTo((r.armor + r.health) / (0.5 * 0.64 + 0.5), 3);
   });
 
   it("no hits from elites: the score is armor plus health; all from elites: PfE counts in full", () => {
@@ -55,7 +55,7 @@ describe("survival score", () => {
       return survival(b, game).score;
     };
     expect(share(0)).toBeCloseTo(r.armor + r.health, 3);
-    expect(share(100)).toBeCloseTo((r.armor + r.health) / 0.76, 3);
+    expect(share(100)).toBeCloseTo((r.armor + r.health) / 0.64, 3);
   });
 
   it("Protection from Elites stops at 80", () => {
@@ -63,7 +63,7 @@ describe("survival score", () => {
     b.other.push({ source: "test", stats: [{ stat: "protectionFromElites", value: 71 }] });
     expect(survival(b, game).pfe).toBe(80);
     // the player sees the wasted part like the CHC cap
-    expect(aggregate(b, game).warnings).toContainEqual({ stat: "protectionFromElites", total: 95, cap: 80, wasted: 15 });
+    expect(aggregate(b, game).warnings).toContainEqual({ stat: "protectionFromElites", total: 107, cap: 80, wasted: 27 });
   });
 
   it("armor regen and armor on kill are shown but do not change the score", () => {

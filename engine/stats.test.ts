@@ -51,10 +51,13 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
 
   // Stats tab, Defense and Skill Slot 1 (game video, PLAN.md 3.3): the screen shows whole numbers
   it("the Stats tab's exact numbers: Armor 1,084,370, Max Health 394,954, Striker Shield tier 2 with 2,203,227 health", () => {
-    const r = survival({ ...build, skills: [{ name: "Striker Shield" }, { name: "Reviver Hive" }] }, game);
+    // Memento's Protection from Elites mod was fitted after that screen was read (PLAN.md 1.1)
+    const then = build.gear.map((g) => (g.slot === "backpack" ? { ...g, mod: undefined } : g));
+    const r = survival({ ...build, gear: then, skills: [{ name: "Striker Shield" }, { name: "Reviver Hive" }] }, game);
     expect(Math.abs(r.armor - 1084370)).toBeLessThanOrEqual(1);
     expect(Math.abs(r.health - 394954)).toBeLessThanOrEqual(1);
     expect(r.pfe).toBe(24);
+    expect(survival(build, game).pfe).toBe(36);
     expect(r.lockedSkills).toEqual([]); // the sample build's Firewall has the Striker node
     expect(r.shield).toMatchObject({ name: "Striker Shield", tier: 2, fromGame: false });
     expect(Math.round(r.shield!.health)).toBe(2203227);
@@ -87,7 +90,7 @@ describe("stat aggregation (without the calibration bucket, computed by hand)", 
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15);
     expect(r.totals.weaponHandling).toBe(25); // Striker 2-piece 15 + grip 10
     expect(r.totals.rateOfFire).toBe(15); // Striker 3-piece
-    expect(r.totals.protectionFromElites).toBe(24);
+    expect(r.totals.protectionFromElites).toBe(36); // a gear mod of 12 on the mask, the chest and Memento
     expect(r.totals.armor).toBe(170000);
   });
 
