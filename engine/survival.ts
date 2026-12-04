@@ -19,5 +19,21 @@ export function survival(build: Build, game: GameData) {
   const pfe = Math.min(t("protectionFromElites"), game.caps.find((c) => c.stat === "protectionFromElites")?.value ?? 100);
   const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
   const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
-  return { armor, health, pfe, eliteShare, score: (armor + health) / factor, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  const score = (armor + health) / factor;
+
+  // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)
+  const tier = Math.min(6, t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));
+  const shields = (build.skills ?? []).flatMap((sk) => {
+    const def = game.shields?.find((x) => x.name === sk.name);
+    if (!def) return [];
+    const bonus = tier > 0 ? def.tierBonus[tier - 1] : 0;
+    const fromGame = (sk.shieldHealth ?? 0) > 0;
+    return [{ name: def.name, tier, health: fromGame ? sk.shieldHealth! : def.baseHealth * (1 + (bonus + t("skillHealth")) / 100), fromGame }];
+  });
+  // Only one shield is out at a time
+  const shield = shields.sort((a, b) => b.health - a.health)[0];
+  // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
+  const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
+  const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
+  return { armor, health, pfe, eliteShare, score, shield, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

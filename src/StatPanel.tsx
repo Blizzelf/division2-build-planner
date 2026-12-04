@@ -78,7 +78,8 @@ export function StatPanel() {
         <Line label={t("row.reload")} value={now.weapon.reloadSec} diff={now.weapon.reloadSec - ref.s.weapon.reloadSec} digits={2} lowerIsBetter />
         <Line label={t("row.armor")} value={sv.armor} diff={sv.armor - rsv.armor} digits={0} />
         <Line label={t("row.health")} value={sv.health} diff={sv.health - rsv.health} digits={0} />
-        <Line label={t("row.toughness")} value={sv.score} diff={sv.score - rsv.score} digits={0} />
+        {sv.shield && <Line label={t("row.shield")} value={sv.shield.health} diff={sv.shield.health - (rsv.shield?.health ?? 0)} digits={0} />}
+        <Line label={t("row.toughness")} value={sv.scoreWithShield} diff={sv.scoreWithShield - rsv.scoreWithShield} digits={0} />
       </dl>
       <button type="button" className="link" onClick={() => setScreen("compare")}>
         {t("panel.allStats")}

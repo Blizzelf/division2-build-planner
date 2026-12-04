@@ -6,7 +6,7 @@ import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
-import { catalogGame, catalogGear, catalogGearAttributes, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
+import { catalogGame, catalogSkills, catalogGear, catalogGearAttributes, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
 
@@ -313,5 +313,12 @@ describe("div2hub gear sets", () => {
     expect(striker[0].bonuses.some((b) => b.stacking)).toBe(true);
     const ids = [...game.gearSets, ...game.brands].map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("skills", () => {
+  it("lists the 43 skill variants by name with their skill", () => {
+    expect(catalogSkills).toHaveLength(43);
+    expect(catalogSkills).toContainEqual({ name: "Bulwark Shield", skill: "Shield" });
   });
 });

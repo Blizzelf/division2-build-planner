@@ -1,3 +1,4 @@
+import { survival } from "../../engine/survival";
 import { talentUptimes } from "../../engine/talents";
 import { game, useApp } from "../state";
 import { Field, pct } from "../ui";
@@ -31,6 +32,14 @@ export function AssumptionsEditor() {
       </div>
       {!mode.augments && <p className="hint">{t("assume.augmentsOff", { mode: modeName(mode) })}</p>}
       <p className="hint">{t("assume.eliteHint")}</p>
+      {survival(build, game).shield && (
+        <>
+          <div className="cols">
+            <Field label={t("assume.shieldCover")} value={a.shieldCover ?? game.survival?.shieldCover ?? 0} onChange={(v) => edit((b) => void (b.assumptions.shieldCover = pct(v)))} />
+          </div>
+          <p className="hint">{t("assume.shieldHint")}</p>
+        </>
+      )}
       {uptimes.length > 0 && (
         <>
           <div className="cols">

@@ -84,3 +84,68 @@ describe("survival and game modes", () => {
     expect(survival(raid, game).health).toBeCloseTo(survival(none, game).health, 6);
   });
 });
+
+describe("shield data and build skills", () => {
+  it("has the four shields with their tier 0 health and tier bonuses", () => {
+    expect(game.shields).toEqual([
+      { name: "Bulwark Shield", baseHealth: 2654490, tierBonus: [67, 133, 200, 266, 333, 400] },
+      { name: "Crusader Shield", baseHealth: 1327245, tierBonus: [40, 66, 100, 150, 200, 250] },
+      { name: "Deflector Shield", baseHealth: 2123592, tierBonus: [40, 66, 100, 150, 200, 250] },
+      { name: "Striker Shield", baseHealth: 1327245, tierBonus: [40, 66, 100, 150, 200, 250] },
+    ]);
+  });
+
+  it("a build holds at most two skills; an older build has none", () => {
+    expect(Build.parse(buildJson).skills).toBeUndefined();
+    expect(Build.safeParse({ ...buildJson, skills: [{ name: "Bulwark Shield" }, { name: "Restorer Hive", shieldHealth: 1 }] }).success).toBe(true);
+    expect(Build.safeParse({ ...buildJson, skills: [{ name: "a" }, { name: "b" }, { name: "c" }] }).success).toBe(false);
+  });
+});
+
+describe("shields", () => {
+  const withSkills = (skills: Build["skills"], fn: (b: Build) => void = () => {}) => {
+    const b = structuredClone(build);
+    b.skills = skills;
+    fn(b);
+    return b;
+  };
+  const plain = survival(build, game);
+
+  it("the sample build with a Bulwark: tier = skill tier 1 + one armor core = 2", () => {
+    const r = survival(withSkills([{ name: "Bulwark Shield" }]), game);
+    expect(r.shield).toEqual({ name: "Bulwark Shield", tier: 2, health: expect.closeTo(2654490 * 2.33, 3), fromGame: false });
+    expect(r.scoreWithShield).toBeCloseTo(Math.min(r.score + r.shield!.health, r.score / 0.5), 3);
+  });
+
+  it("no skills: no shield and the score stays", () => {
+    const r = survival(build, game);
+    expect(r.shield).toBeUndefined();
+    expect(r.scoreWithShield).toBe(r.score);
+  });
+
+  it("two shields count the larger one", () => {
+    expect(survival(withSkills([{ name: "Crusader Shield" }, { name: "Bulwark Shield" }]), game).shield?.name).toBe("Bulwark Shield");
+  });
+
+  it("the shield's share of hits: 0 adds nothing, 100 adds its health", () => {
+    const share = (n: number) => survival(withSkills([{ name: "Bulwark Shield" }], (b) => void (b.assumptions.shieldCover = n)), game);
+    expect(share(0).scoreWithShield).toBeCloseTo(plain.score, 3);
+    const full = share(100);
+    expect(full.scoreWithShield).toBeCloseTo(full.score + full.shield!.health, 3);
+  });
+
+  it("the tier stops at 6", () => {
+    const b = withSkills([{ name: "Crusader Shield" }], (b) => b.other.push({ source: "test", stats: [{ stat: "skillTier", value: 9 }] }));
+    expect(survival(b, game).shield).toMatchObject({ tier: 6, health: expect.closeTo(1327245 * 3.5, 3) });
+  });
+
+  it("a health read in game replaces the calculation; 0 does not", () => {
+    expect(survival(withSkills([{ name: "Bulwark Shield", shieldHealth: 5000000 }]), game).shield).toMatchObject({ health: 5000000, fromGame: true });
+    expect(survival(withSkills([{ name: "Bulwark Shield", shieldHealth: 0 }]), game).shield?.fromGame).toBe(false);
+  });
+
+  it("Shield Health % and Skill Health % add to the tier bonus", () => {
+    const b = withSkills([{ name: "Bulwark Shield" }], (b) => b.other.push({ source: "test", stats: [{ stat: "skillHealth", value: 20 }] }));
+    expect(survival(b, game).shield?.health).toBeCloseTo(2654490 * (1 + (133 + 20) / 100), 3);
+  });
+});

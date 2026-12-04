@@ -40,7 +40,7 @@ const start = ((): { build: Build; message: Message } => {
 })();
 
 export type Screen = "build" | "compare" | "saved" | "library" | "settings";
-export type Selected = "weapon" | Gear["slot"] | "spec" | "sources" | "assumptions";
+export type Selected = "weapon" | Gear["slot"] | "spec" | "skills" | "sources" | "assumptions";
 
 function useAppState() {
   const [build, setBuild] = useState(start.build);

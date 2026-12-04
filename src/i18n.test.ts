@@ -37,6 +37,13 @@ describe("language", () => {
     }
   });
 
+  it("has the shield texts", () => {
+    for (const k of ["tile.skills", "skills.none", "skills.pick", "skills.slot", "skills.tier", "skills.calculated", "skills.fromGame", "skills.notCounted", "skills.hint", "row.shield", "assume.shieldCover", "assume.shieldHint"] as const) {
+      expect(dict.en[k]).toBeTruthy();
+      expect(dict.tr[k]).toBeTruthy();
+    }
+  });
+
   it("has the talent uptime texts", () => {
     expect(dict.en["assume.uptime"]).toContain("{name}");
     expect(dict.tr["assume.uptime"]).toContain("{name}");

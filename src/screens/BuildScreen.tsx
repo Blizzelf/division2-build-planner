@@ -3,6 +3,7 @@ import { SPEC_POINTS, specSummary } from "../../engine/stats";
 import { AssumptionsEditor } from "../editors/AssumptionsEditor";
 import { GearEditor } from "../editors/GearEditor";
 import { SetsList } from "../editors/SetsList";
+import { SkillsEditor } from "../editors/SkillsEditor";
 import { SourcesEditor } from "../editors/SourcesEditor";
 import { SpecEditor } from "../editors/SpecEditor";
 import { WeaponEditor } from "../editors/WeaponEditor";
@@ -63,6 +64,7 @@ export function BuildScreen() {
         <Tile id="spec" kind={t("tile.spec")} title={spec?.spec.name ?? t("spec.none")}>
           {spec && <span className="tile-meta">{t("spec.points", { used: spec.points, total: SPEC_POINTS })}</span>}
         </Tile>
+        <Tile id="skills" kind={t("tile.skills")} title={(build.skills ?? []).map((s) => s.name).join(" · ") || t("skills.none")} />
         <Tile id="sources" kind={t("tile.sources")} title={t("tile.sourcesCount", { n: build.other.length })}>
           <span className="tile-meta">{build.other.map((o) => o.source).join(" · ") || "–"}</span>
         </Tile>
@@ -74,6 +76,7 @@ export function BuildScreen() {
       {selected === "weapon" && <WeaponEditor />}
       {slot && <GearEditor slot={slot[0]} slotName={t(slot[1])} />}
       {selected === "spec" && <SpecEditor />}
+      {selected === "skills" && <SkillsEditor />}
       {selected === "sources" && <SourcesEditor />}
       {selected === "assumptions" && <AssumptionsEditor />}
       <SetsList />

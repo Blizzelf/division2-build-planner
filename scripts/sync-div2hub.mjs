@@ -17,6 +17,7 @@ const FILES = [
   "gear/holsters.csv",
   "gear/knees.csv",
   "gear/masks.csv",
+  "skills/skills.csv",
   "specializations/demolitionist.csv",
   "specializations/firewall.csv",
   "specializations/gunner.csv",

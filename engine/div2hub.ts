@@ -10,6 +10,7 @@ import gloves from "../data/div2hub/gear/gloves.csv?raw";
 import holsters from "../data/div2hub/gear/holsters.csv?raw";
 import knees from "../data/div2hub/gear/knees.csv?raw";
 import masks from "../data/div2hub/gear/masks.csv?raw";
+import skills from "../data/div2hub/skills/skills.csv?raw";
 import demolitionist from "../data/div2hub/specializations/demolitionist.csv?raw";
 import firewall from "../data/div2hub/specializations/firewall.csv?raw";
 import gunner from "../data/div2hub/specializations/gunner.csv?raw";
@@ -29,7 +30,7 @@ import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import gameTalents from "../data/y8/talents.json";
-import { readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
+import { parseCsv, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
 import { GameData } from "./schema";
 
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
@@ -38,6 +39,8 @@ export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
+// Skill variant names only; div2hub has no skill numbers
+export const catalogSkills = parseCsv(skills).map((r) => ({ name: r.name, skill: r.skill }));
 // Gear and weapon talents in one dictionary; the names do not clash
 // Game text read from the Library (data/y8/library.md) overrides the div2hub text
 export const catalogTalents: Record<string, string> = { ...readTalents(gear_talents), ...readTalents(weapon_talents), ...gameTalents };

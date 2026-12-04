@@ -141,9 +141,10 @@ export const Build = z.object({
   weapon: Weapon,
   // DPS assumptions, all percent: accuracy, headshot rate, share of damage that goes to health
   // mode: an id from GameData.modes; if missing or unknown, augments count as on
+  // shieldCover: percent of incoming hits a deployed shield takes; overrides GameData.survival's default
   // eliteShare: percent of incoming hits from elites (Protection from Elites applies); overrides GameData.survival's default
   // talentUptime: talent name → percent of the time a conditional talent is up; overrides GameData.talentEffects' default
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional() }),
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional(), shieldCover: Pct.optional() }),
   // Sources outside gear/weapon: SHD watch, specialization, calibration difference
   // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
@@ -154,6 +155,8 @@ export const Build = z.object({
       verified: z.boolean().optional(),
     }),
   ),
+  // Up to two skills by variant name (div2hub skills.csv). shieldHealth: the shield health read in game; it replaces the calculated one
+  skills: z.array(z.object({ name: z.string(), shieldHealth: z.number().min(0).optional() })).max(2).optional(),
   // Specialization tree (a GameData.specializations id) and node name → tier taken
   specialization: z.object({ id: z.string(), tiers: z.record(z.string(), z.number().int().min(0)) }).optional(),
 });
@@ -233,7 +236,9 @@ export const GameData = z.object({
   brands: z.array(BonusSet),
   specializations: z.array(Specialization).optional(),
   // Level 40 base armor per slot (before expertise), base health, default share of hits from elites
-  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct }).optional(),
+  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct, shieldCover: Pct }).optional(),
+  // Shield health at skill tier 0 and the percent bonus for tiers 1–6 (web, two wikis; not verified in game)
+  shields: z.array(z.object({ name: z.string(), baseHealth: z.number(), tierBonus: z.array(z.number()).length(6) })).optional(),
   talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub"]), note: z.string().optional(), effects: z.array(TalentEffect).min(1) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;
