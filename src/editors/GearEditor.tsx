@@ -1,10 +1,10 @@
 import { augmentValue } from "../../engine/augments";
-import { catalogAugments, catalogGear, catalogGearMods, catalogSchematics, protoRangeOf } from "../../engine/div2hub";
+import { catalogAllSchematics, catalogAugments, catalogFreeTalents, catalogGear, catalogGearMods, protoRangeOf } from "../../engine/div2hub";
 import { AugmentId } from "../../engine/schema";
-import { pickSchematic, removeSchematic, schematicFits } from "../../engine/schematics";
+import { isTalentSchematic, pickSchematic, removeSchematic, schematicFits, schematicKey, wornKey } from "../../engine/schematics";
 import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, schematicChange, type Gear } from "../labels";
 import { game, useApp } from "../state";
-import { Num, RollRow, Talent, talentTag } from "../ui";
+import { Num, RollRow, Talent, isCounted, talentTag } from "../ui";
 
 // Picking replaces the piece in the slot with the catalog one; expertise and augment are reset
 function GearPicker({ slot, slotName, onPick }: { slot: Gear["slot"]; slotName: string; onPick: (g: Gear) => void }) {
@@ -47,6 +47,12 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
         <GearPicker slot={slot} slotName={slotName} onPick={pick} />
       </section>
     );
+  // A chest or backpack of a brand rolls its talent; a named, exotic or set talent is fixed (it is in no rollable list)
+  const swapped = g.schematic?.talentBefore !== undefined;
+  const list = g.brand && (g.slot === "chest" || g.slot === "backpack") ? catalogFreeTalents(g.slot) : undefined;
+  const rolls = list && (!g.talent || swapped || list.includes(g.talent)) ? list : undefined;
+  // what fits is judged on the piece without its Schematic: a talent Schematic no longer fits the talent it put there
+  const fitting = catalogAllSchematics.filter((s) => schematicFits(removeSchematic(g), s));
   return (
     <section className="card">
       <header>
@@ -56,6 +62,29 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
         <h2>{g.name}</h2>
       </header>
       {g.talent && <Talent name={g.talent} note={t(talentTag(g.talent))} />}
+      {rolls && (
+        <select
+          aria-label={t("gear.talentAria", { slot: slotName })}
+          value={g.talent ?? ""}
+          disabled={swapped}
+          onChange={(e) =>
+            edit((b) => {
+              if (e.target.value) b.gear[i].talent = e.target.value;
+              else delete b.gear[i].talent;
+            })
+          }
+        >
+          <option value="">{t("talent.none")}</option>
+          {/* a talent a Schematic put there may not be one the slot rolls */}
+          {g.talent && !rolls.includes(g.talent) && <option value={g.talent}>{g.talent}</option>}
+          {rolls.map((n) => (
+            <option key={n} value={n}>
+              {isCounted(n) ? t("talent.option", { name: n, tag: t(talentTag(n)) }) : n}
+            </option>
+          ))}
+        </select>
+      )}
+      {swapped && <p className="hint">{t("talent.bySchematic")}</p>}
       <GearPicker slot={slot} slotName={slotName} onPick={pick} />
       <select
         aria-label={t("gear.setAria", { slot: slotName })}
@@ -67,9 +96,12 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             delete x.brand;
             const [kind, id] = e.target.value.split(":");
             if (id) x[kind as "gearSet" | "brand"] = id;
-            // a gear set Schematic does not stay on a brand piece (or the other way round)
-            const s = catalogSchematics.find((c) => c.name === x.schematic?.name);
-            if (s && !schematicFits(x, s)) b.gear[i] = removeSchematic(x);
+            // a gear set Schematic does not stay on a brand piece (or the other way round); one the lists do not know stays
+            const known = catalogAllSchematics.filter((c) => schematicKey(c) === wornKey(x.schematic));
+            if (known.length > 0 && !known.some((c) => schematicFits(removeSchematic(x), c))) b.gear[i] = removeSchematic(x);
+            // nor does a rolled talent stay on a gear set piece
+            const y = b.gear[i];
+            if (y.gearSet && y.talent && (y.slot === "chest" || y.slot === "backpack") && catalogFreeTalents(y.slot).includes(y.talent)) delete y.talent;
           })
         }
       >
@@ -189,23 +221,48 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
           {catalogAugments.find((a) => a.id === g.augment!.id)?.text.replace("{}", `${augmentValue(g.augment, game)}%`)}
         </p>
       )}
-      {g.rarity === "prototype" && (
-        <div className="row augment">
-          <select
-            aria-label={t("gear.schAria", { slot: slotName })}
-            value={g.schematic?.name ?? ""}
+      <div className="row augment">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={g.rarity === "prototype"}
             onChange={(e) =>
               edit((b) => {
-                const s = catalogSchematics.find((x) => x.name === e.target.value);
+                // unticking takes the Schematic off and gives the piece the rarity the catalog knows it by
+                if (e.target.checked) b.gear[i].rarity = "prototype";
+                else {
+                  const x = removeSchematic(b.gear[i]);
+                  b.gear[i] = { ...x, rarity: catalogGear.find((c) => c.slot === x.slot && c.name === x.name)?.rarity ?? (x.gearSet ? "gearSet" : "highEnd") };
+                }
+              })
+            }
+          />
+          {t("gear.proto")}
+        </label>
+        {g.rarity === "prototype" && (
+          <select
+            aria-label={t("gear.schAria", { slot: slotName })}
+            value={wornKey(g.schematic)}
+            onChange={(e) =>
+              edit((b) => {
+                const s = fitting.find((x) => schematicKey(x) === e.target.value);
                 b.gear[i] = s ? pickSchematic(b, game, i, s, protoRangeOf) : removeSchematic(b.gear[i]);
               })
             }
           >
             <option value="">{t("gear.noSch")}</option>
-            {catalogSchematics.map((s) => schematicFits(g, s) && <option key={s.name} value={s.name}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+            {[false, true].map(
+              (talent) =>
+                fitting.some((s) => isTalentSchematic(s) === talent) && (
+                  <optgroup key={String(talent)} label={t(talent ? "sch.groupTalent" : "sch.groupAttr")}>
+                    {fitting.map((s) => isTalentSchematic(s) === talent && <option key={schematicKey(s)} value={schematicKey(s)}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+                  </optgroup>
+                ),
+            )}
           </select>
-        </div>
-      )}
+        )}
+      </div>
+      {g.rarity === "prototype" && <p className="hint">{t("gear.protoHint")}</p>}
       {g.schematic && (
         <p className="hint" lang="en">
           {g.schematic.name}: {schematicChange(g, fmt)}

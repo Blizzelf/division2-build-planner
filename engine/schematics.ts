@@ -8,15 +8,26 @@ type Weapon = Build["weapon"];
 type Roll = Gear["attributes"][number];
 export type RangeOf = (stat: StatKey) => { min: number; max: number } | undefined;
 
+// A talent Schematic's one effect; an attribute Schematic has none
+const swap = (s: Schematic) => s.effects.flatMap((e) => (e.kind === "talent" ? [e] : []))[0];
+export const isTalentSchematic = (s: Schematic) => !!swap(s);
+// A talent Schematic needs a talent it may replace: the item has one, it is not a fixed one, and it is not the same talent already
+const swappable = (talent: string | undefined, s: Schematic) => !swap(s) || (!!talent && talent !== swap(s).talent && swap(s).from.includes(talent));
+// Names repeat (Rifleman is an attribute and a talent Schematic, both fit a rifle), so lists and selects go by key.
+// wornKey: the key of the Schematic on an item, "" when it has none
+export const schematicKey = (s: Schematic) => (swap(s) ? `talent:${s.name}` : s.name);
+export const wornKey = (x?: { name: string; talentBefore?: string }) => (!x ? "" : x.talentBefore !== undefined ? `talent:${x.name}` : x.name);
+
 // Schematics go only on Prototype pieces (prototype-rules.md 2.1); a gear set one needs a gear set piece, a brand one a brand piece
 export const schematicFits = (g: Gear, s: Schematic) =>
   g.rarity === "prototype" &&
+  swappable(g.talent, s) &&
   (!s.slot || s.slot === g.slot) &&
   (s.fits === "prototype" || (s.fits === "gearSet" && !!g.gearSet) || (s.fits === "brandSet" && !!g.brand));
 
 // On a weapon marked Prototype: the weapon Schematics of its class or of any class, and the any-item ones
 export const weaponSchematicFits = (w: Weapon, s: Schematic) =>
-  !!w.prototype && (s.fits === "prototype" || (s.fits === "weapon" && (!s.weaponType || s.weaponType === w.type)));
+  !!w.prototype && swappable(w.talent, s) && (s.fits === "prototype" || (s.fits === "weapon" && (!s.weaponType || s.weaponType === w.type)));
 
 // Marks the weapon Prototype. A weapon saved before the catalog flagged a named weapon's own third attribute carries no flag:
 // when the catalog weapon of the same name fixes that stat, the line is fixed here too (as recal does for gear).
@@ -43,6 +54,7 @@ function applications(lines: Roll[], s: Schematic, rangeOf: RangeOf) {
       return;
     }
     const fx = s.effects[e];
+    if (fx.kind === "talent") return walk(e + 1, attrs, used, added);
     if (fx.kind === "add") return walk(e + 1, attrs, used, fx.stat ? [...added, { stat: fx.stat, value: fx.value }] : added);
     walk(e + 1, attrs, used, added);
     attrs.forEach((a, i) => {
@@ -66,27 +78,33 @@ function applications(lines: Roll[], s: Schematic, rangeOf: RangeOf) {
 }
 
 // Gear: the Schematic changes the piece's attributes only (not cores, the mod or fixed ones)
+// A talent Schematic changes the talent only: one way to apply it
 export const schematicOptions = (g: Gear, s: Schematic, rangeOf: RangeOf): Gear[] =>
-  applications(g.attributes, s, rangeOf).map((o) => ({ ...g, attributes: o.lines, schematic: { name: s.name, added: o.added, before: structuredClone(g.attributes) } }));
+  swap(s)
+    ? [{ ...g, talent: swap(s).talent, schematic: { name: s.name, added: [], before: structuredClone(g.attributes), talentBefore: g.talent! } }]
+    : applications(g.attributes, s, rangeOf).map((o) => ({ ...g, attributes: o.lines, schematic: { name: s.name, added: o.added, before: structuredClone(g.attributes) } }));
 
 // Weapon: only the third attribute is offered, the cores are not (ProtoLab, read in game).
 // Estimated, not tried in game: a replace cannot turn the line into the class's own core stat, as recalibration cannot (Library).
 export function weaponSchematicOptions(w: Weapon, s: Schematic, rangeOf: RangeOf): Weapon[] {
   const { attribute, ...rest } = w;
   const before = attribute ? [attribute] : [];
+  if (swap(s)) return [{ ...w, talent: swap(s).talent, schematic: { name: s.name, added: [], before: structuredClone(before), talentBefore: w.talent! } }];
   return applications(before, s, rangeOf)
     .filter((o) => !o.lines[0] || o.lines[0].stat !== CLASS_CORE[w.type] || o.lines[0].stat === attribute?.stat)
     .map((o) => ({ ...rest, ...(o.lines[0] && { attribute: o.lines[0] }), schematic: { name: s.name, added: o.added, before: structuredClone(before) } }));
 }
 
-// Takes the Schematic off: the attributes before it come back when they were kept; the added lines go
+// Takes the Schematic off: the attributes before it come back when they were kept; the added lines go; a swapped talent comes back
 export function removeSchematic(g: Gear): Gear {
-  const { schematic, ...rest } = g;
+  const { schematic, ...item } = g;
+  const rest = schematic?.talentBefore === undefined ? item : { ...item, talent: schematic.talentBefore };
   return schematic?.before ? { ...rest, attributes: schematic.before } : rest;
 }
 
 export function removeWeaponSchematic(w: Weapon): Weapon {
-  const { schematic, ...rest } = w;
+  const { schematic, ...item } = w;
+  const rest = schematic?.talentBefore === undefined ? item : { ...item, talent: schematic.talentBefore };
   if (!schematic?.before) return rest;
   const { attribute, ...bare } = rest;
   return schematic.before[0] ? { ...bare, attribute: schematic.before[0] } : bare;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame, catalogSchematics, catalogWeapons, protoRangeOf, weaponProtoRangeOf } from "./div2hub";
+import { catalogFreeTalents, catalogGame, catalogGear, catalogSchematics, catalogTalentSchematics, catalogTalents, catalogWeapons, protoRangeOf, weaponProtoRangeOf } from "./div2hub";
 import { dpsTotal } from "./dps";
 import { Build } from "./schema";
-import { markPrototype, pickSchematic, pickWeaponSchematic, removeSchematic, removeWeaponSchematic, schematicFits, schematicOptions, schematicTips, weaponSchematicFits, weaponSchematicOptions } from "./schematics";
+import { isTalentSchematic, schematicKey, wornKey, markPrototype, pickSchematic, pickWeaponSchematic, removeSchematic, removeWeaponSchematic, schematicFits, schematicOptions, schematicTips, weaponSchematicFits, weaponSchematicOptions } from "./schematics";
 import { aggregate } from "./stats";
 import { survival } from "./survival";
 
@@ -389,3 +389,143 @@ describe("Schematics on a Prototype weapon", () => {
     expect(markPrototype(bare, catalog)).toEqual({ ...bare, prototype: true });
   });
 });
+
+describe("talent Schematics", () => {
+  type G = Build["gear"][number];
+  type W = Build["weapon"];
+  const of = (name: string, where?: string) => catalogTalentSchematics.find((s) => s.name === name && (!where || s.slot === where || s.weaponType === where))!;
+  const brand = (slot: "chest" | "backpack", over: Partial<G> = {}): G => ({
+    ...structuredClone(catalogGear.find((g) => g.slot === slot && g.rarity === "highEnd" && g.brand && !g.talent)!),
+    rarity: "prototype",
+    attributes: [{ stat: "criticalHitChance", value: 6 }, { stat: "criticalHitDamage", value: 12 }],
+    talent: slot === "chest" ? "Glass Cannon" : "Vigilance",
+    ...over,
+  });
+  const chest = brand("chest");
+  const gun = (name: string, over: Partial<W> = {}): W => ({ ...structuredClone(catalogWeapons.find((c) => c.weapon.name === name)!.weapon), prototype: true, ...over });
+  const withChest = (g: G): Build => ({ ...structuredClone(sample), gear: sample.gear.map((x) => (x.slot === "chest" ? g : x)) });
+  const all = [...catalogSchematics, ...catalogTalentSchematics];
+
+  it("114 talent Schematics: 68 weapon (27 any, AR 7, LMG 7, Rifle 7, MMR 7, SMG 5, Shotgun 4, Pistol 4), 24 chest, 22 backpack, all Expertise 0, every name has a text", () => {
+    const n = (test: (s: (typeof all)[number]) => boolean) => catalogTalentSchematics.filter(test).length;
+    expect(catalogTalentSchematics).toHaveLength(114);
+    expect(n((s) => s.fits === "weapon")).toBe(68);
+    expect(n((s) => s.fits === "weapon" && !s.weaponType)).toBe(27);
+    expect((["AR", "LMG", "Rifle", "MMR", "SMG", "Shotgun", "Pistol"] as const).map((t) => n((s) => s.weaponType === t))).toEqual([7, 7, 7, 7, 5, 4, 4]);
+    expect([n((s) => s.fits === "brandSet" && s.slot === "chest"), n((s) => s.fits === "brandSet" && s.slot === "backpack")]).toEqual([24, 22]);
+    expect(catalogTalentSchematics.every((s) => s.expertise === 0 && isTalentSchematic(s) && s.effects.length === 1 && !!catalogTalents[s.name])).toBe(true);
+    expect(catalogSchematics.some(isTalentSchematic)).toBe(false);
+  });
+
+  it("the chest and backpack Schematics are exactly the talents div2hub lets those slots roll; weapons differ by Technophobia, pistol Back and Forth and Stabilize only", () => {
+    const names = (where: string) => catalogTalentSchematics.filter((s) => s.slot === where || s.weaponType === where || (s.fits === "weapon" && !s.weaponType && where !== "chest" && where !== "backpack")).map((s) => s.name);
+    for (const slot of ["chest", "backpack"] as const) expect(new Set(names(slot))).toEqual(new Set(catalogFreeTalents(slot)));
+    expect([catalogFreeTalents("chest").length, catalogFreeTalents("backpack").length, catalogFreeTalents("AR").length]).toEqual([24, 22, 35]);
+    const diff: string[] = [];
+    for (const t of ["AR", "LMG", "Rifle", "MMR", "SMG", "Shotgun", "Pistol"] as const) {
+      const [game, web] = [new Set(names(t)), new Set(catalogFreeTalents(t))];
+      for (const x of web) if (!game.has(x)) diff.push(`${t} -${x}`);
+      for (const x of game) if (!web.has(x)) diff.push(`${t} +${x}`);
+    }
+    expect(new Set(diff.map((d) => d.split(" ")[1]))).toEqual(new Set(["-Technophobia", "-Back", "+Stabilize"]));
+    expect(diff.filter((d) => d.includes("-Back"))).toEqual(["Pistol -Back and Forth"]);
+    for (const where of ["chest", "backpack", "AR", "Pistol"] as const) expect(catalogFreeTalents(where).some((x) => x.startsWith("Perfect "))).toBe(false);
+  });
+
+  it("Obliterate fits a Prototype brand chest with Glass Cannon; not one without a talent, with Obliterate already, High-End, a backpack, a gear set chest or a named chest's Perfect talent", () => {
+    const fits = (g: G) => schematicFits(g, of("Obliterate"));
+    expect(fits(chest)).toBe(true);
+    const { talent, ...bare } = chest;
+    expect(fits(bare)).toBe(false);
+    expect(fits({ ...chest, talent: "Obliterate" })).toBe(false);
+    expect(fits({ ...chest, rarity: "highEnd" })).toBe(false);
+    expect(fits(brand("backpack"))).toBe(false);
+    const setChest = { ...structuredClone(catalogGear.find((g) => g.slot === "chest" && g.gearSet && g.talent)!), rarity: "prototype" as const };
+    expect(catalogTalentSchematics.some((s) => schematicFits(setChest, s))).toBe(false);
+    const named = { ...structuredClone(catalogGear.find((g) => g.slot === "chest" && g.rarity === "named" && g.brand && g.talent)!), rarity: "prototype" as const };
+    expect(named.talent!.startsWith("Perfect")).toBe(true);
+    expect(catalogTalentSchematics.some((s) => schematicFits(named, s))).toBe(false);
+    // the attribute Schematics still fit it as before
+    expect(catalogSchematics.some((s) => schematicFits(named, s))).toBe(true);
+    // 23 of the 24 fit the Glass Cannon chest: every one but its own talent
+    expect(catalogTalentSchematics.filter((s) => schematicFits(chest, s))).toHaveLength(23);
+  });
+
+  it("the swap sets the talent and leaves the attributes; removeSchematic gives the piece back", () => {
+    const [o, ...more] = schematicOptions(chest, of("Obliterate"), protoRangeOf);
+    expect(more).toEqual([]);
+    expect(o).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], before: chest.attributes, talentBefore: "Glass Cannon" } });
+    expect(removeSchematic(o)).toEqual(chest);
+    expect(pickSchematic(withChest(chest), catalogGame, 1, of("Obliterate"), protoRangeOf)).toEqual(o);
+  });
+
+  it("weapon: Measured fits a Prototype assault rifle with Fast Hands, not a rifle; a named weapon's talent is not swapped; removing gives the talent back", () => {
+    const m4 = gun("Police M4", { talent: "Fast Hands" });
+    expect(weaponSchematicFits(m4, of("Measured", "AR"))).toBe(true);
+    expect(weaponSchematicFits(m4, of("Measured", "LMG"))).toBe(false);
+    expect(weaponSchematicFits({ ...m4, prototype: false }, of("Measured", "AR"))).toBe(false);
+    expect(weaponSchematicFits(gun("Police M4"), of("Measured", "AR"))).toBe(false);
+    const rifle = { ...structuredClone(catalogWeapons.find((c) => c.weapon.type === "Rifle" && c.rarity === "highEnd")!.weapon), prototype: true, talent: "Fast Hands" };
+    expect(catalogTalentSchematics.filter((s) => s.name === "Measured").some((s) => weaponSchematicFits(rifle, s))).toBe(false);
+    const pyro = gun("Pyromaniac");
+    expect(pyro.talent).toBe("Perfect Ignited");
+    expect(catalogTalentSchematics.some((s) => weaponSchematicFits(pyro, s))).toBe(false);
+    const [o, ...more] = weaponSchematicOptions(m4, of("Measured", "AR"), weaponProtoRangeOf);
+    expect(more).toEqual([]);
+    expect(o.talent).toBe("Measured");
+    expect(o.schematic).toEqual({ name: "Measured", added: [], before: [], talentBefore: "Fast Hands" });
+    expect(removeWeaponSchematic(o)).toEqual(m4);
+    // Stabilize is an any-weapon Schematic in the game, though div2hub rolls it on three classes only
+    expect(weaponSchematicFits(rifle, of("Stabilize"))).toBe(true);
+  });
+
+  it("on a rifle both Riflemans fit; their keys differ and the worn one is told by talentBefore", () => {
+    const rifle = { ...structuredClone(catalogWeapons.find((c) => c.weapon.type === "Rifle" && c.rarity === "highEnd")!.weapon), prototype: true, talent: "Fast Hands", attribute: { stat: "stability" as const, value: 12 } };
+    const both = all.filter((s) => s.name === "Rifleman" && weaponSchematicFits(rifle, s));
+    expect(both.map(isTalentSchematic).sort()).toEqual([false, true]);
+    expect(new Set(both.map(schematicKey)).size).toBe(2);
+    const fitting = all.filter((s) => weaponSchematicFits(rifle, s)).map(schematicKey);
+    expect(new Set(fitting).size).toBe(fitting.length);
+    for (const s of both) expect(wornKey(weaponSchematicOptions(rifle, s, weaponProtoRangeOf)[0].schematic)).toBe(schematicKey(s));
+    expect(wornKey(undefined)).toBe("");
+    // an older attribute Schematic on a piece (no talentBefore) keeps its plain name as the key
+    expect(wornKey(worn.gear.find((g) => g.slot === "kneepads")!.schematic)).toBe("Payout");
+  });
+
+  it("tips: Obliterate is a DPS tip and Unbreakable a toughness tip for the Glass Cannon chest; an uncounted talent never is; a piece with a Schematic gets none", () => {
+    const tips = schematicTips(withChest(chest), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
+    const on = (list: typeof tips.dps) => list.filter((t) => t.slot === "chest").map((t) => t.name);
+    expect(on(tips.dps)).toContain("Obliterate");
+    expect(on(tips.toughness)).toContain("Unbreakable");
+    expect([...on(tips.dps), ...on(tips.toughness)]).not.toContain("Braced");
+    const obliterate = tips.dps.find((t) => t.name === "Obliterate")!;
+    expect(obliterate.slot !== "weapon" && obliterate.piece.talent).toBe("Obliterate");
+    const applied = schematicTips(withChest(obliterate.slot !== "weapon" ? obliterate.piece : chest), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
+    expect([...applied.dps, ...applied.toughness].some((t) => t.slot === "chest")).toBe(false);
+    // swapping a counted talent away is a loss, so it is no tip
+    const good = schematicTips(withChest({ ...chest, talent: "Obliterate" }), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
+    expect(good.dps.some((t) => t.slot !== "weapon" && t.piece.schematic?.talentBefore !== undefined)).toBe(false);
+  });
+
+  it("one Schematic per item: picking a talent Schematic gives the attributes back, picking an attribute Schematic gives the talent back", () => {
+    const b = withChest(chest);
+    const blackjack = named("Mechanism");
+    b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
+    expect(b.gear[1].attributes).not.toEqual(chest.attributes);
+    b.gear[1] = pickSchematic(b, catalogGame, 1, of("Obliterate"), protoRangeOf);
+    expect(b.gear[1]).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], before: chest.attributes, talentBefore: "Glass Cannon" } });
+    b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
+    expect(b.gear[1].talent).toBe("Glass Cannon");
+    expect(b.gear[1].schematic?.talentBefore).toBeUndefined();
+    expect(removeSchematic(b.gear[1])).toEqual(chest);
+  });
+
+  it("the sample build: no talent Schematic fits any of its items, so its tips are the same with the talent list", () => {
+    for (const b of [worn, sample]) {
+      expect(b.gear.some((g) => catalogTalentSchematics.some((s) => schematicFits(g, s)))).toBe(false);
+      expect(catalogTalentSchematics.some((s) => weaponSchematicFits({ ...b.weapon, prototype: true }, s))).toBe(false);
+      expect(schematicTips(b, catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf)).toEqual(schematicTips(b, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf));
+    }
+  });
+});
+

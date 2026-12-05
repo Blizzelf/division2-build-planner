@@ -104,7 +104,8 @@ const GearItem = z.object({
   expertise: z.number().optional(),
   // Prototype Schematic on the piece. attributes already hold its replaced and set values (as the game card shows them);
   // added: its Schematic Attribute lines; before: the attributes before it, so removing it restores them (missing when typed in from the game)
-  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional() }).optional(),
+  // talentBefore: a talent Schematic is on the piece; talent holds the new talent and this the one it replaced
+  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional(), talentBefore: z.string().optional() }).optional(),
 });
 
 export const WeaponType = z.enum(["AR", "SMG", "LMG", "MMR", "Rifle", "Shotgun", "Pistol"]);
@@ -136,7 +137,7 @@ const Weapon = z.object({
   // A Prototype weapon can carry a Schematic; it changes only the third attribute (`attribute` already holds the result).
   // added: its new lines; before: the third attribute before it (none or one), so removing it restores it
   prototype: z.boolean().optional(),
-  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional() }).optional(),
+  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional(), talentBefore: z.string().optional() }).optional(),
   note: z.string().optional(),
 });
 
@@ -277,6 +278,8 @@ const SchematicEffect = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("add"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
   z.object({ kind: z.literal("replace"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
   z.object({ kind: z.literal("set"), pct: Pct }),
+  // a talent Schematic: the item's talent becomes `talent`; from: the talents it may replace (the slot's rollable ones, filled when the lists are read)
+  z.object({ kind: z.literal("talent"), talent: z.string(), from: z.array(z.string()) }),
 ]);
 export const Schematic = z.object({
   name: z.string(),
@@ -287,4 +290,11 @@ export const Schematic = z.object({
   effects: z.array(SchematicEffect).min(1),
 });
 export type Schematic = z.infer<typeof Schematic>;
-export const SchematicFile = z.object({ notes: z.array(z.string()), schematics: z.array(Schematic) });
+const Names = z.array(z.string());
+// talentSchematics: talent Schematic names by where they fit; weapon = any weapon
+export const SchematicFile = z.object({
+  notes: z.array(z.string()),
+  schematics: z.array(Schematic),
+  talentSchematics: z.object({ weapon: Names, AR: Names, LMG: Names, Rifle: Names, MMR: Names, SMG: Names, Shotgun: Names, Pistol: Names, chest: Names, backpack: Names }),
+});
+export type SchematicFile = z.infer<typeof SchematicFile>;

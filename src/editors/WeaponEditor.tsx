@@ -1,14 +1,20 @@
 import { CLASS_CORE } from "../../engine/catalog";
-import { catalogSchematics, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons, weaponProtoRangeOf } from "../../engine/div2hub";
+import { catalogAllSchematics, catalogFreeTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons, weaponProtoRangeOf } from "../../engine/div2hub";
 import { WeaponType } from "../../engine/schema";
-import { markPrototype, pickWeaponSchematic, removeWeaponSchematic, weaponSchematicFits } from "../../engine/schematics";
+import { isTalentSchematic, markPrototype, pickWeaponSchematic, removeWeaponSchematic, schematicKey, weaponSchematicFits, wornKey } from "../../engine/schematics";
 import { LABEL, RARITY, WEAPON_SLOT, effect, weaponSchematicChange } from "../labels";
 import { game, useApp } from "../state";
-import { Field, Num, RollRow, Talent, talentTag } from "../ui";
+import { Field, Num, RollRow, Talent, isCounted, talentTag } from "../ui";
 
 export function WeaponEditor() {
   const { build, edit, t, fmt } = useApp();
   const w = build.weapon;
+  // An ordinary weapon rolls its talent; a named or exotic talent is fixed (it is in no rollable list)
+  const swapped = w.schematic?.talentBefore !== undefined;
+  const list = catalogFreeTalents(w.type);
+  const rolls = !w.talent || swapped || list.includes(w.talent);
+  // what fits is judged on the weapon without its Schematic: a talent Schematic no longer fits the talent it put there
+  const fitting = catalogAllSchematics.filter((s) => weaponSchematicFits(removeWeaponSchematic(w), s));
   return (
     <section className="card weapon">
       <header>
@@ -16,6 +22,29 @@ export function WeaponEditor() {
         <h2>{w.name}</h2>
       </header>
       {w.talent && <Talent name={w.talent} note={t(talentTag(w.talent))} />}
+      {rolls && (
+        <select
+          aria-label={t("weapon.talentAria")}
+          value={w.talent ?? ""}
+          disabled={swapped}
+          onChange={(e) =>
+            edit((b) => {
+              if (e.target.value) b.weapon.talent = e.target.value;
+              else delete b.weapon.talent;
+            })
+          }
+        >
+          <option value="">{t("talent.none")}</option>
+          {/* a talent a Schematic put there may not be one the class rolls */}
+          {w.talent && !list.includes(w.talent) && <option value={w.talent}>{w.talent}</option>}
+          {list.map((n) => (
+            <option key={n} value={n}>
+              {isCounted(n) ? t("talent.option", { name: n, tag: t(talentTag(n)) }) : n}
+            </option>
+          ))}
+        </select>
+      )}
+      {swapped && <p className="hint">{t("talent.bySchematic")}</p>}
       <label className="stack">
         <span>{t("weapon.pick")}</span>
         <select
@@ -148,16 +177,23 @@ export function WeaponEditor() {
         {w.prototype && (
           <select
             aria-label={t("weapon.schAria")}
-            value={w.schematic?.name ?? ""}
+            value={wornKey(w.schematic)}
             onChange={(e) =>
               edit((b) => {
-                const s = catalogSchematics.find((x) => x.name === e.target.value);
+                const s = fitting.find((x) => schematicKey(x) === e.target.value);
                 b.weapon = s ? pickWeaponSchematic(b, game, s, weaponProtoRangeOf) : removeWeaponSchematic(b.weapon);
               })
             }
           >
             <option value="">{t("gear.noSch")}</option>
-            {catalogSchematics.map((s) => weaponSchematicFits(w, s) && <option key={s.name} value={s.name}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+            {[false, true].map(
+              (talent) =>
+                fitting.some((s) => isTalentSchematic(s) === talent) && (
+                  <optgroup key={String(talent)} label={t(talent ? "sch.groupTalent" : "sch.groupAttr")}>
+                    {fitting.map((s) => isTalentSchematic(s) === talent && <option key={schematicKey(s)} value={schematicKey(s)}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+                  </optgroup>
+                ),
+            )}
           </select>
         )}
       </div>

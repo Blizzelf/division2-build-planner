@@ -1,12 +1,25 @@
 {
   "notes": [
-    "Prototype attribute Schematics (Y8S4). Values read in game from the Schematic Library cards (5 December 2026): https://youtu.be/NUQ6PpDX8vQ (gear set), https://youtu.be/xS4cCiLMubE (brand set), https://youtu.be/wU7dFI_Lx_E (weapon). Talent Schematics are not in this file.",
+    "Prototype attribute Schematics (Y8S4). Values read in game from the Schematic Library cards (5 December 2026): https://youtu.be/NUQ6PpDX8vQ (gear set), https://youtu.be/xS4cCiLMubE (brand set), https://youtu.be/wU7dFI_Lx_E (weapon). The talent Schematics are the name lists under talentSchematics.",
+    "talentSchematics: the 114 Replaceable Talent Schematics by where they fit (weapon = any weapon), names read in game from the same Schematic Library (5 December 2026). Each swaps the item's talent for the normal (not Perfect) talent of its name; all need Expertise 0. Not read in game: their cost, and whether a named or exotic talent can be swapped (Ubisoft's notes say it is protected; the planner follows that).",
     "Applying one costs 3 Prototype Cores (ProtoLab, Striker's Mask, 5 December 2026).",
     "Verified in game: a replace gives the number on the card as it is (Payout on a Striker piece previewed Critical Hit Damage 9.0).",
     "Read in game (ProtoLab preview, 5 December 2026): 'set' puts an attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (div2hub attributes.csv range_max and proto_max). Two previews: Rocksteady's 70% on a 10 to 15 attribute gave 13.5 (shown as 14), and on Health Damage 12.0 (9.5 to 14.5) it gave 13.0.",
     "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (Swap Speed, Augment Efficiency; counts 0).",
     "Weapon Schematics: fits weapon, weaponType missing means any weapon. On a weapon a Schematic changes only the third attribute; the cores are not offered (ProtoLab, a Prototype Pyromaniac, 5 December 2026). Vampire Draw puts Armor on Kill at the number its card shows (+21); a web source reads 21,302."
   ],
+  "talentSchematics": {
+    "weapon": ["Breadbasket", "Close & Personal", "Eyeless", "Fast Hands", "Flatline", "Future Perfect", "Head Scratcher", "Ignited", "Immobilize", "In Sync", "Killer", "Optimist", "Perpetuation", "Preservation", "Pressure Point", "Ranger", "Reformation", "Sadist", "Sledgehammer", "Soft Spot", "Spike", "Stabilize", "Steady Handed", "Strained", "Streamline", "Thunder Strike", "Vindictive"],
+    "AR": ["Back and Forth", "Boiling Point", "Measured", "Near Sighted", "On Empty", "Overflowing", "Precision Strike"],
+    "LMG": ["Back and Forth", "Boiling Point", "Frenzy", "Measured", "Overwhelm", "Precision Strike", "Unhinged"],
+    "Rifle": ["Back and Forth", "Behind You", "Boomerang", "Determined", "Lucky Shot", "Precision Strike", "Rifleman"],
+    "MMR": ["Back and Forth", "Behind You", "Determined", "First Blood", "Lucky Shot", "Naked", "Precision Strike"],
+    "SMG": ["Back and Forth", "Boiling Point", "Measured", "Outsider", "Unwavering"],
+    "Shotgun": ["Back and Forth", "Brazen", "Pummel", "Pumped Up"],
+    "Pistol": ["Determined", "Finisher", "Lucky Shot", "Salvage"],
+    "chest": ["Braced", "Efficient", "Empathic Resolve", "Entrench", "Explosive Delivery", "Focus", "Glass Cannon", "Gunslinger", "Headhunter", "Intimidate", "Kinetic Momentum", "Mad Bomber", "Obliterate", "Overwatch", "Protected Reload", "Reassigned", "Skilled", "Spark", "Spotter", "Tag Team", "Tamper Proof", "Trauma", "Unbreakable", "Vanguard"],
+    "backpack": ["Adrenaline Rush", "Bloodsucker", "Calculated", "Clutch", "Combined Arms", "Companion", "Composure", "Concussion", "Creeping Death", "Energize", "Galvanize", "Leadership", "Opportunistic", "Overclock", "Protector", "Safeguard", "Shock and Awe", "Tech Support", "Unstoppable Force", "Versatile", "Vigilance", "Wicked"]
+  },
   "schematics": [
     { "name": "Payout", "fits": "gearSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 9.0 }] },
     { "name": "Boxcars", "fits": "gearSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "criticalHitChance", "label": "Critical Hit Chance", "value": 4.5 }] },

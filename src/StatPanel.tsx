@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { catalogGear, catalogGearAttributes, catalogSchematics, protoRangeOf, weaponProtoRangeOf } from "../engine/div2hub";
+import { catalogGear, catalogGearAttributes, catalogAllSchematics, protoRangeOf, weaponProtoRangeOf } from "../engine/div2hub";
 import { augmentTips } from "../engine/augments";
 import { recalEligible, recalSuggestions } from "../engine/recal";
-import { schematicTips } from "../engine/schematics";
+import { schematicTips, wornKey } from "../engine/schematics";
 import { survival } from "../engine/survival";
 import { LABEL, SLOT_KEYS, brief, schematicChange, weaponSchematicChange } from "./labels";
 import { game, useApp } from "./state";
@@ -32,7 +32,7 @@ export function StatPanel() {
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const levelUps = useMemo(() => augmentTips(build, game), [build]);
-  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoRangeOf, 3, weaponProtoRangeOf), [build]);
+  const schematics = useMemo(() => schematicTips(build, game, catalogAllSchematics, protoRangeOf, 3, weaponProtoRangeOf), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
@@ -141,7 +141,7 @@ export function StatPanel() {
           <ul>
             {(["dps", "toughness"] as const).flatMap((key) =>
               schematics[key].map((x) => (
-                <li key={`${key}${x.slot}${x.name}`}>
+                <li key={`${key}${x.slot}${wornKey(x.slot === "weapon" ? x.weapon.schematic : x.piece.schematic)}`}>
                   <span>
                     {x.slot === "weapon"
                       ? t("sch.tip", { slot: t("sch.weapon"), name: x.name, n: x.expertise, what: weaponSchematicChange(x.weapon, fmt), kind: t(`aug.${key}`) })

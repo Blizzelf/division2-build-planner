@@ -1,5 +1,5 @@
 // Converts the div2hub/game-data CSVs (CC BY 4.0) into the model's shape. Reads no files; takes the text.
-import { AugmentId, StatKey, type Build, type GameData, type WeaponType } from "./schema";
+import { AugmentId, StatKey, type Build, type GameData, type Schematic, type SchematicFile, type WeaponType } from "./schema";
 
 type Roll = Build["weapon"]["mods"][number];
 type BonusSet = GameData["gearSets"][number];
@@ -168,6 +168,33 @@ export function readGearSets(csv: string): BonusSet[] {
 }
 
 // Talent name → its in-game English text (gear_talents.csv)
+// div2hub's name for each place a talent can roll (the compatibility column of the talent files)
+export type TalentPlace = "chest" | "backpack" | WeaponType;
+const PLACE_ID: Record<TalentPlace, string> = { chest: "chest", backpack: "backpack", AR: "assault-rifle", SMG: "smg", LMG: "lmg", MMR: "marksman-rifle", Rifle: "rifle", Shotgun: "shotgun", Pistol: "pistol" };
+const PLACES = Object.keys(PLACE_ID) as TalentPlace[];
+
+// The talents each place can roll. Perfect, exotic and set talents are N/A in the files and so in no list.
+export function readTalentPlaces(...csvs: string[]): Record<TalentPlace, string[]> {
+  const rows = csvs.flatMap(parseCsv);
+  return Object.fromEntries(PLACES.map((p) => [p, rows.filter((r) => r.compatibility.split("|").includes(PLACE_ID[p])).map((r) => r.name)])) as Record<TalentPlace, string[]>;
+}
+
+// The talent Schematics as Schematic entries: one per name and place, as the game's Library lists them (an any-weapon one has no class).
+// from: what it may replace, the place's rollable talents and its Schematic talents; a named, exotic or set talent is in neither.
+export function talentSchematics(lists: SchematicFile["talentSchematics"], rollable: Record<TalentPlace, string[]>): Schematic[] {
+  const { weapon: any, chest, backpack, ...classes } = lists;
+  const types = Object.keys(classes) as WeaponType[];
+  const from = (p: TalentPlace, own: string[]) => [...new Set([...rollable[p], ...own])];
+  const entry = (name: string, where: Pick<Schematic, "fits" | "slot" | "weaponType">, replaces: string[]): Schematic => ({ name, ...where, expertise: 0, effects: [{ kind: "talent", talent: name, from: replaces }] });
+  const anyFrom = [...new Set(types.flatMap((t) => from(t, [...any, ...classes[t]])))];
+  return [
+    ...any.map((n) => entry(n, { fits: "weapon" }, anyFrom)),
+    ...types.flatMap((t) => classes[t].map((n) => entry(n, { fits: "weapon", weaponType: t }, from(t, [...any, ...classes[t]])))),
+    ...chest.map((n) => entry(n, { fits: "brandSet", slot: "chest" }, from("chest", chest))),
+    ...backpack.map((n) => entry(n, { fits: "brandSet", slot: "backpack" }, from("backpack", backpack))),
+  ];
+}
+
 export const readTalents = (csv: string): Record<string, string> =>
   Object.fromEntries(parseCsv(csv).map((r) => [r.name, r.description]));
 

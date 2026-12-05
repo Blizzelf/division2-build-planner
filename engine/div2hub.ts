@@ -32,7 +32,7 @@ import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import schematicsJson from "../data/y8/schematics.json";
 import gameTalents from "../data/y8/talents.json";
-import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeaponProtoRanges, readWeapons, withCatalogSets } from "./catalog";
+import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalentPlaces, readTalents, readWeaponAttributes, readWeaponMods, readWeaponProtoRanges, readWeapons, talentSchematics, withCatalogSets, type TalentPlace } from "./catalog";
 import { GameData, SchematicFile, type StatKey } from "./schema";
 
 // The nine augments with their game text and value table
@@ -55,7 +55,14 @@ const weaponProtoRanges = new Map(readWeaponProtoRanges(attributes).map(([stat, 
 // The same for a Prototype weapon's third attribute
 export const weaponProtoRangeOf = (stat: StatKey) => weaponProtoRanges.get(stat);
 // Attribute Schematics read in game (data/y8/schematics.json)
-export const catalogSchematics = SchematicFile.parse(schematicsJson).schematics;
+const schematicFile = SchematicFile.parse(schematicsJson);
+export const catalogSchematics = schematicFile.schematics;
+// The talents a chest, a backpack or a weapon class can roll (div2hub, web); a fixed talent is in no list
+const talentPlaces = readTalentPlaces(gear_talents, weapon_talents);
+export const catalogFreeTalents = (where: TalentPlace) => talentPlaces[where];
+// Talent Schematics (names read in game), kept apart from the attribute ones
+export const catalogTalentSchematics = talentSchematics(schematicFile.talentSchematics, talentPlaces);
+export const catalogAllSchematics = [...catalogSchematics, ...catalogTalentSchematics];
 // Skill variant names only; div2hub has no skill numbers
 export const catalogSkills = parseCsv(skills).map((r) => ({ name: r.name, skill: r.skill }));
 // Gear and weapon talents in one dictionary; the names do not clash
