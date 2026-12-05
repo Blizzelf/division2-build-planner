@@ -5,6 +5,16 @@ type Roll = Build["weapon"]["mods"][number];
 type BonusSet = GameData["gearSets"][number];
 export type CatalogWeapon = { rarity: "highEnd" | "named" | "exotic"; weapon: Build["weapon"] };
 
+// Each class's second core. The game does not offer that stat as the class's third attribute (Library, data/y8/library.md); a pistol has one core
+export const CLASS_CORE: Partial<Record<WeaponType, StatKey>> = {
+  AR: "healthDamage",
+  Rifle: "criticalHitDamage",
+  MMR: "headshotDamage",
+  LMG: "outOfCoverDamage",
+  SMG: "criticalHitChance",
+  Shotgun: "armorDamage",
+};
+
 export function parseCsv(text: string): Record<string, string>[] {
   const rows: string[][] = [];
   let row: string[] = [];

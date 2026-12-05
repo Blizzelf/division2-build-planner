@@ -69,7 +69,10 @@ export function BuildScreen() {
           <span className="tile-meta">{build.other.map((o) => o.source).join(" · ") || "–"}</span>
         </Tile>
         <Tile id="assumptions" kind={t("tile.assumptions")} title={modeName(game.modes.find((m) => m.id === a.mode) ?? game.modes[0])}>
-          <span className="tile-meta">{t("tile.aim", { a: fmt(a.accuracy, 0), h: fmt(a.headshotRate, 0), s: fmt(a.healthShare, 0) })}</span>
+          <span className="tile-meta">
+            {t("tile.aim", { a: fmt(a.accuracy, 0), h: fmt(a.headshotRate, 0), s: fmt(a.healthShare, 0) })}
+            {(now.totals.outOfCoverDamage ?? 0) > 0 && ` · ${t("tile.cover", { c: fmt(a.outOfCoverShare ?? game.outOfCoverShare ?? 0, 0) })}`}
+          </span>
         </Tile>
       </div>
 

@@ -301,11 +301,32 @@ describe("Schematics on a Prototype weapon", () => {
       b.assumptions.outOfCoverShare = share;
       return schematicTips(b, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf).dps.filter((t) => t.slot === "weapon").map((t) => t.name);
     };
+    // the tip's gain is the model with the line swapped
+    const b = armed({ attribute: { stat: "outOfCoverDamage", value: 14 } });
+    b.assumptions.outOfCoverShare = 0;
+    const tip = schematicTips(b, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf).dps.find((t) => t.name === "Snipe Hunt")!;
+    const swapped = dpsTotal({ ...b, weapon: { ...b.weapon, attribute: { stat: "criticalHitDamage", value: 8 } } }, catalogGame);
+    expect(tip.dps).toBeCloseTo((swapped / dpsTotal(b, catalogGame) - 1) * 100, 6);
     expect(tipsAt(0)).toContain("Snipe Hunt");
     expect(tipsAt(100)).not.toContain("Snipe Hunt");
     // an add never costs the line: Exposure is a tip once DTOC counts
     expect(tipsAt(100)).toContain("Exposure");
     expect(tipsAt(0)).not.toContain("Exposure");
+  });
+
+  it("a replace never turns the third attribute into the class's own core stat: Castigation on an LMG, Snipe Hunt on a Rifle, Birder on an SMG", () => {
+    const of = (type: W["type"]) => ({ ...structuredClone(catalogWeapons.find((c) => c.weapon.type === type && c.rarity === "highEnd")!.weapon), prototype: true, attribute: { stat: "stability" as const, value: 13 } });
+    for (const [type, name, stat] of [["LMG", "Castigation", "outOfCoverDamage"], ["Rifle", "Snipe Hunt", "criticalHitDamage"], ["SMG", "Birder", "criticalHitChance"]] as const) {
+      const opts = options(of(type), name);
+      expect(opts.length, name).toBeGreaterThan(0);
+      expect(opts.some((o) => o.attribute?.stat === stat), name).toBe(false);
+    }
+    // the add half of Castigation still applies on the LMG, and an assault rifle may take the replace
+    expect(options(of("LMG"), "Castigation").every((o) => o.schematic!.added.some((a) => a.stat === "armorDamage"))).toBe(true);
+    expect(options(of("AR"), "Castigation").some((o) => o.attribute?.stat === "outOfCoverDamage")).toBe(true);
+    // a line that already is the core stat (an older save) is left as it is, and may still be raised
+    const old = { ...of("LMG"), attribute: { stat: "outOfCoverDamage" as const, value: 10 } };
+    expect(new Set(options(old, "Mechanism").map((o) => o.attribute!.value))).toEqual(new Set([10, 15]));
   });
 
   it("no third attribute: Tilt applies nothing, Spitfire still adds", () => {

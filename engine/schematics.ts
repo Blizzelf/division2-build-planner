@@ -1,3 +1,4 @@
+import { CLASS_CORE } from "./catalog";
 import { dpsTotal } from "./dps";
 import type { Build, GameData, Schematic, StatKey } from "./schema";
 import { survival } from "./survival";
@@ -68,11 +69,14 @@ function applications(lines: Roll[], s: Schematic, rangeOf: RangeOf) {
 export const schematicOptions = (g: Gear, s: Schematic, rangeOf: RangeOf): Gear[] =>
   applications(g.attributes, s, rangeOf).map((o) => ({ ...g, attributes: o.lines, schematic: { name: s.name, added: o.added, before: structuredClone(g.attributes) } }));
 
-// Weapon: only the third attribute is offered, the cores are not (ProtoLab, read in game)
+// Weapon: only the third attribute is offered, the cores are not (ProtoLab, read in game).
+// Estimated, not tried in game: a replace cannot turn the line into the class's own core stat, as recalibration cannot (Library).
 export function weaponSchematicOptions(w: Weapon, s: Schematic, rangeOf: RangeOf): Weapon[] {
   const { attribute, ...rest } = w;
   const before = attribute ? [attribute] : [];
-  return applications(before, s, rangeOf).map((o) => ({ ...rest, ...(o.lines[0] && { attribute: o.lines[0] }), schematic: { name: s.name, added: o.added, before: structuredClone(before) } }));
+  return applications(before, s, rangeOf)
+    .filter((o) => !o.lines[0] || o.lines[0].stat !== CLASS_CORE[w.type] || o.lines[0].stat === attribute?.stat)
+    .map((o) => ({ ...rest, ...(o.lines[0] && { attribute: o.lines[0] }), schematic: { name: s.name, added: o.added, before: structuredClone(before) } }));
 }
 
 // Takes the Schematic off: the attributes before it come back when they were kept; the added lines go

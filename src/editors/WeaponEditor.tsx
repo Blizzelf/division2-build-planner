@@ -1,3 +1,4 @@
+import { CLASS_CORE } from "../../engine/catalog";
 import { catalogSchematics, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons, weaponProtoRangeOf } from "../../engine/div2hub";
 import { WeaponType } from "../../engine/schema";
 import { markPrototype, pickWeaponSchematic, removeWeaponSchematic, weaponSchematicFits } from "../../engine/schematics";
@@ -75,7 +76,7 @@ export function WeaponEditor() {
               {w.attribute && !catalogWeaponAttributes.some((a) => a.stat === w.attribute!.stat) && (
                 <option value={w.attribute.stat}>{LABEL[w.attribute.stat]}</option>
               )}
-              {catalogWeaponAttributes.map((a) => (
+              {catalogWeaponAttributes.filter((a) => a.stat !== CLASS_CORE[w.type] || a.stat === w.attribute?.stat).map((a) => (
                 <option key={a.stat} value={a.stat}>
                   {effect(a, fmt)}
                 </option>

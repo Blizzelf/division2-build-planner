@@ -5,7 +5,7 @@ import gameTalents from "../data/y8/talents.json";
 import brandSetsCsv from "../data/div2hub/gear/brand_sets.csv?raw";
 import gearTalentsCsv from "../data/div2hub/gear/gear_talents.csv?raw";
 import weaponTalentsCsv from "../data/div2hub/weapons/weapon_talents.csv?raw";
-import { brandId, parseCsv, toRoll, withCatalogSets } from "./catalog";
+import { brandId, CLASS_CORE, parseCsv, toRoll, withCatalogSets } from "./catalog";
 import { catalogGame, catalogSkills, catalogGear, catalogGearAttributes, catalogGearMods, catalogSets, catalogTalents, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { SPEC_POINTS, aggregate, specSummary } from "./stats";
@@ -78,6 +78,14 @@ describe("div2hub weapon 3rd attribute", () => {
     const lmgs = catalogWeapons.filter((x) => x.weapon.type === "LMG");
     expect(lmgs.every((x) => x.weapon.coreAttrs.some((a) => a.stat === "outOfCoverDamage"))).toBe(true);
     expect(catalogGear.find((g) => g.name === "Fox's Prayer")!.attributes).toEqual([{ stat: "outOfCoverDamage", value: 8, fixed: true }]);
+  });
+
+  it("CLASS_CORE names each class's second core (the stat the game does not offer as its third attribute); a pistol has none", () => {
+    for (const c of catalogWeapons.filter((x) => x.rarity === "highEnd")) {
+      const second = c.weapon.coreAttrs.filter((a) => !a.fixed).map((a) => a.stat)[1];
+      expect(CLASS_CORE[c.weapon.type], c.weapon.name).toBe(second);
+    }
+    expect(CLASS_CORE.Pistol).toBeUndefined();
   });
 
   it("a named weapon carries its fixed attribute; empty where it is selectable", () => {
