@@ -35,9 +35,11 @@ function core(build: Build, game: GameData, skip?: string) {
   let amplified = 1;
   for (const { name, e } of talents) {
     if (e.kind === "buff" && (!e.withBonusArmor || bonusArmor)) {
-      if (e.bucket === "weaponDamage") wd += e.value * up(name, e.uptime);
-      else if (e.bucket === "totalWeaponDamage") twd += e.value * up(name, e.uptime);
-      else amplified *= 1 + (e.value * up(name, e.uptime)) / 100;
+      // always on: no uptime to set, so a typed one is ignored
+      const on = e.uptime === undefined ? 1 : up(name, e.uptime);
+      if (e.bucket === "weaponDamage") wd += e.value * on;
+      else if (e.bucket === "totalWeaponDamage") twd += e.value * on;
+      else amplified *= 1 + (e.value * on) / 100;
     } else if (e.kind === "critStacks") {
       // each stack lasts e.seconds, so the average count is the critical hits landed in that window
       twd += e.perStack * Math.min(e.maxStacks, perCycleSec(magazine * acc * chc) * e.seconds);
@@ -73,7 +75,7 @@ function core(build: Build, game: GameData, skip?: string) {
     magazine,
     cycleSec,
     // a talent that only gives bonus armor, or only changes another's bonus armor (Cold), changes toughness, not damage
-    modeled: [...new Set(talents.filter((x) => x.e.kind !== "bonusArmor" && !(x.e.kind === "stackMod" && x.e.maxStacks === undefined)).map((x) => x.name))],
+    modeled: [...new Set(talents.filter((x) => x.e.kind !== "bonusArmor" && x.e.kind !== "damageTaken" && !(x.e.kind === "stackMod" && x.e.maxStacks === undefined)).map((x) => x.name))],
   };
 }
 

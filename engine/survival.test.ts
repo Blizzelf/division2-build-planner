@@ -95,6 +95,21 @@ describe("bonus armor talents", () => {
     expect(withTalent("Adrenaline Rush", (b) => void (b.assumptions.talentUptime = { "Adrenaline Rush": 100 })).bonusArmor).toBeCloseTo(plain.armor * 0.6, 3);
   });
 
+  it("Glass Cannon: +50% damage taken divides the score and the shield by 1.5", () => {
+    const glass = (fn: (b: Build) => void = () => {}) =>
+      withTalent("Unbreakable", (b) => {
+        b.gear.find((g) => g.slot === "chest")!.talent = "Glass Cannon";
+        fn(b);
+      });
+    const without = withTalent("Unbreakable");
+    expect(glass().damageTaken).toBe(50);
+    expect(without.damageTaken).toBe(0);
+    expect(glass().score).toBeCloseTo(without.score / 1.5, 3);
+    const shield = (b: Build) => void ((b.skills = [{ name: "Crusader Shield", shieldHealth: 900000 }]), (b.assumptions.shieldCover = 100));
+    const s = glass(shield);
+    expect(s.scoreWithShield).toBeCloseTo(s.score + 900000 / 1.5, 3);
+  });
+
   it("Unbreakable: one 95% refill counts in full", () => {
     expect(withTalent("Unbreakable").bonusArmor).toBeCloseTo(plain.armor * 0.95, 3);
   });

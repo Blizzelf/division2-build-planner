@@ -145,7 +145,9 @@ const tr = {
   "talent.notCounted": "hesaba girmiyor",
   "talent.inDps": "DPS'e giriyor",
   "talent.inToughness": "dayanıklılığa giriyor",
+  "talent.noExtra": "hesapta, ek etkisi yok",
   "row.bonusArmor": "Bonus zırh (tahmini)",
+  "row.damageTaken": "Alınan hasar +%",
 
   "weapon.title": "Silah, {type}",
   "weapon.pick": "Katalogdan silah seç",
@@ -390,7 +392,9 @@ const en: Record<Key, string> = {
   "talent.notCounted": "not in the math",
   "talent.inDps": "counts toward DPS",
   "talent.inToughness": "counts toward toughness",
+  "talent.noExtra": "in the math, no extra effect",
   "row.bonusArmor": "Bonus armor (estimated)",
+  "row.damageTaken": "Damage taken +%",
 
   "weapon.title": "Weapon, {type}",
   "weapon.pick": "Pick a weapon from the catalog",

@@ -279,6 +279,23 @@ describe("talents", () => {
     expect(dps(b, game).talents.map((x) => x.name)).toEqual(["Intimidate"]);
   });
 
+  it("batch 3: Glass Cannon amplifies always; Vigilance joins total weapon damage; Optimist the WD pool; Strained adds CHD", () => {
+    const extra = (stats: Build["other"][number]["stats"]) => {
+      const b = structuredClone(plain);
+      b.other.push({ source: "test", stats });
+      return dps(b, game).dps;
+    };
+    expect(ratio(withTalent("Glass Cannon"))).toBeCloseTo(1.25, 6);
+    // no uptime to set: a typed one is ignored
+    expect(ratio(withTalent("Glass Cannon", 0))).toBeCloseTo(1.25, 6);
+    expect(dps(withTalent("Optimist"), game).dps).toBeCloseTo(extra([{ stat: "weaponDamage", value: 15.75 }]), 3);
+    expect(dps(withTalent("Strained"), game).dps).toBeCloseTo(extra([{ stat: "criticalHitDamage", value: 25 }]), 3);
+    // total weapon damage is its own multiplier: 25 × 50% = ×1.125 with no Striker stacks
+    expect(ratio(withTalent("Vigilance"))).toBeCloseTo(1.125, 6);
+    // shock ammo adds nothing
+    expect(ratio(withTalent("Actum Est"))).toBeCloseTo(1, 9);
+  });
+
   it("an amplified buff counts by its default uptime: Weakest Link 30% × 50%", () => {
     expect(ratio(withTalent("Weakest Link"))).toBeCloseTo(1.15, 6);
     expect(dps(withTalent("Weakest Link"), game).talents).toEqual([{ name: "Weakest Link", effect: expect.closeTo(0.15, 6) }]);

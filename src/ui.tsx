@@ -11,7 +11,10 @@ export const pct = (v: number) => Math.min(100, Math.max(0, v));
 const counted = countedTalents(game);
 export const isCounted = (name: string) => counted.has(name);
 // The tag's dictionary key for a gear or weapon talent
-export const talentTag = (name: string) => (!counted.has(name) ? "talent.notCounted" : toughnessOnly(name, game) ? "talent.inToughness" : "talent.inDps");
+// No effects: counted on purpose (Actum Est adds no damage, Bullet Hell is already in the catalog numbers)
+const noExtra = (name: string) => game.talentEffects?.find((t) => t.talent === name)?.effects.length === 0;
+export const talentTag = (name: string) =>
+  !counted.has(name) ? "talent.notCounted" : noExtra(name) ? "talent.noExtra" : toughnessOnly(name, game) ? "talent.inToughness" : "talent.inDps";
 
 export function Talent({ name, note }: { name: string; note?: string }) {
   const text = catalogTalents[name];

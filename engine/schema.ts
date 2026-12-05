@@ -209,8 +209,10 @@ const BonusSet = z.object({
 // weaponDamage joins the additive WD pool, totalWeaponDamage the Striker stack multiplier, amplified is its own multiplier.
 // uptime: default percent of the time the condition holds (an assumption, not a game value)
 export const TalentEffect = z.discriminatedUnion("kind", [
-  // withBonusArmor: only while another talent gives bonus armor (Intimidate)
-  z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct, withBonusArmor: z.boolean().optional() }),
+  // withBonusArmor: only while another talent gives bonus armor (Intimidate). uptime: missing means always on (Glass Cannon)
+  z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct.optional(), withBonusArmor: z.boolean().optional() }),
+  // the damage you take is amplified by this percent (Glass Cannon): it divides the toughness score
+  z.object({ kind: z.literal("damageTaken"), value: z.number() }),
   // stacks gained per critical hit, each lasting `seconds`; total weapon damage
   z.object({ kind: z.literal("critStacks"), perStack: z.number(), maxStacks: z.number(), seconds: z.number() }),
   // stacks gained per hit while the condition holds, losing decayPerSec; amplified. bonusArmor: each stack is also this percent of Total Armor as bonus armor

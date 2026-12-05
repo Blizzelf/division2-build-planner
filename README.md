@@ -81,7 +81,7 @@ Fully modeled today: Striker's Battlegear, 37 brands, the Echo and Paradox augme
 
 Selectable from the catalog: 291 weapons (base damage, RPM, magazine, reload, fixed cores and mods), 519 gear pieces (named and exotic included; cores and fixed attributes at max roll), 30 gear sets (2 and 3 piece bonuses) and 6 specialization trees (tiers, point limit; "Increases X by N%" tiers are added to stats). Bonuses of equipped sets and brands are shown with the in-game text of set, gear and weapon talents.
 
-Not there yet: 4-piece talents of sets other than Striker, the effect of gear talents and exotic talents (Memento, Coyote's Mask, Actum Est), and the conditional talents and items of specializations.
+Not there yet: 4-piece talents of sets other than Striker and Heartbreaker, gear and exotic talents outside the counted list (Coyote's Mask, Headhunter, Ranger...), and most conditional talents and items of specializations. About 50 talents count today, the conditional ones at an estimated uptime you can change.
 
 ## Layout
 

@@ -43,9 +43,11 @@ export function survival(build: Build, game: GameData) {
   // shortcut: bonus armor joins the pool like armor, at value × uptime; how the game layers it is not verified
   // bonusSources: talents that give bonus armor now (a repair is not one), for buffs that need it (Intimidate)
   let bonusArmor = 0;
+  let damageTaken = 0;
   const bonusSources: string[] = [];
   for (const name of activeTalents(build, game))
     for (const e of game.talentEffects?.find((x) => x.talent === name)?.effects ?? []) {
+      if (e.kind === "damageTaken") damageTaken += e.value;
       // stacks that are bonus armor too (Heartstopper): percent per stack × the average stacks of sustained fire × the share of hits that count
       const h = e.kind === "hitStacks" ? hitStacks(build, game, name) : undefined;
       // a source of bonus armor only while it gives some (no hit on a pulsed enemy: none, and Intimidate stays off)
@@ -66,10 +68,12 @@ export function survival(build: Build, game: GameData) {
   const during = (build.assumptions.hitsPerSecond ?? d?.hitsPerSecond ?? 0) * (d?.quantum?.seconds ?? 0) * (chance / 100);
   // a rate large enough to overflow means every hit is resisted, not NaN
   const quantum = { chance, uptime: (Number.isFinite(during) ? during / (1 + during) : 1) * 100 };
-  const score = (armor + bonusArmor + health) / (factor * (1 - ((d?.quantum?.resistance ?? 0) / 100) * (quantum.uptime / 100)));
+  // shortcut: damage taken (Glass Cannon) is one more divisor; how it stacks with PfE and Quantum is not verified
+  const taken = 1 + damageTaken / 100;
+  const score = (armor + bonusArmor + health) / (factor * taken * (1 - ((d?.quantum?.resistance ?? 0) / 100) * (quantum.uptime / 100)));
 
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
   const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
-  const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
-  return { armor, bonusArmor, bonusSources, health, pfe, eliteShare, quantum, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  const scoreWithShield = shield ? Math.min(score + shield.health / taken, cover < 1 ? score / (1 - cover) : Infinity) : score;
+  return { armor, bonusArmor, bonusSources, damageTaken, health, pfe, eliteShare, quantum, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

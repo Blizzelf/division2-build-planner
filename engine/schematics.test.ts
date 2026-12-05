@@ -398,7 +398,7 @@ describe("talent Schematics", () => {
     ...structuredClone(catalogGear.find((g) => g.slot === slot && g.rarity === "highEnd" && g.brand && !g.talent)!),
     rarity: "prototype",
     attributes: [{ stat: "criticalHitChance", value: 6 }, { stat: "criticalHitDamage", value: 12 }],
-    talent: slot === "chest" ? "Glass Cannon" : "Vigilance",
+    talent: slot === "chest" ? "Headhunter" : "Vigilance",
     ...over,
   });
   const chest = brand("chest");
@@ -432,7 +432,7 @@ describe("talent Schematics", () => {
     for (const where of ["chest", "backpack", "AR", "Pistol"] as const) expect(catalogFreeTalents(where).some((x) => x.startsWith("Perfect "))).toBe(false);
   });
 
-  it("Obliterate fits a Prototype brand chest with Glass Cannon; not one without a talent, with Obliterate already, High-End, a backpack, a gear set chest or a named chest's Perfect talent", () => {
+  it("Obliterate fits a Prototype brand chest with Headhunter; not one without a talent, with Obliterate already, High-End, a backpack, a gear set chest or a named chest's Perfect talent", () => {
     const fits = (g: G) => schematicFits(g, of("Obliterate"));
     expect(fits(chest)).toBe(true);
     const { talent, ...bare } = chest;
@@ -447,14 +447,14 @@ describe("talent Schematics", () => {
     expect(catalogTalentSchematics.some((s) => schematicFits(named, s))).toBe(false);
     // the attribute Schematics still fit it as before
     expect(catalogSchematics.some((s) => schematicFits(named, s))).toBe(true);
-    // 23 of the 24 fit the Glass Cannon chest: every one but its own talent
+    // 23 of the 24 fit the Headhunter chest: every one but its own talent
     expect(catalogTalentSchematics.filter((s) => schematicFits(chest, s))).toHaveLength(23);
   });
 
   it("the swap sets the talent and leaves the attributes; removeSchematic gives the piece back", () => {
     const [o, ...more] = schematicOptions(chest, of("Obliterate"), protoRangeOf);
     expect(more).toEqual([]);
-    expect(o).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Glass Cannon" } });
+    expect(o).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Headhunter" } });
     expect(removeSchematic(o)).toEqual(chest);
     expect(pickSchematic(withChest(chest), catalogGame, 1, of("Obliterate"), protoRangeOf)).toEqual(o);
   });
@@ -492,7 +492,7 @@ describe("talent Schematics", () => {
     expect(wornKey(worn.gear.find((g) => g.slot === "kneepads")!.schematic)).toBe("Payout");
   });
 
-  it("tips: Obliterate is a DPS tip and Unbreakable a toughness tip for the Glass Cannon chest; an uncounted talent never is; a piece with a Schematic gets none", () => {
+  it("tips: Obliterate is a DPS tip and Unbreakable a toughness tip for the Headhunter chest; an uncounted talent never is; a piece with a Schematic gets none", () => {
     const tips = schematicTips(withChest(chest), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
     const on = (list: typeof tips.dps) => list.filter((t) => t.slot === "chest").map((t) => t.name);
     expect(on(tips.dps)).toContain("Obliterate");
@@ -502,9 +502,11 @@ describe("talent Schematics", () => {
     expect(obliterate.slot !== "weapon" && obliterate.piece.talent).toBe("Obliterate");
     const applied = schematicTips(withChest(obliterate.slot !== "weapon" ? obliterate.piece : chest), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
     expect([...applied.dps, ...applied.toughness].some((t) => t.slot === "chest")).toBe(false);
-    // swapping a counted talent away is a loss, so it is no tip
+    // a counted talent is swapped away only for one that gains more: from Obliterate, only Glass Cannon (always-on ×1.25)
     const good = schematicTips(withChest({ ...chest, talent: "Obliterate" }), catalogGame, all, protoRangeOf, 99, weaponProtoRangeOf);
-    expect(good.dps.some((t) => t.slot !== "weapon" && t.piece.schematic?.talentBefore !== undefined)).toBe(false);
+    const swaps = good.dps.filter((t) => t.slot !== "weapon" && t.piece.schematic?.talentBefore !== undefined);
+    expect(swaps.map((t) => t.name)).toEqual(["Glass Cannon"]);
+    expect(swaps[0].dps).toBeGreaterThan(0);
   });
 
   it("one Schematic per item: picking a talent Schematic gives the attributes back, picking an attribute Schematic gives the talent back", () => {
@@ -513,9 +515,9 @@ describe("talent Schematics", () => {
     b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
     expect(b.gear[1].attributes).not.toEqual(chest.attributes);
     b.gear[1] = pickSchematic(b, catalogGame, 1, of("Obliterate"), protoRangeOf);
-    expect(b.gear[1]).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Glass Cannon" } });
+    expect(b.gear[1]).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Headhunter" } });
     b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
-    expect(b.gear[1].talent).toBe("Glass Cannon");
+    expect(b.gear[1].talent).toBe("Headhunter");
     expect(b.gear[1].schematic?.talentBefore).toBeUndefined();
     expect(removeSchematic(b.gear[1])).toEqual(chest);
   });
@@ -525,7 +527,7 @@ describe("talent Schematics", () => {
     b.gear[1] = pickSchematic(b, catalogGame, 1, of("Obliterate"), protoRangeOf);
     b.gear[1] = { ...b.gear[1], attributes: [...b.gear[1].attributes, { stat: "headshotDamage", value: 10 }] };
     const off = removeSchematic(b.gear[1]);
-    expect(off.talent).toBe("Glass Cannon");
+    expect(off.talent).toBe("Headhunter");
     expect(off.attributes).toEqual([...chest.attributes, { stat: "headshotDamage", value: 10 }]);
     // picking an attribute Schematic afterwards starts from those lines too
     expect(pickSchematic(b, catalogGame, 1, catalogSchematics.find((s) => s.name === "Optimizer")!, protoRangeOf).attributes).toContainEqual({ stat: "headshotDamage", value: 10 });

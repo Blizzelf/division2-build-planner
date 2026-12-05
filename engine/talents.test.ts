@@ -36,7 +36,65 @@ describe("talent effect data", () => {
       "Perfect Adrenaline Rush": "div2hub",
       "Perfect Protector": "div2hub",
       "Perfect Unbreakable": "div2hub",
+      // batch 3: free-roll talents, in-game Library text; Perfect ones from div2hub; Actum Est read in game by the player
+      "Glass Cannon": "library",
+      "Perfect Glass Cannon": "div2hub",
+      Spotter: "library",
+      "Perfect Spotter": "div2hub",
+      Overwatch: "library",
+      Vigilance: "library",
+      "Perfect Vigilance": "div2hub",
+      Composure: "library",
+      "Perfect Composure": "div2hub",
+      Companion: "library",
+      "Perfect Companion": "div2hub",
+      "Unstoppable Force": "library",
+      Wicked: "library",
+      Strained: "library",
+      Killer: "library",
+      Optimist: "library",
+      Unhinged: "library",
+      "Close & Personal": "library",
+      Rifleman: "library",
+      Streamline: "library",
+      Sadist: "library",
+      Ignited: "library",
+      Flatline: "library",
+      "Thunder Strike": "library",
+      Eyeless: "library",
+      "Head Scratcher": "library",
+      Immobilize: "library",
+      "Behind You": "library",
+      Vindictive: "library",
+      "Actum Est": "game",
     });
+  });
+
+  it("holds batch 3: the card's numbers, full stacks, uptime estimated", () => {
+    const buff = (bucket: string, value: number, uptime?: number) => [{ kind: "buff", bucket, value, ...(uptime !== undefined && { uptime }) }];
+    const stat = (s: string, v: number) => ({ kind: "stat", stat: s, values: [v], uptime: 50 });
+    // always on: no uptime; Glass Cannon also amplifies the damage you take
+    expect(effects("Glass Cannon")?.effects).toEqual([...buff("amplified", 25), { kind: "damageTaken", value: 50 }]);
+    expect(effects("Perfect Glass Cannon")?.effects).toEqual([...buff("amplified", 30), { kind: "damageTaken", value: 60 }]);
+    expect(effects("Unhinged")?.effects).toEqual(buff("weaponDamage", 18));
+    // Optimist: +3.5 per full 10% missing, averaged over the magazine (0, 3.5 ... 31.5)
+    expect(effects("Optimist")?.effects).toEqual(buff("weaponDamage", 15.75));
+    const conditional: [string, string, number][] = [
+      ["Spotter", "amplified", 15], ["Perfect Spotter", "amplified", 20], ["Overwatch", "totalWeaponDamage", 12],
+      ["Vigilance", "totalWeaponDamage", 25], ["Perfect Vigilance", "totalWeaponDamage", 25],
+      ["Composure", "totalWeaponDamage", 15], ["Perfect Composure", "totalWeaponDamage", 20],
+      ["Companion", "totalWeaponDamage", 15], ["Perfect Companion", "totalWeaponDamage", 20],
+      ["Unstoppable Force", "totalWeaponDamage", 25], ["Wicked", "totalWeaponDamage", 18],
+      ["Close & Personal", "weaponDamage", 30], ["Rifleman", "weaponDamage", 50], ["Streamline", "weaponDamage", 42],
+      ["Sadist", "amplified", 30], ["Ignited", "amplified", 25], ["Flatline", "amplified", 15], ["Thunder Strike", "amplified", 30],
+      ["Eyeless", "amplified", 30], ["Head Scratcher", "amplified", 30], ["Immobilize", "amplified", 20], ["Behind You", "amplified", 20],
+    ];
+    for (const [name, bucket, value] of conditional) expect(effects(name)?.effects, name).toEqual(buff(bucket, value, 50));
+    expect(effects("Strained")?.effects).toEqual([stat("criticalHitDamage", 50)]);
+    expect(effects("Killer")?.effects).toEqual([stat("criticalHitDamage", 70)]);
+    expect(effects("Vindictive")?.effects).toEqual([stat("criticalHitChance", 16), stat("criticalHitDamage", 16)]);
+    // shock is crowd control: no DPS effect (the player, in game)
+    expect(effects("Actum Est")?.effects).toEqual([]);
   });
 
   it("holds the game's numbers", () => {
@@ -136,7 +194,15 @@ describe("countedTalents", () => {
     const counted = countedTalents(catalogGame);
     for (const n of ["Obliterate", "Kill Confirmed", "Striker's Gamble", "Press the Advantage", "Risk Management"]) expect(counted.has(n)).toBe(true);
     for (const n of ["Vicious Cycle", "Intimidate", "Septic Shock", "Bullet Hell", "Adrenaline Rush", "Protector", "Unbreakable"]) expect(counted.has(n), n).toBe(true);
-    expect(counted.has("Actum Est")).toBe(false);
+    // counted with no effect since the player checked it in game
+    expect(counted.has("Actum Est")).toBe(true);
+    expect(counted.has("Ranger")).toBe(false);
+  });
+
+  it("an always-on talent asks for no uptime", () => {
+    const b = structuredClone(base);
+    b.weapon.talent = "Glass Cannon";
+    expect(talentUptimes(b, catalogGame).map((x) => x.talent)).not.toContain("Glass Cannon");
   });
 
   it("tells toughness talents apart from damage talents", () => {
