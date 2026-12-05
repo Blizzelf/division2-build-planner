@@ -12,6 +12,8 @@ import { Delta } from "./ui";
 // Candidates to try in recal: the catalog's offensive attributes, at their top value
 const OFFENSIVE = catalogGearAttributes.filter((a) => a.category === "offensive").map((a) => a.roll);
 
+const other = (key: "dps" | "toughness") => (key === "dps" ? "toughness" : "dps");
+
 function Line({ label, value, diff, digits, lowerIsBetter }: { label: string; value: number; diff: number; digits: number; lowerIsBetter?: boolean }) {
   const { fmt } = useApp();
   return (
@@ -151,6 +153,8 @@ export function StatPanel() {
                       : t("sch.tip", { slot: slotName(x.slot), name: x.name, n: x.expertise, what: schematicChange(x.piece, fmt), kind: t(`aug.${key}`) })}
                   </span>
                   <span className="delta up">+{percent(x[key], 1)}</span>
+                  {/* what the tip costs on the other score (Glass Cannon: about a third of toughness) */}
+                  {x[other(key)] <= -0.05 && <span className="delta down">{t("sch.cost", { kind: t(`aug.${other(key)}`), n: percent(x[other(key)], 1) })}</span>}
                   <button
                     type="button"
                     className="small"

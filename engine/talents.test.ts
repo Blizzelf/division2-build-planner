@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import gameJson from "../data/y8/game.json";
-import { catalogGame } from "./div2hub";
+import { catalogGame, catalogTalents } from "./div2hub";
 import { Build, GameData } from "./schema";
 import { activeTalents, countedTalents, specTalents, talentUptimes, toughnessOnly } from "./talents";
 
@@ -67,7 +67,39 @@ describe("talent effect data", () => {
       "Behind You": "library",
       Vindictive: "library",
       "Actum Est": "game",
+      // the named items' Perfect versions of counted talents (div2hub), so a named item never ranks below a plain roll
+      ...Object.fromEntries(
+        ["Overwatch", "Unstoppable Force", "Wicked", "Killer", "Optimist", "Strained", "Close & Personal", "Sadist", "Eyeless", "Ignited", "Vindictive", "Flatline", "Thunder Strike", "In Sync", "Streamline", "Immobilize", "Rifleman", "Behind You", "Measured", "Unhinged", "Head Scratcher"].map((n) => [`Perfect ${n}`, "div2hub"]),
+      ),
     });
+  });
+
+  it("every counted talent's Perfect version in the catalog is counted too", () => {
+    const counted = countedTalents(catalogGame);
+    for (const t of game.talentEffects ?? []) {
+      const perfect = `Perfect ${t.talent}`;
+      if (perfect in catalogTalents) expect(counted.has(perfect), perfect).toBe(true);
+    }
+  });
+
+  it("Perfect versions: the div2hub numbers", () => {
+    const buff = (bucket: string, value: number) => [{ kind: "buff", bucket, value, uptime: 50 }];
+    const stat = (s: string, v: number) => ({ kind: "stat", stat: s, values: [v], uptime: 50 });
+    expect(effects("Perfect Overwatch")?.effects).toEqual(buff("totalWeaponDamage", 14));
+    expect(effects("Perfect Unstoppable Force")?.effects).toEqual(buff("totalWeaponDamage", 35));
+    expect(effects("Perfect Wicked")?.effects).toEqual(buff("totalWeaponDamage", 18));
+    expect(effects("Perfect Optimist")?.effects).toEqual(buff("weaponDamage", 40.5));
+    expect(effects("Perfect Close & Personal")?.effects).toEqual(buff("weaponDamage", 38));
+    expect(effects("Perfect Rifleman")?.effects).toEqual(buff("weaponDamage", 66));
+    expect(effects("Perfect Streamline")?.effects).toEqual(buff("weaponDamage", 47));
+    expect(effects("Perfect In Sync")?.effects).toEqual(buff("weaponDamage", 40));
+    for (const [n, v] of [["Sadist", 35], ["Eyeless", 35], ["Ignited", 30], ["Flatline", 20], ["Thunder Strike", 35], ["Immobilize", 25], ["Behind You", 25], ["Head Scratcher", 35]] as const)
+      expect(effects(`Perfect ${n}`)?.effects, n).toEqual(buff("amplified", v));
+    expect(effects("Perfect Killer")?.effects).toEqual([stat("criticalHitDamage", 90)]);
+    expect(effects("Perfect Strained")?.effects).toEqual([stat("criticalHitDamage", 80)]);
+    expect(effects("Perfect Vindictive")?.effects).toEqual([stat("criticalHitChance", 21), stat("criticalHitDamage", 21)]);
+    expect(effects("Perfect Unhinged")?.effects).toEqual([{ kind: "buff", bucket: "weaponDamage", value: 22 }]);
+    expect(effects("Perfect Measured")?.effects).toEqual([{ kind: "halves", top: { rateOfFire: 25, weaponDamage: -30 }, bottom: { rateOfFire: -18, totalWeaponDamage: 38 } }]);
   });
 
   it("holds batch 3: the card's numbers, full stacks, uptime estimated", () => {
@@ -77,8 +109,8 @@ describe("talent effect data", () => {
     expect(effects("Glass Cannon")?.effects).toEqual([...buff("amplified", 25), { kind: "damageTaken", value: 50 }]);
     expect(effects("Perfect Glass Cannon")?.effects).toEqual([...buff("amplified", 30), { kind: "damageTaken", value: 60 }]);
     expect(effects("Unhinged")?.effects).toEqual(buff("weaponDamage", 18));
-    // Optimist: +3.5 per full 10% missing, averaged over the magazine (0, 3.5 ... 31.5)
-    expect(effects("Optimist")?.effects).toEqual(buff("weaponDamage", 15.75));
+    // Optimist: +3.5 per full 10% missing, up to 31.5; over a magazine it averages half of that, so "uptime" 50, editable
+    expect(effects("Optimist")?.effects).toEqual(buff("weaponDamage", 31.5, 50));
     const conditional: [string, string, number][] = [
       ["Spotter", "amplified", 15], ["Perfect Spotter", "amplified", 20], ["Overwatch", "totalWeaponDamage", 12],
       ["Vigilance", "totalWeaponDamage", 25], ["Perfect Vigilance", "totalWeaponDamage", 25],
@@ -203,6 +235,8 @@ describe("countedTalents", () => {
     const b = structuredClone(base);
     b.weapon.talent = "Glass Cannon";
     expect(talentUptimes(b, catalogGame).map((x) => x.talent)).not.toContain("Glass Cannon");
+    // Glass Cannon changes damage too, so it is no toughness-only talent
+    expect(toughnessOnly("Glass Cannon", catalogGame)).toBe(false);
   });
 
   it("tells toughness talents apart from damage talents", () => {
