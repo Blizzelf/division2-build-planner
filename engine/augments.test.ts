@@ -54,9 +54,10 @@ describe("augment value", () => {
 describe("level up tips", () => {
   const tips = augmentTips(sample, catalogGame);
 
-  it("one per counted augment worn below the top level: Paradox on mask and holster for DPS, Entropy on kneepads for toughness", () => {
+  it("one per counted augment worn below the top level: Paradox on mask and holster for DPS, Quantum on the chest and Entropy on kneepads for toughness", () => {
     expect(tips.map((x) => [x.slot, x.id, x.level])).toEqual([
       ["mask", "paradox", 1],
+      ["chest", "quantum", 1],
       ["holster", "paradox", 1],
       ["kneepads", "entropy", 1],
     ]);
@@ -64,8 +65,14 @@ describe("level up tips", () => {
     expect(mask.next.dps).toBeGreaterThan(0);
     expect(mask.top.dps).toBeGreaterThan(mask.next.dps);
     expect(mask.next.toughness).toBe(0);
-    expect(tips[2].next.toughness).toBeGreaterThan(0);
-    expect(tips[2].next.dps).toBe(0);
+    for (const i of [1, 3]) {
+      expect(tips[i].next.toughness).toBeGreaterThan(0);
+      expect(tips[i].top.toughness).toBeGreaterThan(tips[i].next.toughness);
+      expect(tips[i].next.dps).toBe(0);
+    }
+    // Quantum 1.6 → 1.9 at 4 hits a second
+    const cut = (chance: number) => 1 - (0.7 * 8 * chance) / (1 + 8 * chance);
+    expect(tips[1].next.toughness).toBeCloseTo((cut(0.016) / cut(0.019) - 1) * 100, 6);
   });
 
   it("the gain is the engine's own: Paradox to level 2 on the mask", () => {
@@ -84,7 +91,9 @@ describe("level up tips", () => {
     const top = structuredClone(sample);
     top.gear.forEach((g) => g.augment && (g.augment = { ...g.augment, level: 10, value: undefined }));
     expect(augmentTips(top, catalogGame)).toEqual([]);
-    expect(tips.some((x) => x.id === "quantum")).toBe(false);
+    const trapper = structuredClone(sample);
+    trapper.gear.find((g) => g.slot === "chest")!.augment = { id: "trapper", level: 1 };
+    expect(augmentTips(trapper, catalogGame).some((x) => x.slot === "chest")).toBe(false);
     expect(augmentTips({ ...sample, assumptions: { ...sample.assumptions, mode: "raid" } }, catalogGame)).toEqual([]);
   });
 });

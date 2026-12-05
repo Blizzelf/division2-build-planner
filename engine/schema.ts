@@ -153,9 +153,10 @@ export const Build = z.object({
   // mode: an id from GameData.modes; if missing or unknown, augments count as on
   // shieldCover: percent of incoming hits a deployed shield takes; overrides GameData.survival's default
   // eliteShare: percent of incoming hits from elites (Protection from Elites applies); overrides GameData.survival's default
+  // hitsPerSecond: hits the player takes each second while under fire (Quantum's chance rolls on them); overrides GameData.survival's default
   // outOfCoverShare: percent of the time the target is out of cover (Damage to target out of cover applies); overrides GameData's default
   // talentUptime: talent name → percent of the time a conditional talent is up; overrides GameData.talentEffects' default
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional(), shieldCover: Pct.optional(), outOfCoverShare: Pct.optional() }),
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional(), shieldCover: Pct.optional(), outOfCoverShare: Pct.optional(), hitsPerSecond: z.number().min(0).optional() }),
   // Sources outside gear/weapon: SHD watch, specialization, calibration difference
   // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
@@ -260,7 +261,17 @@ export const GameData = z.object({
   // Default percent of the time a target is out of cover (an estimate about play, not a game value); missing: DTOC counts 0
   outOfCoverShare: Pct.optional(),
   // Level 40 base armor per slot (before expertise), base health, default share of hits from elites
-  survival: z.object({ slotArmor: z.record(Slot, z.number()), baseHealth: z.number(), eliteShare: Pct, shieldCover: Pct }).optional(),
+  // hitsPerSecond: default hits taken each second (an estimate about play). quantum: the augment's damage resistance and how long it lasts (read in game)
+  survival: z
+    .object({
+      slotArmor: z.record(Slot, z.number()),
+      baseHealth: z.number(),
+      eliteShare: Pct,
+      shieldCover: Pct,
+      hitsPerSecond: z.number().min(0).optional(),
+      quantum: z.object({ resistance: Pct, seconds: z.number().min(0) }).optional(),
+    })
+    .optional(),
   // Shield health at skill tier 0 and the percent bonus for tiers 1–6 (web, two wikis; not verified in game)
   shields: z.array(z.object({ name: z.string(), baseHealth: z.number(), tierBonus: z.array(z.number()).length(6) })).optional(),
   // Augment value by level: base at level 1, plus step per level, up to maxLevel (div2hub augments.csv)

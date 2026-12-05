@@ -51,10 +51,15 @@ export function survival(build: Build, game: GameData) {
     }
   const eliteShare = build.assumptions.eliteShare ?? d?.eliteShare ?? 0;
   const factor = (eliteShare / 100) * (1 - pfe / 100) + (1 - eliteShare / 100);
-  const score = (armor + bonusArmor + health) / factor;
+  // Quantum (estimated model, PLAN.md 3.2): the pieces' chances add; while the bonus is off each hit rolls the chance, and once on it
+  // lasts `seconds` and cannot refresh. Out of every 1/p + rate × seconds hits, rate × seconds are resisted.
+  const chance = !augmentsOn ? 0 : Math.min(100, build.gear.reduce((sum, g) => sum + (g.augment?.id === "quantum" ? augmentValue(g.augment, game) : 0), 0));
+  const during = (build.assumptions.hitsPerSecond ?? d?.hitsPerSecond ?? 0) * (d?.quantum?.seconds ?? 0) * (chance / 100);
+  const quantum = { chance, uptime: (during / (1 + during)) * 100 };
+  const score = (armor + bonusArmor + health) / (factor * (1 - ((d?.quantum?.resistance ?? 0) / 100) * (quantum.uptime / 100)));
 
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))
   const cover = (build.assumptions.shieldCover ?? d?.shieldCover ?? 0) / 100;
   const scoreWithShield = shield ? Math.min(score + shield.health, cover < 1 ? score / (1 - cover) : Infinity) : score;
-  return { armor, bonusArmor, bonusSources, health, pfe, eliteShare, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
+  return { armor, bonusArmor, bonusSources, health, pfe, eliteShare, quantum, score, shield, lockedSkills, shieldCover: cover * 100, scoreWithShield, armorRegen: t("armorRegen"), armorOnKill: t("armorOnKill") };
 }

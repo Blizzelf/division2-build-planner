@@ -77,7 +77,7 @@ What is verified, what is estimated and what the model leaves out is listed in s
 
 ## Scope
 
-Fully modeled today: Striker's Battlegear, 37 brands, the Echo and Paradox augments.
+Fully modeled today: Striker's Battlegear, 37 brands, the Echo and Paradox augments. Entropy and Quantum count in toughness (Quantum as an estimated average).
 
 Selectable from the catalog: 291 weapons (base damage, RPM, magazine, reload, fixed cores and mods), 519 gear pieces (named and exotic included; cores and fixed attributes at max roll), 30 gear sets (2 and 3 piece bonuses) and 6 specialization trees (tiers, point limit; "Increases X by N%" tiers are added to stats). Bonuses of equipped sets and brands are shown with the in-game text of set, gear and weapon talents.
 

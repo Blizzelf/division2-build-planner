@@ -5,10 +5,11 @@ import { game, useApp } from "../state";
 import { Field, pct } from "../ui";
 
 export function AssumptionsEditor() {
-  const { build, edit, t, modeName } = useApp();
+  const { build, edit, t, fmt, modeName } = useApp();
   const a = build.assumptions;
   const mode = game.modes.find((m) => m.id === a.mode) ?? game.modes[0];
   const uptimes = talentUptimes(build, game);
+  const sv = survival(build, game);
   return (
     <section className="card">
       <header>
@@ -41,7 +42,15 @@ export function AssumptionsEditor() {
           <p className="hint">{t("assume.outOfCoverHint")}</p>
         </>
       )}
-      {survival(build, game).shield && (
+      {sv.quantum.chance > 0 && (
+        <>
+          <div className="cols">
+            <Field label={t("assume.hits")} value={a.hitsPerSecond ?? game.survival?.hitsPerSecond ?? 0} onChange={(v) => edit((b) => void (b.assumptions.hitsPerSecond = Math.max(0, v)))} />
+          </div>
+          <p className="hint">{t("assume.hitsHint", { u: fmt(sv.quantum.uptime, 1) })}</p>
+        </>
+      )}
+      {sv.shield && (
         <>
           <div className="cols">
             <Field label={t("assume.shieldCover")} value={a.shieldCover ?? game.survival?.shieldCover ?? 0} onChange={(v) => edit((b) => void (b.assumptions.shieldCover = pct(v)))} />

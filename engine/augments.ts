@@ -6,8 +6,8 @@ import { survival } from "./survival";
 
 export { augmentValue };
 
-// Augments the engine counts; the others (Quantum, Amalgam...) are not in the math, so a level adds nothing it can show
-const COUNTED: AugmentId[] = ["echo", "paradox", "entropy"];
+// Augments the engine counts; the others (Amalgam, Trapper...) are not in the math, so a level adds nothing it can show
+export const COUNTED: AugmentId[] = ["echo", "paradox", "entropy", "quantum"];
 
 // Percent gain in DPS and toughness
 type Gain = { dps: number; toughness: number };

@@ -82,6 +82,12 @@ describe("link code", () => {
     expect(decodeBuild(encodeBuild(b))).toEqual(b);
   });
 
+  it("hits taken per second round-trips; the sample build has no such field", () => {
+    expect("hitsPerSecond" in build.assumptions).toBe(false);
+    const b = { ...build, assumptions: { ...build.assumptions, hitsPerSecond: 2.5 } };
+    expect(decodeBuild(encodeBuild(b))).toEqual(b);
+  });
+
   it("the out-of-cover share round-trips; the sample build has no such field", () => {
     expect("outOfCoverShare" in build.assumptions).toBe(false);
     const b = { ...build, assumptions: { ...build.assumptions, outOfCoverShare: 80 } };

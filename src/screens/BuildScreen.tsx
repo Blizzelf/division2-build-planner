@@ -1,3 +1,4 @@
+import { survival } from "../../engine/survival";
 import type { ReactNode } from "react";
 import { SPEC_POINTS, specSummary } from "../../engine/stats";
 import { AssumptionsEditor } from "../editors/AssumptionsEditor";
@@ -28,6 +29,7 @@ export function BuildScreen() {
   const { build, selected, t, fmt, now, nowDps, modeName } = useApp();
   const w = build.weapon;
   const a = build.assumptions;
+  const hits = a.hitsPerSecond ?? game.survival?.hitsPerSecond ?? 0;
   const spec = specSummary(build, game);
   const groupName = (id?: string, list = [...game.gearSets, ...game.brands]) => list.find((s) => s.id === id)?.name;
   const slot = SLOT_KEYS.find(([s]) => s === selected);
@@ -72,6 +74,7 @@ export function BuildScreen() {
           <span className="tile-meta">
             {t("tile.aim", { a: fmt(a.accuracy, 0), h: fmt(a.headshotRate, 0), s: fmt(a.healthShare, 0) })}
             {(now.totals.outOfCoverDamage ?? 0) > 0 && ` · ${t("tile.cover", { c: fmt(a.outOfCoverShare ?? game.outOfCoverShare ?? 0, 0) })}`}
+            {survival(build, game).quantum.chance > 0 && ` · ${t("tile.hits", { n: fmt(hits, Number.isInteger(hits) ? 0 : 1) })}`}
           </span>
         </Tile>
       </div>

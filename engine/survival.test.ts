@@ -7,6 +7,9 @@ import { survival } from "./survival";
 
 const build = Build.parse(buildJson);
 const slotArmor = game.survival!.slotArmor;
+// The sample build wears one Quantum Lv1 (1.6%) on the chest: at the default 4 hits a second 11.35% of the hits are resisted
+const U = (2 * 4 * 0.016) / (1 + 2 * 4 * 0.016);
+const Q = 1 - 0.7 * U;
 
 describe("survival data", () => {
   it("has the level 40 base armor of each slot and the base health", () => {
@@ -45,7 +48,7 @@ describe("survival score", () => {
   it("the sample build: PfE 36 (three gear mods of 12) and half the hits from elites", () => {
     expect(r.pfe).toBe(36);
     expect(r.eliteShare).toBe(50);
-    expect(r.score).toBeCloseTo((r.armor + r.health) / (0.5 * 0.64 + 0.5), 3);
+    expect(r.score).toBeCloseTo((r.armor + r.health) / ((0.5 * 0.64 + 0.5) * Q), 3);
   });
 
   it("no hits from elites: the score is armor plus health; all from elites: PfE counts in full", () => {
@@ -54,8 +57,8 @@ describe("survival score", () => {
       b.assumptions.eliteShare = n;
       return survival(b, game).score;
     };
-    expect(share(0)).toBeCloseTo(r.armor + r.health, 3);
-    expect(share(100)).toBeCloseTo((r.armor + r.health) / 0.64, 3);
+    expect(share(0)).toBeCloseTo((r.armor + r.health) / Q, 3);
+    expect(share(100)).toBeCloseTo((r.armor + r.health) / (0.64 * Q), 3);
   });
 
   it("Protection from Elites stops at 80", () => {
@@ -87,7 +90,7 @@ describe("bonus armor talents", () => {
   it("Adrenaline Rush: 60% of Total Armor as bonus armor, by its uptime", () => {
     const r = withTalent("Adrenaline Rush");
     expect(r.bonusArmor).toBeCloseTo(plain.armor * 0.6 * 0.5, 3);
-    expect(r.score).toBeCloseTo((r.armor + r.bonusArmor + r.health) / (0.5 * 0.64 + 0.5), 3);
+    expect(r.score).toBeCloseTo((r.armor + r.bonusArmor + r.health) / ((0.5 * 0.64 + 0.5) * Q), 3);
     expect(withTalent("Adrenaline Rush", (b) => void (b.assumptions.talentUptime = { "Adrenaline Rush": 100 })).bonusArmor).toBeCloseTo(plain.armor * 0.6, 3);
   });
 
@@ -106,7 +109,85 @@ describe("bonus armor talents", () => {
 
   it("the sample build has none: its score stays", () => {
     expect(plain.bonusArmor).toBe(0);
-    expect(plain.score).toBeCloseTo((plain.armor + plain.health) / (0.5 * 0.64 + 0.5), 3);
+    expect(plain.score).toBeCloseTo((plain.armor + plain.health) / ((0.5 * 0.64 + 0.5) * Q), 3);
+  });
+});
+
+describe("Quantum: a chance of 70% damage resistance for 2 s, as an average cut", () => {
+  const vary = (fn: (b: Build) => void) => {
+    const b = structuredClone(build);
+    fn(b);
+    return b;
+  };
+  const piece = (b: Build, slot: string) => b.gear.find((g) => g.slot === slot)!;
+  const none = vary((b) => void delete piece(b, "chest").augment);
+  const base = survival(none, game);
+  const uptime = (rate: number, chance: number) => ((2 * rate * chance) / 100 / (1 + (2 * rate * chance) / 100)) * 100;
+
+  it("one Quantum Lv1 at 4 hits a second: chance 1.6, 11.35% of hits resisted, score ÷ (1 − 0.7 × 0.1135)", () => {
+    const r = survival(build, game);
+    expect(game.survival).toMatchObject({ hitsPerSecond: 4, quantum: { resistance: 70, seconds: 2 } });
+    expect(r.quantum.chance).toBeCloseTo(1.6, 9);
+    expect(r.quantum.uptime).toBeCloseTo(U * 100, 9);
+    expect(r.quantum.uptime).toBeCloseTo(11.348, 3);
+    expect(r.score).toBeCloseTo(base.score / Q, 3);
+    expect(r.score / base.score).toBeCloseTo(1.0863, 4);
+  });
+
+  it("Armor and Health do not change with Quantum", () => {
+    const r = survival(build, game);
+    expect([r.armor, r.health, r.pfe]).toEqual([base.armor, base.health, base.pfe]);
+  });
+
+  it("chances add across pieces and stop at 100; a value typed on the piece's line is used, else the level's", () => {
+    const two = vary((b) => void (piece(b, "holster").augment = { id: "quantum", level: 1 }));
+    expect(survival(two, game).quantum.chance).toBeCloseTo(3.2, 9);
+    expect(survival(two, game).quantum.uptime).toBeCloseTo(uptime(4, 3.2), 9);
+    expect(survival(vary((b) => void (piece(b, "chest").augment = { id: "quantum", level: 10 })), game).quantum.chance).toBeCloseTo(4.3, 9);
+    expect(survival(vary((b) => void (piece(b, "chest").augment = { id: "quantum", level: 1, value: 2.5 })), game).quantum.chance).toBeCloseTo(2.5, 9);
+    const over = vary((b) => (b.gear.forEach((g) => void (g.augment = { id: "quantum", level: 1, value: 60 })), void (b.assumptions.hitsPerSecond = 1000)));
+    const r = survival(over, game);
+    expect(r.quantum.chance).toBe(100);
+    expect(r.quantum.uptime).toBeLessThan(100);
+    // never more than the 70% cut
+    const plain = survival(vary((b) => b.gear.forEach((g) => delete g.augment)), game);
+    expect(r.score).toBeLessThan(plain.score / 0.3);
+    expect(r.score).toBeGreaterThan(plain.score / 0.301);
+  });
+
+  it("the rate: the build's own overrides the game data's 4; at 0 Quantum gives nothing; without Quantum the rate changes nothing", () => {
+    const at = (b: Build, rate: number) => survival({ ...b, assumptions: { ...b.assumptions, hitsPerSecond: rate } }, game);
+    expect(at(build, 8).quantum.uptime).toBeCloseTo(uptime(8, 1.6), 9);
+    expect(at(build, 8).score).toBeCloseTo(base.score / (1 - 0.7 * (uptime(8, 1.6) / 100)), 3);
+    expect(at(build, 0).score).toBeCloseTo(base.score, 6);
+    expect(at(build, 0).quantum).toEqual({ chance: 1.6, uptime: 0 });
+    for (const rate of [0, 4, 1000]) expect(at(none, rate).score).toBe(base.score);
+    expect(base.quantum).toEqual({ chance: 0, uptime: 0 });
+  });
+
+  it("game data without the Quantum numbers or the rate counts it as 0, and nothing fails", () => {
+    const { hitsPerSecond, quantum, ...rest } = game.survival!;
+    for (const s of [rest, { ...rest, hitsPerSecond }, { ...rest, quantum }]) {
+      const r = survival(build, { ...game, survival: s });
+      expect(r.score).toBeCloseTo(base.score, 6);
+      expect(r.quantum.uptime).toBe(0);
+    }
+  });
+
+  it("augments off (Raid): no Quantum", () => {
+    const raid = (b: Build) => survival({ ...b, assumptions: { ...b.assumptions, mode: "raid" } }, game);
+    expect(raid(build).quantum).toEqual({ chance: 0, uptime: 0 });
+    expect(raid(build).score).toBeCloseTo(raid(none).score, 6);
+  });
+
+  it("with a shield both branches follow the new score: the shield breaking first and the player falling first", () => {
+    const shielded = (b: Build, cover: number) => survival({ ...b, skills: [{ name: "Bulwark Shield" }], assumptions: { ...b.assumptions, shieldCover: cover } }, game);
+    for (const cover of [20, 100]) {
+      const [q, p] = [shielded(build, cover), shielded(none, cover)];
+      expect(q.score).toBeCloseTo(p.score / Q, 3);
+      expect(q.scoreWithShield).toBeCloseTo(Math.min(q.score + q.shield!.health, cover < 100 ? q.score / (1 - cover / 100) : Infinity), 3);
+      expect(q.scoreWithShield).toBeGreaterThan(p.scoreWithShield);
+    }
   });
 });
 
