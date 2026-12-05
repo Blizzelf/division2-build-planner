@@ -1,6 +1,6 @@
 import { catalogSchematics, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons, weaponProtoRangeOf } from "../../engine/div2hub";
 import { WeaponType } from "../../engine/schema";
-import { pickWeaponSchematic, removeWeaponSchematic, weaponSchematicFits } from "../../engine/schematics";
+import { markPrototype, pickWeaponSchematic, removeWeaponSchematic, weaponSchematicFits } from "../../engine/schematics";
 import { LABEL, RARITY, WEAPON_SLOT, effect, weaponSchematicChange } from "../labels";
 import { game, useApp } from "../state";
 import { Field, Num, RollRow, Talent, talentTag } from "../ui";
@@ -134,7 +134,7 @@ export function WeaponEditor() {
             onChange={(e) =>
               edit((b) => {
                 // unticking takes the Schematic off: only a Prototype weapon carries one
-                if (e.target.checked) b.weapon.prototype = true;
+                if (e.target.checked) b.weapon = markPrototype(b.weapon, catalogWeapons.map((c) => c.weapon));
                 else {
                   b.weapon = removeWeaponSchematic(b.weapon);
                   delete b.weapon.prototype;

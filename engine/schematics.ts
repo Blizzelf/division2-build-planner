@@ -17,6 +17,14 @@ export const schematicFits = (g: Gear, s: Schematic) =>
 export const weaponSchematicFits = (w: Weapon, s: Schematic) =>
   !!w.prototype && (s.fits === "prototype" || (s.fits === "weapon" && (!s.weaponType || s.weaponType === w.type)));
 
+// Marks the weapon Prototype. A weapon saved before the catalog flagged a named weapon's own third attribute carries no flag:
+// when the catalog weapon of the same name fixes that stat, the line is fixed here too (as recal does for gear).
+export function markPrototype(w: Weapon, catalog: Weapon[]): Weapon {
+  const known = catalog.find((c) => c.name === w.name)?.attribute;
+  const own = !!w.attribute && !!known?.fixed && known.stat === w.attribute.stat;
+  return { ...w, prototype: true, ...(own && { attribute: { ...w.attribute!, fixed: true } }) };
+}
+
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 // Every legal way to apply the Schematic to a list of changeable lines (prototype-rules.md 2.2): each line is changed at most once,

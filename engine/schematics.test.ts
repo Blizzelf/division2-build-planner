@@ -3,7 +3,7 @@ import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame, catalogSchematics, catalogWeapons, protoRangeOf, weaponProtoRangeOf } from "./div2hub";
 import { dpsTotal } from "./dps";
 import { Build } from "./schema";
-import { pickSchematic, pickWeaponSchematic, removeSchematic, removeWeaponSchematic, schematicFits, schematicOptions, schematicTips, weaponSchematicFits, weaponSchematicOptions } from "./schematics";
+import { markPrototype, pickSchematic, pickWeaponSchematic, removeSchematic, removeWeaponSchematic, schematicFits, schematicOptions, schematicTips, weaponSchematicFits, weaponSchematicOptions } from "./schematics";
 import { aggregate } from "./stats";
 import { survival } from "./survival";
 
@@ -309,5 +309,20 @@ describe("Schematics on a Prototype weapon", () => {
     const again = pick({ ...proto, weapon: pick(proto, "Birder") }, "Mechanism");
     expect(again.attribute).toEqual({ stat: "stability", value: 18 });
     expect(again.schematic).toMatchObject({ name: "Mechanism", before: [{ stat: "stability", value: 13 }] });
+  });
+
+  it("ticking Prototype on a named weapon saved before the catalog marked its own third attribute: the line is fixed again", () => {
+    const catalog = catalogWeapons.map((c) => c.weapon);
+    const { attribute, ...maxim } = catalog.find((w) => w.name === "Maxim 9")!;
+    const old = { ...maxim, attribute: { stat: attribute!.stat, value: attribute!.value } };
+    const marked = markPrototype(old, catalog);
+    expect(marked.prototype).toBe(true);
+    expect(marked.attribute).toEqual({ stat: "headshotDamage", value: 9, fixed: true });
+    expect(options(marked, "Birder").map((o) => o.attribute)).toEqual([marked.attribute]);
+    // a line the player picked, and a weapon the catalog does not know, stay free
+    expect(markPrototype({ ...old, attribute: { stat: "stability", value: 12 } }, catalog).attribute).toEqual({ stat: "stability", value: 12 });
+    expect(markPrototype(proto.weapon, catalog).attribute).toEqual({ stat: "stability", value: 13 });
+    expect(markPrototype({ ...old, name: "My pistol" }, catalog).attribute).toEqual(old.attribute);
+    expect(markPrototype(bare, catalog)).toEqual({ ...bare, prototype: true });
   });
 });
