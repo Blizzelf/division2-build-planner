@@ -212,8 +212,10 @@ export const TalentEffect = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("buff"), bucket: z.enum(["weaponDamage", "totalWeaponDamage", "amplified"]), value: z.number(), uptime: Pct, withBonusArmor: z.boolean().optional() }),
   // stacks gained per critical hit, each lasting `seconds`; total weapon damage
   z.object({ kind: z.literal("critStacks"), perStack: z.number(), maxStacks: z.number(), seconds: z.number() }),
-  // stacks gained per hit while the condition holds, losing decayPerSec; amplified
-  z.object({ kind: z.literal("hitStacks"), perStack: z.number(), maxStacks: z.number(), decayPerSec: z.number(), uptime: Pct }),
+  // stacks gained per hit while the condition holds, losing decayPerSec; amplified. bonusArmor: each stack is also this percent of Total Armor as bonus armor
+  z.object({ kind: z.literal("hitStacks"), perStack: z.number(), maxStacks: z.number(), decayPerSec: z.number(), uptime: Pct, bonusArmor: z.number().optional() }),
+  // changes another worn talent's hitStacks: its stack limit and/or its bonus armor per stack (Heartbreaker's chest and backpack talents)
+  z.object({ kind: z.literal("stackMod"), talent: z.string(), maxStacks: z.number().optional(), bonusArmor: z.number().optional() }),
   // the top and bottom half of the magazine fire differently (Measured)
   z.object({
     kind: z.literal("halves"),

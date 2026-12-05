@@ -326,6 +326,43 @@ describe("talents", () => {
     expect(ratio(withTalent("Heartstopper"))).toBeCloseTo(1 + 0.8 * 1.1 * avg / 100, 6);
   });
 
+  // Heartbreaker's chest and backpack talents, named on pieces so the test does not lean on the set's catalog entry
+  const heart = (onPieces: Record<string, string> = {}, uptime?: number) => {
+    const b = withTalent("Heartstopper", uptime);
+    for (const [slot, name] of Object.entries(onPieces)) b.gear.find((g) => g.slot === slot)!.talent = name;
+    return b;
+  };
+  const stacks = (max: number) => {
+    const s = aggregate(plain, game);
+    return simulateStacks({ rps: s.weapon.rpm / 60, magazine: dps(plain, game).magazine, reloadSec: s.weapon.reloadSec, accuracy: 1, maxStacks: max, decay: [{ upTo: max, perSec: 1 }] });
+  };
+
+  it("Max BPM raises Heartstopper's limit to 100: the average goes past 50 and the amplified damage follows; Cold changes no damage", () => {
+    expect(stacks(100)).toBeGreaterThan(50);
+    expect(ratio(heart({ chest: "Max BPM" }))).toBeCloseTo(1 + (0.8 * 1.1 * stacks(100)) / 100, 6);
+    expect(ratio(heart())).toBeCloseTo(1 + (0.8 * 1.1 * stacks(50)) / 100, 6);
+    expect(dps(heart({ mask: "Cold" }), game).dps).toBe(dps(heart(), game).dps);
+    expect(dps(heart({ chest: "Max BPM", mask: "Cold" }), game).dps).toBe(dps(heart({ chest: "Max BPM" }), game).dps);
+  });
+
+  it("Max BPM and Cold without Heartstopper change nothing; the breakdown names Max BPM's share and not Cold", () => {
+    const alone = structuredClone(plain);
+    alone.gear.find((g) => g.slot === "chest")!.talent = "Max BPM";
+    alone.gear.find((g) => g.slot === "mask")!.talent = "Cold";
+    expect(dps(alone, game).dps).toBe(dps(plain, game).dps);
+    const r = dps(heart({ chest: "Max BPM", mask: "Cold" }), game);
+    expect(r.talents.map((x) => x.name).sort()).toEqual(["Heartstopper", "Max BPM"]);
+    expect(r.talents.find((x) => x.name === "Max BPM")!.effect).toBeCloseTo(ratio(heart({ chest: "Max BPM" })) / ratio(heart()) - 1, 6);
+  });
+
+  it("Heartstopper's bonus armor is a source: Intimidate turns on with it alone, and nothing loops", () => {
+    const b = heart({ chest: "Intimidate" });
+    b.assumptions.talentUptime = { Intimidate: 100 };
+    const pooled = heart();
+    pooled.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: 36 }] });
+    expect(dps(b, game).dps).toBeCloseTo(dps(pooled, game).dps, 3);
+  });
+
   it("Kill Confirmed on the sample build: +15 weapon damage on average", () => {
     const off = structuredClone(sample);
     off.assumptions.talentUptime = { "Kill Confirmed": 0 };

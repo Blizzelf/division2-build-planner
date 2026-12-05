@@ -1,5 +1,6 @@
 import type { Build, GameData } from "./schema";
 import { aggregate, augmentValue } from "./stats";
+import { hitStacks } from "./cycle";
 import { activeTalents } from "./talents";
 
 const clampTier = (n: number) => Math.max(0, Math.min(6, Math.floor(n)));
@@ -45,6 +46,12 @@ export function survival(build: Build, game: GameData) {
   const bonusSources: string[] = [];
   for (const name of activeTalents(build, game))
     for (const e of game.talentEffects?.find((x) => x.talent === name)?.effects ?? []) {
+      // stacks that are bonus armor too (Heartstopper): percent per stack × the average stacks of sustained fire × the share of hits that count
+      const h = e.kind === "hitStacks" ? hitStacks(build, game, name) : undefined;
+      if (h && h.bonusArmor > 0) {
+        bonusArmor += armor * (h.bonusArmor / 100) * h.average * h.uptime;
+        bonusSources.push(name);
+      }
       if (e.kind !== "bonusArmor" || (e.withShield && !shield)) continue;
       bonusArmor += armor * (e.value / 100) * ((build.assumptions.talentUptime?.[name] ?? e.uptime) / 100);
       if (!e.repair) bonusSources.push(name);

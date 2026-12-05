@@ -37,10 +37,10 @@ export function countedTalents(game: GameData): Set<string> {
   ]);
 }
 
-// A counted talent that changes only toughness, not DPS (bonus armor)
+// A counted talent that changes only toughness, not DPS (bonus armor, or another talent's bonus armor per stack)
 export function toughnessOnly(name: string, game: GameData) {
   const effects = game.talentEffects?.find((t) => t.talent === name)?.effects ?? [];
-  return effects.length > 0 && effects.every((e) => e.kind === "bonusArmor");
+  return effects.length > 0 && effects.every((e) => e.kind === "bonusArmor" || (e.kind === "stackMod" && e.maxStacks === undefined));
 }
 
 // The build's conditional talents and the uptime in use (the build's own, else the default)

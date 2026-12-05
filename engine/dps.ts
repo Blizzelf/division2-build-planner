@@ -1,89 +1,15 @@
-import type { Build, GameData, TalentEffect } from "./schema";
+import { fireCycle, hitStacks, simulateStacks } from "./cycle";
+import type { Build, GameData } from "./schema";
 import { survival } from "./survival";
-import { aggregate, augmentValue, TYPE_DAMAGE } from "./stats";
-import { activeTalents, specTalents } from "./talents";
+import { TYPE_DAMAGE } from "./stats";
 
-interface StackSim {
-  rps: number;
-  magazine: number;
-  reloadSec: number;
-  accuracy: number; // 0..1
-  maxStacks: number;
-  decay: { upTo: number; perSec: number }[];
-}
-
-// Time step = one shot. Runs deterministically on the expected value (`accuracy` stacks per hit),
-// repeating until the magazine-cycle average settles. Returns the average stacks at the moment of firing.
-// shortcut: steady state of sustained fire, the climb from 0 at the start of a fight is not counted; add a duration parameter when a short-fight model is needed
-export function simulateStacks({ rps, magazine, reloadSec, accuracy, maxStacks, decay }: StackSim) {
-  if (maxStacks <= 0 || accuracy <= 0) return 0;
-  const dt = 1 / rps;
-  const decayStep = (s: number) =>
-    Math.max(0, s - (decay.find((d) => s <= d.upTo) ?? decay[decay.length - 1]).perSec * dt);
-  const shots = Math.max(1, Math.round(magazine));
-  const reloadSteps = Math.round(reloadSec * rps);
-
-  let s = 0;
-  let avg = 0;
-  for (let cycle = 0; cycle < 10_000; cycle++) {
-    let sum = 0;
-    for (let i = 0; i < shots; i++) {
-      s = Math.min(maxStacks, s + accuracy);
-      sum += s;
-      s = decayStep(s);
-    }
-    for (let i = 0; i < reloadSteps; i++) s = decayStep(s);
-    const prev = avg;
-    avg = sum / shots;
-    if (Math.abs(avg - prev) < 1e-9) break;
-  }
-  return avg;
-}
+// The stack simulation lives with the magazine cycle; callers of this module keep finding it here
+export { simulateStacks };
 
 // skip: a talent left out, to measure what that talent adds
 function core(build: Build, game: GameData, skip?: string) {
-  const a = build.assumptions;
-  const w = build.weapon;
-  const talents = activeTalents(build, game)
-    .filter((name) => name !== skip)
-    .flatMap((name) => (game.talentEffects?.find((x) => x.talent === name)?.effects ?? []).map((e) => ({ name, e })))
-    .filter(({ e }) => e.kind !== "stat" || !e.weaponTypes || e.weaponTypes.includes(w.type));
-  const up = (name: string, fallback: number) => (a.talentUptime?.[name] ?? fallback) / 100;
-  // A conditional stat (a tree node's rate of fire, headshot damage...) joins the totals at value × uptime, so fire rate and reload follow it
-  const tiers = new Map(specTalents(build, game).map((x) => [x.name, x.tier]));
-  const s = aggregate(
-    build,
-    game,
-    talents.flatMap(({ name, e }) =>
-      e.kind === "stat" ? [{ stat: e.stat, value: e.values[Math.min(tiers.get(name) ?? e.values.length, e.values.length) - 1] * up(name, e.uptime ?? 100) }] : [],
-    ),
-  );
-  const t = (k: keyof typeof s.totals) => (s.totals[k] ?? 0) / 100;
-  const rps = s.weapon.rpm / 60;
-  const acc = a.accuracy / 100;
-  // Augments are off in Raid, Incursion, Dark Zone and Conflict (PLAN 1.3)
-  const augmentsOn = game.modes.find((m) => m.id === a.mode)?.augments ?? true;
-  const augment = (id: string) =>
-    augmentsOn
-      ? build.gear.reduce((sum, g) => sum + (g.augment?.id === id ? augmentValue(g.augment, game) : 0), 0) / 100
-      : 0;
-
-  // Paradox: chance p per bullet for +2 bullets (PLAN 2.4.4). p is capped at 0.45, otherwise the magazine goes to infinity.
-  // Magazine = floor((base + mod) × (1 + percent)); in game ACR 30 + 15 mod, 25% → 56 (PLAN 3.3)
-  const magazine =
-    Math.floor((w.magSize + (s.totals.magazineSize ?? 0)) * (1 + t("magazineSizePercent"))) /
-    (1 - 2 * Math.min(augment("paradox"), 0.45));
-
-  const halves = talents.find((x) => x.e.kind === "halves")?.e as Extract<TalentEffect, { kind: "halves" }> | undefined;
-
-  // shortcut: a talent's rate of fire multiplies the fire rate; how it combines with the Rate of Fire stat is not verified
-  const rpsTop = halves ? rps * (1 + halves.top.rateOfFire / 100) : rps;
-  const rpsBottom = halves ? rps * (1 + halves.bottom.rateOfFire / 100) : rps;
-  const firingSec = magazine / 2 / rpsTop + magazine / 2 / rpsBottom;
-  const cycleSec = firingSec + s.weapon.reloadSec;
-  // An empty magazine fires nothing; keep the plain fire rate so nothing divides by zero
-  const meanRps = firingSec > 0 ? magazine / firingSec : rps;
-  const perCycleSec = (n: number) => (cycleSec > 0 ? n / cycleSec : 0);
+  const cycle = fireCycle(build, game, skip);
+  const { a, w, talents, up, s, t, acc, augment, magazine, halves, cycleSec, meanRps, perCycleSec } = cycle;
 
   // Stacking set bonus: the first set that meets its piece threshold. The set chest/backpack overrides the values.
   let perStack = 0;
@@ -116,8 +42,9 @@ function core(build: Build, game: GameData, skip?: string) {
       // each stack lasts e.seconds, so the average count is the critical hits landed in that window
       twd += e.perStack * Math.min(e.maxStacks, perCycleSec(magazine * acc * chc) * e.seconds);
     } else if (e.kind === "hitStacks") {
-      const avg = simulateStacks({ rps: meanRps, magazine, reloadSec: s.weapon.reloadSec, accuracy: acc, maxStacks: e.maxStacks, decay: [{ upTo: e.maxStacks, perSec: e.decayPerSec }] });
-      amplified *= 1 + (e.perStack * avg * up(name, e.uptime)) / 100;
+      // the limit may be another talent's doing (Max BPM)
+      const h = hitStacks(build, game, name, cycle)!;
+      amplified *= 1 + (h.perStack * h.average * h.uptime) / 100;
     }
   }
 
@@ -145,8 +72,8 @@ function core(build: Build, game: GameData, skip?: string) {
     perStack,
     magazine,
     cycleSec,
-    // a talent that only gives bonus armor changes toughness, not damage
-    modeled: [...new Set(talents.filter((x) => x.e.kind !== "bonusArmor").map((x) => x.name))],
+    // a talent that only gives bonus armor, or only changes another's bonus armor (Cold), changes toughness, not damage
+    modeled: [...new Set(talents.filter((x) => x.e.kind !== "bonusArmor" && !(x.e.kind === "stackMod" && x.e.maxStacks === undefined)).map((x) => x.name))],
   };
 }
 

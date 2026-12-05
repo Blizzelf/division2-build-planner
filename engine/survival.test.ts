@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame as game } from "./div2hub";
 import { Build } from "./schema";
+import { dps, simulateStacks } from "./dps";
 import { aggregate } from "./stats";
 import { survival } from "./survival";
 
@@ -110,6 +111,63 @@ describe("bonus armor talents", () => {
   it("the sample build has none: its score stays", () => {
     expect(plain.bonusArmor).toBe(0);
     expect(plain.score).toBeCloseTo((plain.armor + plain.health) / ((0.5 * 0.64 + 0.5) * Q), 3);
+  });
+});
+
+describe("Heartbreaker: Heartstopper's stacks are bonus armor too; Max BPM and Cold change them", () => {
+  // talents named on pieces, so the test does not lean on the set's catalog entry
+  const heart = (onPieces: Record<string, string> = {}, fn: (b: Build) => void = () => {}) => {
+    const b = structuredClone(build);
+    b.weapon.talent = "Heartstopper";
+    for (const [slot, name] of Object.entries(onPieces)) b.gear.find((g) => g.slot === slot)!.talent = name;
+    fn(b);
+    return b;
+  };
+  const stacks = (b: Build, max: number) => {
+    const s = aggregate(b, game);
+    return simulateStacks({ rps: s.weapon.rpm / 60, magazine: dps(b, game).magazine, reloadSec: s.weapon.reloadSec, accuracy: b.assumptions.accuracy / 100, maxStacks: max, decay: [{ upTo: max, perSec: 1 }] });
+  };
+  const plain = survival(build, game);
+
+  it("4 pieces: bonus armor = Total Armor × 1.25% × average stacks × the 80% pulse share; it is a bonus armor source", () => {
+    const b = heart();
+    const r = survival(b, game);
+    expect(stacks(b, 50)).toBeGreaterThan(40);
+    expect(r.bonusArmor).toBeCloseTo(plain.armor * 0.0125 * stacks(b, 50) * 0.8, 3);
+    expect(r.bonusSources).toEqual(["Heartstopper"]);
+    expect(r.score).toBeCloseTo((r.armor + r.bonusArmor + r.health) / ((0.5 * 0.64 + 0.5) * Q), 3);
+    expect([r.armor, r.health]).toEqual([plain.armor, plain.health]);
+  });
+
+  it("Cold makes it 2.5% a stack; Max BPM lets the average pass 50; both together", () => {
+    const of = (b: Build) => survival(b, game).bonusArmor;
+    const [cold, bpm, both] = [heart({ mask: "Cold" }), heart({ chest: "Max BPM" }), heart({ chest: "Max BPM", mask: "Cold" })];
+    expect(of(cold)).toBeCloseTo(plain.armor * 0.025 * stacks(cold, 50) * 0.8, 3);
+    expect(stacks(bpm, 100)).toBeGreaterThan(50);
+    expect(of(bpm)).toBeCloseTo(plain.armor * 0.0125 * stacks(bpm, 100) * 0.8, 3);
+    expect(of(both)).toBeCloseTo(plain.armor * 0.025 * stacks(both, 100) * 0.8, 3);
+    // never past the full-stack figure: 250% of Total Armor
+    expect(survival(heart({ chest: "Max BPM", mask: "Cold" }, (b) => void (b.assumptions.talentUptime = { Heartstopper: 100 })), game).bonusArmor).toBeLessThanOrEqual(plain.armor * 2.5);
+  });
+
+  it("the pulse share is the build's own when set; at 0, or with no shot landing, there is no bonus armor and the score is a number", () => {
+    const at = (uptime: number) => survival(heart({}, (b) => void (b.assumptions.talentUptime = { Heartstopper: uptime })), game);
+    expect(at(100).bonusArmor).toBeCloseTo(at(50).bonusArmor * 2, 3);
+    expect(at(0).bonusArmor).toBe(0);
+    const blind = survival(heart({ chest: "Max BPM", mask: "Cold" }, (b) => void (b.assumptions.accuracy = 0)), game);
+    expect(blind.bonusArmor).toBe(0);
+    expect(blind.score).toBeCloseTo(plain.score, 3);
+  });
+
+  it("Max BPM and Cold without Heartstopper give nothing; game data without the bonus armor number keeps Heartstopper to damage only", () => {
+    const alone = structuredClone(build);
+    alone.gear.find((g) => g.slot === "chest")!.talent = "Max BPM";
+    alone.gear.find((g) => g.slot === "mask")!.talent = "Cold";
+    expect(survival(alone, game).bonusArmor).toBe(0);
+    expect(survival(alone, game).bonusSources).toEqual([]);
+    const old = { ...game, talentEffects: game.talentEffects!.map((t) => (t.talent === "Heartstopper" ? { ...t, effects: t.effects.map(({ bonusArmor, ...e }: any) => e) } : t)) };
+    expect(survival(heart(), old).bonusArmor).toBe(0);
+    expect(survival(heart(), old).bonusSources).toEqual([]);
   });
 });
 

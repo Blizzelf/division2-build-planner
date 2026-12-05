@@ -19,7 +19,9 @@ describe("talent effect data", () => {
       "Kill Confirmed": "div2hub",
       "Weakest Link": "div2hub",
       "In Sync": "library",
-      Heartstopper: "div2hub",
+      Heartstopper: "game",
+      "Max BPM": "game",
+      Cold: "div2hub",
       "Sharpshooter One in the Head": "game",
       "Gunner Barrage": "game",
       "Gunner Emplacement": "game",
@@ -41,7 +43,10 @@ describe("talent effect data", () => {
     expect(effects("Obliterate")?.effects).toEqual([{ kind: "critStacks", perStack: 1, maxStacks: 20, seconds: 10 }]);
     expect(effects("Perfect Obliterate")?.effects).toEqual([{ kind: "critStacks", perStack: 1, maxStacks: 24, seconds: 10 }]);
     expect(effects("Measured")?.effects).toEqual([{ kind: "halves", top: { rateOfFire: 25, weaponDamage: -25 }, bottom: { rateOfFire: -18, totalWeaponDamage: 30 } }]);
-    expect(effects("Heartstopper")?.effects).toEqual([{ kind: "hitStacks", perStack: 1.1, maxStacks: 50, decayPerSec: 1, uptime: 80 }]);
+    expect(effects("Heartstopper")?.effects).toEqual([{ kind: "hitStacks", perStack: 1.1, maxStacks: 50, decayPerSec: 1, uptime: 80, bonusArmor: 1.25 }]);
+    // the chest and backpack talents of Heartbreaker change Heartstopper's stacks
+    expect(effects("Max BPM")?.effects).toEqual([{ kind: "stackMod", talent: "Heartstopper", maxStacks: 100 }]);
+    expect(effects("Cold")?.effects).toEqual([{ kind: "stackMod", talent: "Heartstopper", bonusArmor: 2.5 }]);
     expect(effects("Weakest Link")?.effects).toEqual([{ kind: "buff", bucket: "amplified", value: 30, uptime: 50 }]);
   });
 
@@ -139,6 +144,11 @@ describe("countedTalents", () => {
     expect(toughnessOnly("Unbreakable", catalogGame)).toBe(true);
     expect(toughnessOnly("Intimidate", catalogGame)).toBe(false);
     expect(toughnessOnly("Actum Est", catalogGame)).toBe(false);
+    // Cold changes bonus armor only; Max BPM raises the stack limit, which is damage too
+    expect(toughnessOnly("Cold", catalogGame)).toBe(true);
+    expect(toughnessOnly("Max BPM", catalogGame)).toBe(false);
+    expect(toughnessOnly("Heartstopper", catalogGame)).toBe(false);
+    for (const name of ["Heartstopper", "Max BPM", "Cold"]) expect(countedTalents(catalogGame).has(name), name).toBe(true);
   });
 });
 
