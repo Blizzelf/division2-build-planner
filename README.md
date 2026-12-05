@@ -65,7 +65,7 @@ If you have recalibrated an attribute, tick "recal" on its row: the tip engine t
 
 Short answer: good for comparing two builds **against each other**, not for absolute DPS.
 
-- Some stats in the sample build were **calibrated** backwards from the in-game stat screen; the part with no known source sits openly in the "Calibration" rows.
+- Some stats in the sample build were **calibrated** backwards from the in-game stat screen and sit openly in the "Calibration" row. That row turned out to be a temporary season event (Redline Overdrive, December 2026): the sample build's numbers include it.
 - Weapon base values and gear set bonuses come from the [div2hub/game-data](https://github.com/div2hub/game-data) community dataset, and brand bonuses from the [Fandom wiki table](https://thedivision.fandom.com/wiki/Brand_Sets). Neither is verified in game, apart from the values listed as verified in PLAN.md.
 - Augment percentages, accuracy and headshot rate are **assumptions** you can change in the app.
 - DPS is for sustained fire once stacks have settled. The ramp-up at the start of a fight is not counted.

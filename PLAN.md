@@ -40,8 +40,8 @@ From the Stats tab in the gameplay video (3 December 2026). The golden test foll
 |---|---|---|
 | Weapon Damage | 129,118 | 6 cores, watch, St. Elmo AR core, E.M.I 3, Fenris |
 | PvP Weapon Damage | 51,595 | |
-| Critical Hit Chance | 64.7% (cap 60%, 4.7% wasted) | Gloves, chest, Overcharged Muzzle, watch (39.7 total; 25 of it is not listed) |
-| Critical Hit Damage | 152.7% (143.7% before Payout) | Holster, mask, Conductor Rail, watch, the kneepads' Payout 9.0 (77.7 total; apart from the base 25, 50 of it is not listed) |
+| Critical Hit Chance | 64.7% (the usual cap is 60%; the event below raises it to 85%) | Gloves, chest, Overcharged Muzzle, watch (39.7 total). The other 25 is the Redline Overdrive season event (3.3), not in the Breakdown |
+| Critical Hit Damage | 152.7% (143.7% before Payout) | Holster, mask, Conductor Rail, watch, the kneepads' Payout 9.0 (77.7 total; apart from the base 25, the other 50 is the Redline Overdrive season event, 3.3) |
 | Headshot Damage | 83.2% (97.2% before Payout) | Gloves, watch + the weapon's base HSD of 55 |
 | Armor Damage | 0.0% | |
 | Health Damage | 21.0% | St. Elmo |
@@ -204,9 +204,9 @@ All of them can be edited from the interface. When the real value arrives it wil
 | St. Elmo's base damage | 46,917.5 | div2hub catalog |
 | Fenris 1-piece AR damage | 12% | Wiki. Can be checked on the gloves' brand row |
 | St. Elmo's AR Damage core | 15% | Top value in div2hub; can be checked on the weapon card |
-| Calibration difference | CHC +25.0, CHD +50.0, Reload Speed +25.0, Magazine Size % +25.0 | Stat screen total − sources listed in the Breakdown. The game does not show the source of this part (it may be a hidden base value). No AR or HSD difference remains |
-| Reload time | base 2.24 s, effective 1.40 s | Base from the div2hub catalog. Effective = base / (1 + (Weapon Handling + Reload Speed) / 100); it matches the 1.4 s and 60% bonus on the stat screen. 25 of the bonus does not appear in the Breakdown and is in the calibration bucket |
-| Hidden magazine percentage | 25% (in the calibration bucket) | The rule was verified in game (3.3), its source is unknown: it does not appear in the Breakdown. Ruled out: SHD Ammo Capacity (reserve ammo), the Magazine Size 12.5% in the Library (the top value of the 3rd attribute, not a passive), Insulated Magazine (+40) |
+| Season event in the sample build | CHC +25.0, CHD +50.0, Reload Speed +25.0, Magazine Size % +25.0, in the row still named "Calibration" under Sources | Found as stat screen total − sources listed in the Breakdown; explained on 5 December 2026: it is the Redline Overdrive season event (3.3), temporary, ending about 8 December 2026. The event's +25 Critical Hit Chance cap is not modeled yet |
+| Reload time | base 2.24 s, effective 1.40 s | Base from the div2hub catalog. Effective = base / (1 + (Weapon Handling + Reload Speed) / 100); it matches the 1.4 s and 60% bonus on the stat screen. 25 of the bonus does not appear in the Breakdown: it is the season event's Reload Speed (3.3) |
+| Magazine percentage | 25% (the season event row) | The rule, floor((base + mod) × (1 + percent)), was verified in game (3.3). The 25% is the Redline Overdrive event's "+25% Mag Size", not a hidden base value: without the event a 30-round ACR holds 30 |
 | Protection from Elites 12.0 on the mask and chest | the piece's `mod` in the build file | Verified in game (1.1): a gear mod on both prototype pieces, top value 13 in div2hub |
 | Can Prototype pieces be recalibrated | no (the suggestion engine skips them; Schematic tips cover them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
 | Prototype Schematics on gear | 27 Schematics in `data/y8/schematics.json` (16 gear set, 9 brand set, Apogee, Mechanism); `engine/schematics.ts` tries every legal application | Values and Expertise levels read in game (3.3). A replace gives the card's number (verified). A "Relative Value Replacement" of N% puts the attribute N% of the way along its Prototype range: High-End maximum + N% × (Prototype maximum − High-End maximum), from div2hub `range_max` and `proto_max` (read in game on two previews, 3.3). Slot limits of the six slot-only Schematics are from the web (DivGaming). Swap Speed and Augment Efficiency have no stat key and count 0 |
@@ -283,6 +283,13 @@ All of them can be edited from the interface. When the real value arrives it wil
 - Pyromaniac armor number / card damage is 2.622 = 2.30 × 1.14, and its stack step is 1,043.75 = 0.65% × card × 1.14: "DMG to target out of cover" is a multiplier of its own, and the range dummy counts as out of cover.
 - Crit / normal is 2.527 and 2.377: a critical body shot is × (1 + CHD). That reads CHD 152.7 with St. Elmo's (Conductor Rail +15) and 137.7 with the unmodded Pyromaniac. The Stats tab of 3 December showed 143.7; the extra 9.0 is Payout on the kneepads (the user's word), which replaced Headshot Damage 14.0: both weapon cards now show Headshot DMG 83.2% where St. Elmo's showed 97.2%.
 - Number colours on the dummy: light blue on armor, white on health, orange for a crit.
+
+**Season event "Redline Overdrive"** (two screenshots of the Events Timeline, Year 8 Season 4 Spearfall, 5 December 2026; "Ongoing, 2d 12h left", so it ends about 8 December 2026):
+
+- "Push your combat performance to the edge with the following active bonuses for the duration of the event: +50% Critical Hit Damage, +25% Critical Hit Chance, +25% Critical Hit Chance Cap, +25% Mag Size, +25% Reload Speed."
+- This is the whole "calibration difference" of 3.2: Critical Hit Chance +25, Critical Hit Damage +50, Reload Speed +25, Magazine Size +25%. Nothing in it is a hidden base value. Every reading taken since 3 December 2026 was taken with the event on: the Stats tab totals, the magazine sizes on the Weapon Modding screen (ACR 37 and 56, St. Elmo's 87, Pyromaniac 37, Px4 17), the 1.4 s reload, and the crit numbers on the shooting range (the +50 is inside the 152.7).
+- New: the event also raises the Critical Hit Chance cap by 25, to 85. The planner still caps at 60, so while the event runs it counts 60 where the game counts the build's 64.7.
+- When the event ends the build loses all of it: Critical Hit Chance 39.7, Critical Hit Damage 102.7, St. Elmo's magazine 70, Reload Speed bonus 35. The planner does not yet show the build without the event except by deleting the row under Sources.
 
 **Heartbreaker set card** (four screenshots of a Prototype Heartbreaker chest in the stash, the "Unflinching Vest", 5 December 2026):
 
