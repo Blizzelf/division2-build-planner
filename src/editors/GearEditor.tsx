@@ -67,6 +67,9 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             delete x.brand;
             const [kind, id] = e.target.value.split(":");
             if (id) x[kind as "gearSet" | "brand"] = id;
+            // a gear set Schematic does not stay on a brand piece (or the other way round)
+            const s = catalogSchematics.find((c) => c.name === x.schematic?.name);
+            if (s && !schematicFits(x, s)) b.gear[i] = removeSchematic(x);
           })
         }
       >

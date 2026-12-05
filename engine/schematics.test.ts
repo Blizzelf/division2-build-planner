@@ -150,3 +150,35 @@ describe("picking a Schematic in the editor", () => {
     expect(again.schematic).toMatchObject({ name: "Mechanism", before: sample.gear[kneepads].attributes });
   });
 });
+
+describe("review fixes", () => {
+  const at = (slot: string) => sample.gear.findIndex((g) => g.slot === slot);
+
+  it("no application lowers a stat it keeps: a set below the current value and a replace into the same stat with less are not offered", () => {
+    for (const g of sample.gear.filter((x) => x.rarity === "prototype"))
+      for (const s of catalogSchematics.filter((x) => schematicFits(g, x)))
+        for (const o of schematicOptions(g, s, protoMaxOf))
+          for (const a of g.attributes) {
+            const same = o.attributes.find((x) => x.stat === a.stat);
+            if (same) expect(same.value, `${g.slot} ${s.name}`).toBeGreaterThanOrEqual(a.value);
+          }
+  });
+
+  it("the pick never lowers a value: Apogee leaves the chest's Critical Hit Chance 8.7, Payout the mask's Critical Hit Damage 16.9", () => {
+    expect(pickSchematic(sample, catalogGame, at("chest"), named("Apogee"), protoMaxOf).attributes).toEqual(piece("chest").attributes);
+    expect(pickSchematic(sample, catalogGame, at("mask"), named("Payout"), protoMaxOf).attributes).toEqual(piece("mask").attributes);
+  });
+
+  it("a replace into a stat without a key drops the line worth least, not the first one", () => {
+    const b = structuredClone(sample);
+    b.gear[at("kneepads")].attributes = [{ stat: "criticalHitDamage", value: 16 }, { stat: "hazardProtection", value: 10 }];
+    expect(pickSchematic(b, catalogGame, at("kneepads"), named("Tuner"), protoMaxOf).attributes).toEqual([{ stat: "criticalHitDamage", value: 16 }]);
+  });
+
+  it("before is a copy: editing an attribute after applying does not change what removing restores", () => {
+    const [o] = schematicOptions(piece("kneepads"), named("Blackjack"), protoMaxOf);
+    o.attributes[0].recalibrated = true;
+    expect(o.schematic!.before).toEqual(piece("kneepads").attributes);
+    expect(piece("kneepads").attributes[0].recalibrated).toBeUndefined();
+  });
+});

@@ -17,12 +17,14 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 // Every legal way to apply the Schematic (prototype-rules.md 2.2): it changes the piece's attributes only (not cores, the mod
 // or fixed ones), each attribute at most once, a replace never makes a duplicate stat, an added line may stack.
 // Each replace or set may be skipped; adding never costs anything, so it is always taken.
+// A change that would only lower a value the piece keeps (a set below the roll, a replace into the same stat with less) is left out: skipping it is always better.
 // A replace into a stat the engine has no key for (Swap Speed...) drops the old line; an add of one adds nothing.
 export function schematicOptions(g: Gear, s: Schematic, maxOf: MaxOf): Gear[] {
   const out: Gear[] = [];
   const walk = (e: number, attrs: (Roll | null)[], used: Set<number>, added: Roll[]) => {
     if (e === s.effects.length) {
-      out.push({ ...g, attributes: attrs.filter((a): a is Roll => a !== null), schematic: { name: s.name, added, before: g.attributes } });
+      // copies: an edit to the piece afterwards must not reach the kept `before` or the piece it was made from
+      out.push({ ...g, attributes: structuredClone(attrs.filter((a): a is Roll => a !== null)), schematic: { name: s.name, added, before: structuredClone(g.attributes) } });
       return;
     }
     const fx = s.effects[e];
@@ -33,11 +35,13 @@ export function schematicOptions(g: Gear, s: Schematic, maxOf: MaxOf): Gear[] {
       let to: Roll | null;
       if (fx.kind === "replace") {
         if (fx.stat && attrs.some((b, j) => j !== i && b?.stat === fx.stat)) return;
+        if (fx.stat === a.stat && fx.value <= a.value) return;
         to = fx.stat ? { stat: fx.stat, value: fx.value } : null;
       } else {
         const max = maxOf(a.stat);
         if (max === undefined) return;
         to = { stat: a.stat, value: round1((fx.pct / 100) * max) };
+        if (to.value <= a.value) return;
       }
       walk(e + 1, attrs.map((b, j) => (j === i ? to : b)), new Set(used).add(i), added);
     });
@@ -57,7 +61,8 @@ export function removeSchematic(g: Gear): Gear {
 // among those, the one that keeps DPS × toughness highest.
 export function pickSchematic(build: Build, game: GameData, gi: number, s: Schematic, maxOf: MaxOf): Gear {
   const base = removeSchematic(build.gear[gi]);
-  const taken = (o: Gear) => o.schematic!.added.length + base.attributes.filter((a, i) => a !== o.attributes[i]).length;
+  // lines added, plus the piece's lines that are no longer there as they were (changed or dropped)
+  const taken = (o: Gear) => o.schematic!.added.length + base.attributes.filter((a) => !o.attributes.some((x) => x.stat === a.stat && x.value === a.value)).length;
   const worth = (o: Gear) => {
     const trial = structuredClone(build);
     trial.gear[gi] = o;
