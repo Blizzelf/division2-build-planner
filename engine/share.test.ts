@@ -19,7 +19,7 @@ describe("an old build with the base headshot row", () => {
     for (const b of [fromLink, fromList]) {
       expect(b.other.map((o) => o.source)).toEqual(build.other.map((o) => o.source));
       expect(b.weapon.coreAttrs).toContainEqual({ stat: "headshotDamage", value: 55 });
-      expect(hsd(b)).toBeCloseTo(97.2, 5);
+      expect(hsd(b)).toBeCloseTo(83.2, 5);
     }
   });
 
@@ -27,7 +27,7 @@ describe("an old build with the base headshot row", () => {
     const rifle = catalogWeapons.find((c) => c.weapon.type === "Rifle" && c.rarity === "highEnd")!.weapon;
     const swapped = decodeBuild(encodeBuild({ ...old, weapon: rifle }))!;
     expect(swapped.other.some((o) => o.source.includes("base Headshot Damage"))).toBe(false);
-    expect(hsd(swapped)).toBeCloseTo(97.2 - 55 + 80, 5);
+    expect(hsd(swapped)).toBeCloseTo(83.2 - 55 + 80, 5);
   });
 
   it("a build without the row comes back as it is", () => {
@@ -57,8 +57,9 @@ describe("link code", () => {
     expect(decodeBuild(encodeBuild(build))).toEqual(build);
   });
 
-  it("a build with a Schematic on a piece round-trips; the sample build (none) still decodes", () => {
-    expect(JSON.stringify(buildJson)).not.toContain('"schematic"');
+  it("a build with a Schematic on a piece round-trips; one without the field still decodes", () => {
+    const none = { ...build, gear: build.gear.map(({ schematic, ...g }) => g) };
+    expect(decodeBuild(encodeBuild(none))).toEqual(none);
     const b = structuredClone(build);
     b.gear[0].schematic = { name: "Blackjack", added: [{ stat: "criticalHitDamage", value: 2.6 }], before: [...b.gear[0].attributes] };
     expect(decodeBuild(encodeBuild(b))).toEqual(b);

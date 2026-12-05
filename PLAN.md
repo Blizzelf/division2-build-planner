@@ -19,7 +19,7 @@ From the piece cards in the gameplay video (3 December 2026). Differences from t
 | Mask | Striker's Mask (Prototype) | Paradox Lv1 | WD 21.1 | CHD 16.9; gear mod PfE 12.0 |
 | Chest | Striker's Harness (Prototype) – Press the Advantage | Quantum Lv1 | WD 20.2 | CHC 8.7; gear mod PfE 12.0 |
 | Holster | Striker's Holster (Prototype) | Paradox Lv1 | WD 21.0 | CHD 16.8 |
-| Kneepads | Striker's Kneepads (Prototype) | Entropy Lv1 | WD 20.9 | HSD 14.0 |
+| Kneepads | Striker's Kneepads (Prototype) | Entropy Lv1 | WD 20.9 | CHD 9.0 (Payout, 5 December 2026; HSD 14.0 before) |
 | Gloves | Tassar Fist Enhancers (Fenris Group AB, High-End) | – | WD 15.0 | CHC 6.0 (recalibrated), HSD 8.2 |
 | Backpack | Memento (Exotic) – Kill Confirmed | – | WD 15.0, Armor 170k, Skill Tier 1 | –; gear mod PfE 12.0 (fitted after the video) |
 
@@ -34,15 +34,15 @@ From the piece cards in the gameplay video (3 December 2026). Differences from t
 
 ### 1.2 In-game stat screen (St. Elmo's Engine)
 
-From the Stats tab in the gameplay video (3 December 2026). The golden test follows this screen.
+From the Stats tab in the gameplay video (3 December 2026). The golden test follows this screen. Two rows changed on 5 December 2026, when Payout went onto the kneepads (Headshot Damage 14.0 → Critical Hit Damage 9.0): they are read from the weapon card and the shooting-range crit numbers (3.3), not from the Stats tab again.
 
 | Stat | Value | Sources in the Breakdown |
 |---|---|---|
 | Weapon Damage | 129,118 | 6 cores, watch, St. Elmo AR core, E.M.I 3, Fenris |
 | PvP Weapon Damage | 51,595 | |
 | Critical Hit Chance | 64.7% (cap 60%, 4.7% wasted) | Gloves, chest, Overcharged Muzzle, watch (39.7 total; 25 of it is not listed) |
-| Critical Hit Damage | 143.7% | Holster, mask, Conductor Rail, watch (68.7 total; apart from the base 25, 50 of it is not listed) |
-| Headshot Damage | 97.2% | Gloves, kneepads, watch + the weapon's base HSD of 55 |
+| Critical Hit Damage | 152.7% (143.7% before Payout) | Holster, mask, Conductor Rail, watch, the kneepads' Payout 9.0 (77.7 total; apart from the base 25, 50 of it is not listed) |
+| Headshot Damage | 83.2% (97.2% before Payout) | Gloves, watch + the weapon's base HSD of 55 |
 | Armor Damage | 0.0% | |
 | Health Damage | 21.0% | St. Elmo |
 | Reload Time / Reload Speed Bonus | 1.4 s / 60.0% | Insulated Grip, Striker 2-piece, watch |
@@ -58,7 +58,7 @@ The old screen from the first write-up: WD 129,540, CHC 70.6%, CHD 169.7%, HSD 8
 3. **The 2 free slots:** For pure DPS, Contractor's Gloves and Fox's Prayer/Overlord kneepads. For solo durability, Deathgrips and Turmoil.
 4. **Deathgrips:** Dark Zone-exclusive named 5.11 Tactical gloves. Farmed in the DZ while the targeted loot is gloves/5.11; if you do not want PvP, Toxic Dark Zone (PvE). The DZ vendors should be checked weekly.
 5. **Build review – to-do list:**
-   - [ ] Gloves: recalibrated CHC 6.0 → CHD 12 (the best one, 3 December 2026 calculation): DPS +2.5%, CHC 58.7, CHD 155.7
+   - [ ] Gloves: recalibrated CHC 6.0 → CHD 12 (the best one, 3 December 2026 calculation): DPS +2.4%, CHC 58.7, CHD 164.7 (recomputed 5 December 2026, with Payout on the kneepads)
    - [ ] ~~Alternative: kneepads HSD 14.0 → CHD 12~~ withdrawn (4 December 2026): the kneepads are prototype and, according to Ubisoft's Y8 patch notes, prototype pieces cannot be recalibrated (since Y8S4 there are Prototype Schematics instead). Web source, not verified in game
    - [ ] ~~Chest: CHC 8.7 → CHD~~ no longer recommended: CHC drops to 56.0, DPS only +0.5%
    - [x] Atomize → Entropy done (it became Entropy, not Echo)
@@ -142,7 +142,7 @@ type AugmentId = "echo" | "paradox" | "quantum" | "amalgam" | "trapper" | "entro
 ### 2.5 Verification (golden test)
 
 The build in section 1 should be used as test data. The values the engine produces should match the in-game stat screen:
-- CHC 64.7%, CHD 143.7%, HSD 97.2%, Health Damage 21.0%, Weapon Damage 129,118 (the current screen in 1.2)
+- CHC 64.7%, CHD 152.7%, HSD 83.2%, Health Damage 21.0%, Weapon Damage 129,118 (the current values in 1.2)
 - If there is a difference, calibrate from here.
 
 ### 2.6 Data sources
@@ -277,7 +277,7 @@ All of them can be edited from the interface. When the real value arrives it wil
 - Health / armor is 1.2100 and 1.2800: Health Damage is a multiplier of its own, and "DMG to target out of cover" is not added to it (added, the Pyromaniac would show 1.246).
 - St. Elmo's armor number / card damage is 2.300: 200 Striker stacks × 0.65% is a multiplier of its own on the card's damage. While the stacks drop, each step is 839 = 0.65% of the card. So the 4-piece value 0.65 and the 200 maximum are read in game.
 - Pyromaniac armor number / card damage is 2.622 = 2.30 × 1.14, and its stack step is 1,043.75 = 0.65% × card × 1.14: "DMG to target out of cover" is a multiplier of its own, and the range dummy counts as out of cover.
-- Crit / normal is 2.527 and 2.377: a critical body shot is × (1 + CHD). That reads CHD 152.7 with St. Elmo's (Conductor Rail +15) and 137.7 with the unmodded Pyromaniac. The Stats tab of 3 December showed 143.7; where the extra 9.0 comes from was not looked into (the build may have changed).
+- Crit / normal is 2.527 and 2.377: a critical body shot is × (1 + CHD). That reads CHD 152.7 with St. Elmo's (Conductor Rail +15) and 137.7 with the unmodded Pyromaniac. The Stats tab of 3 December showed 143.7; the extra 9.0 is Payout on the kneepads (the user's word), which replaced Headshot Damage 14.0: both weapon cards now show Headshot DMG 83.2% where St. Elmo's showed 97.2%.
 - Number colours on the dummy: light blue on armor, white on health, orange for a crit.
 
 **Gear cards and Stats tab** (2 more gameplay videos, 3 December 2026): the cards of the 6 pieces and the weapon section of the Stats tab were read together with their Breakdowns; 1.1 and 1.2 were written from these videos, and the golden test was rebuilt.

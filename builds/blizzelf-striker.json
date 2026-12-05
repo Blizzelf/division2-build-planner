@@ -44,7 +44,8 @@
       "rarity": "prototype",
       "gearSet": "striker",
       "core": [{ "type": "weaponDamage", "value": 20.9 }],
-      "attributes": [{ "stat": "headshotDamage", "value": 14.0 }],
+      "attributes": [{ "stat": "criticalHitDamage", "value": 9.0 }],
+      "schematic": { "name": "Payout", "added": [], "before": [{ "stat": "headshotDamage", "value": 14.0 }] },
       "augment": { "id": "entropy", "level": 1, "value": 5 },
       "expertise": 30
     },

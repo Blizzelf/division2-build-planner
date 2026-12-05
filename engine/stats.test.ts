@@ -13,8 +13,8 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
 
   it("percent stats match the stat screen", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(64.7, 5);
-    expect(r.totals.criticalHitDamage).toBeCloseTo(143.7, 5);
-    expect(r.totals.headshotDamage).toBeCloseTo(97.2, 5);
+    expect(r.totals.criticalHitDamage).toBeCloseTo(152.7, 5);
+    expect(r.totals.headshotDamage).toBeCloseTo(83.2, 5);
     expect(r.totals.healthDamage).toBeCloseTo(21.0, 5);
   });
 
@@ -81,9 +81,10 @@ describe("stat aggregation (without the calibration bucket, computed by hand)", 
 
   it("gear + weapon mods + set/brand bonuses", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(8.7 + 6.0 + 15, 5);
-    expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15, 5);
-    // kneepads + gloves + the weapon's base 55
-    expect(r.totals.headshotDamage).toBeCloseTo(14.0 + 8.2 + 55, 5);
+    // base + mask + holster + Conductor Rail + the kneepads' Payout
+    expect(r.totals.criticalHitDamage).toBeCloseTo(25 + 16.9 + 16.8 + 15 + 9.0, 5);
+    // gloves + the weapon's base 55 (Payout took the kneepads' 14.0)
+    expect(r.totals.headshotDamage).toBeCloseTo(8.2 + 55, 5);
     // 6 cores (113.2) + weapon expertise 10
     expect(r.totals.weaponDamage).toBeCloseTo(123.2, 5);
     // Fenris 1-piece (wiki) + the weapon's AR core (div2hub) + Firewall E.M.I 3
@@ -158,10 +159,10 @@ describe("what-if: chest CHC 8.7 → CHD (PLAN.md 1.3 item 5)", () => {
   const d = delta(before, after);
   const row = (stat: string) => d.stats.find((s) => s.stat === stat)!;
 
-  it("CHC drops to 56.0, CHD rises to 152.4", () => {
+  it("CHC drops to 56.0, CHD rises to 161.4", () => {
     expect(row("criticalHitChance").after).toBeCloseTo(56.0, 5);
     expect(row("criticalHitChance").delta).toBeCloseTo(-8.7, 5);
-    expect(row("criticalHitDamage").after).toBeCloseTo(152.4, 5);
+    expect(row("criticalHitDamage").after).toBeCloseTo(161.4, 5);
     expect(row("criticalHitDamage").delta).toBeCloseTo(8.7, 5);
   });
 

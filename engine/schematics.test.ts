@@ -7,7 +7,9 @@ import { markPrototype, pickSchematic, pickWeaponSchematic, removeSchematic, rem
 import { aggregate } from "./stats";
 import { survival } from "./survival";
 
-const sample = Build.parse(buildJson);
+// The sample build wears Payout on its kneepads; these tests start from the pieces as they were before any Schematic
+const worn = Build.parse(buildJson);
+const sample = { ...worn, gear: worn.gear.map(removeSchematic) };
 const named = (n: string) => catalogSchematics.find((s) => s.name === n)!;
 const piece = (slot: string, b = sample) => b.gear.find((g) => g.slot === slot)!;
 
@@ -143,6 +145,13 @@ describe("applying a Schematic", () => {
 });
 
 describe("Schematic tips", () => {
+  it("the sample build's kneepads carry Payout (Critical Hit Damage 9.0 for Headshot Damage 14.0) and get no second Schematic", () => {
+    const kneepads = worn.gear.find((g) => g.slot === "kneepads")!;
+    expect(kneepads).toEqual(schematicOptions(piece("kneepads"), named("Payout"), protoRangeOf).find((o) => o.attributes[0].stat === "criticalHitDamage"));
+    const all = schematicTips(worn, catalogGame, catalogSchematics, protoRangeOf, 99);
+    expect([...all.dps, ...all.toughness].some((t) => t.slot === "kneepads")).toBe(false);
+  });
+
   const tips = schematicTips(sample, catalogGame, catalogSchematics, protoRangeOf);
 
   it("tips are gains on the four Striker pieces, best first, at most 3 per list", () => {

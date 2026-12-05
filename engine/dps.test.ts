@@ -54,7 +54,7 @@ describe("dps", () => {
     expect(r.magazine).toBe(87);
     expect(r.maxStacks).toBe(200);
     expect(r.perStack).toBe(0.65);
-    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.437);
+    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.527);
     expect(r.bulletDamage).toBeCloseTo(bullet, 3);
     expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + 1.4), 3);
   });
@@ -65,7 +65,7 @@ describe("dps", () => {
       b.assumptions = { accuracy: 100, headshotRate: 50, healthShare: 100 };
     });
     const ratio = dps(b, game).bulletDamage / dps(clean, game).bulletDamage;
-    expect(ratio).toBeCloseTo(((1 + 0.6 * 1.437 + 0.5 * 0.972) * 1.21) / (1 + 0.6 * 1.437), 5);
+    expect(ratio).toBeCloseTo(((1 + 0.6 * 1.527 + 0.5 * 0.832) * 1.21) / (1 + 0.6 * 1.527), 5);
   });
 
   it("CHC below the cap is used as is", () => {
@@ -75,7 +75,7 @@ describe("dps", () => {
       b.other = [];
     });
     const r = dps(b, game);
-    const expected = aggregate(b, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.297 * 0.737);
+    const expected = aggregate(b, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.297 * 0.827);
     expect(r.bulletDamage).toBeCloseTo(expected, 3);
   });
 
@@ -354,8 +354,8 @@ describe("specialization talents", () => {
     expect(run(b).dps).toBeCloseTo(run(withSpec("gunner", {})).dps, 6);
   });
 
-  it("the sample build (Firewall, assault rifle) is unchanged: 7,525,192", () => {
-    expect(Math.round(dps(sample, catalogGame).dps)).toBe(7525192);
+  it("the sample build (Firewall, assault rifle) is unchanged: 7,620,327", () => {
+    expect(Math.round(dps(sample, catalogGame).dps)).toBe(7620327);
   });
 });
 

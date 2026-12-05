@@ -23,12 +23,12 @@ const candidates = [
 ];
 
 describe("recalibration suggestion", () => {
-  it("reference build: gloves are the only candidate, best is CHC 6 → CHD 12, about +2.5%", () => {
+  it("reference build: gloves are the only candidate, best is CHC 6 → CHD 12, about +2.4%", () => {
     const r = recalSuggestions(base, game, candidates);
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((s) => s.slot === "gloves")).toBe(true);
     expect(r[0]).toMatchObject({ slot: "gloves", from: { stat: "criticalHitChance", value: 6 }, to: { stat: "criticalHitDamage", value: 12 } });
-    expect(r[0].gain).toBeCloseTo(2.52, 1);
+    expect(r[0].gain).toBeCloseTo(2.43, 1);
     expect(r[0].dps).toBeCloseTo(dps(base, game).dps * (1 + r[0].gain / 100), 0);
   });
 
