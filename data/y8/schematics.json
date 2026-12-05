@@ -3,7 +3,7 @@
     "Prototype attribute Schematics (Y8S4). Values read in game from the Schematic Library cards (5 December 2026): https://youtu.be/NUQ6PpDX8vQ (gear set), https://youtu.be/xS4cCiLMubE (brand set), https://youtu.be/wU7dFI_Lx_E (weapon). Talent Schematics are not in this file.",
     "Applying one costs 3 Prototype Cores (ProtoLab, Striker's Mask, 5 December 2026).",
     "Verified in game: a replace gives the number on the card as it is (Payout on a Striker piece previewed Critical Hit Damage 9.0).",
-    "Read in game (ProtoLab preview, 5 December 2026): 'set' puts an attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (div2hub attributes.csv range_max and proto_max). Rocksteady's 70% on a 10 to 15 attribute previewed 13.5 (shown as 14). Read from one preview on a stat shown without decimals.",
+    "Read in game (ProtoLab preview, 5 December 2026): 'set' puts an attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (div2hub attributes.csv range_max and proto_max). Two previews: Rocksteady's 70% on a 10 to 15 attribute gave 13.5 (shown as 14), and on Health Damage 12.0 (9.5 to 14.5) it gave 13.0.",
     "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (counts 0).",
     "Weapon Schematics: fits weapon, weaponType missing means any weapon. On a weapon a Schematic changes only the third attribute; the cores are not offered (ProtoLab, a Prototype Pyromaniac, 5 December 2026). Vampire Draw puts Armor on Kill at the number its card shows (+21); a web source reads 21,302."
   ],

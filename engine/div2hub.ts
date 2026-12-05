@@ -39,7 +39,10 @@ import { GameData, SchematicFile, type StatKey } from "./schema";
 export const catalogAugments = readAugments(augments);
 export const catalogWeapons = readWeapons({ attributes, weapon_mods, assault_rifles, lmgs, mmrs, pistols, rifles, shotguns, smgs });
 export const catalogWeaponMods = readWeaponMods(weapon_mods);
-export const catalogWeaponAttributes = readWeaponAttributes(attributes);
+// Read in game, differs from div2hub: the weapon's third attribute Health Damage tops at 9.5 on High-End, not 10
+// (Library screen; a ProtoLab preview confirms the Prototype range 9.5 to 14.5: PLAN.md 3.3)
+const GAME_WEAPON_MINOR: Partial<Record<StatKey, number>> = { healthDamage: 9.5 };
+export const catalogWeaponAttributes = readWeaponAttributes(attributes).map((a) => ({ ...a, value: GAME_WEAPON_MINOR[a.stat] ?? a.value }));
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
@@ -48,7 +51,7 @@ export const protoRangeOf = (stat: StatKey) => {
   const a = catalogGearAttributes.find((x) => x.roll.stat === stat);
   return a?.protoMax === undefined ? undefined : { min: a.roll.value, max: a.protoMax };
 };
-const weaponProtoRanges = new Map(readWeaponProtoRanges(attributes));
+const weaponProtoRanges = new Map(readWeaponProtoRanges(attributes).map(([stat, r]) => [stat, { ...r, min: GAME_WEAPON_MINOR[stat] ?? r.min }]));
 // The same for a Prototype weapon's third attribute
 export const weaponProtoRangeOf = (stat: StatKey) => weaponProtoRanges.get(stat);
 // Attribute Schematics read in game (data/y8/schematics.json)

@@ -31,6 +31,12 @@ describe("Schematic data", () => {
     expect(weaponProtoRangeOf("weaponDamage")).toBeUndefined();
   });
 
+  it("Health Damage on a Prototype weapon runs 9.5 to 14.5: Rocksteady's 70% on 12.0 gives 13.0, as the ProtoLab preview of a Px4 Storm Type T showed", () => {
+    expect(weaponProtoRangeOf("healthDamage")).toEqual({ min: 9.5, max: 14.5 });
+    const px4 = { ...catalogWeapons.find((c) => c.weapon.name === "Px4 Storm Type T")!.weapon, prototype: true, attribute: { stat: "healthDamage" as const, value: 12 } };
+    expect(new Set(weaponSchematicOptions(px4, named("Rocksteady"), weaponProtoRangeOf).map((o) => o.attribute!.value))).toEqual(new Set([12, 13]));
+  });
+
   it("a weapon Schematic's added lines count in the totals", () => {
     const b = structuredClone(sample);
     const before = aggregate(b, catalogGame).totals.rateOfFire ?? 0;

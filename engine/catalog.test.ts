@@ -66,6 +66,8 @@ describe("div2hub weapon 3rd attribute", () => {
     expect(catalogWeaponAttributes).toHaveLength(11);
     expect(catalogWeaponAttributes).toContainEqual({ stat: "criticalHitDamage", value: 10 });
     expect(catalogWeaponAttributes).toContainEqual({ stat: "rateOfFire", value: 5 });
+    // the game value wins over div2hub's 10 (Library, and a ProtoLab preview: PLAN.md 3.3)
+    expect(catalogWeaponAttributes).toContainEqual({ stat: "healthDamage", value: 9.5 });
   });
 
   it("a named weapon carries its fixed attribute; empty where it is selectable", () => {
