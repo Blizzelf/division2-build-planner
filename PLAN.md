@@ -7,7 +7,7 @@
 
 ## 1. Context
 
-- Player: Blizzelf, SHD 1161, mostly solo PvE (aiming for Heroic/Legendary)
+- Player: Blizzelf, SHD 1173 (1161 when the Stats tab in 1.2 was read), mostly solo PvE (aiming for Heroic/Legendary)
 - Build: Striker's Battlegear (4/6) + St. Elmo's Engine, pure DPS (6 red cores)
 
 ### 1.1 Current gear
@@ -60,11 +60,11 @@ The old screen from the first write-up: WD 129,540, CHC 70.6%, CHD 169.7%, HSD 8
 5. **Build review – to-do list:**
    - [ ] ~~Gloves: recalibrated CHC 6.0 → CHD 12~~ withdrawn (6 December 2026): its +2.4% came from the 60% cap. With the season event the cap is 85 and 64.7 is under it; after the event Critical Hit Chance is 39.7 of 60. Either way CHC 6 is worth more than CHD 12, and the planner shows no recalibration tip
    - [ ] ~~Alternative: kneepads HSD 14.0 → CHD 12~~ withdrawn (4 December 2026): the kneepads are prototype and, according to Ubisoft's Y8 patch notes, prototype pieces cannot be recalibrated (since Y8S4 there are Prototype Schematics instead). Web source, not verified in game
-   - [ ] ~~Chest: CHC 8.7 → CHD~~ no longer recommended: CHC drops to 56.0, DPS only +0.5%
+   - [ ] ~~Chest: CHC 8.7 → CHD~~ not recommended: with CHC 8.7 turned into CHD 12, DPS falls 3.0% while the season event runs and 3.3% after it (6 December 2026; the old +0.5% was worked out under the 60% cap)
    - [x] Atomize → Entropy done (it became Entropy, not Echo)
-   - [ ] Level up the Paradox and Echo augments (all Lv1, progress 0%). The stat panel's "Augment levels" list shows what each level adds: one Paradox at level 10 is about +1.9% DPS, the Entropy kneepads at level 10 about +7.3% toughness (div2hub level table, December 2026)
+   - [ ] Level up the Paradox and Echo augments (all Lv1, progress 0%). The stat panel's "Augment levels" list shows what each level adds: one Paradox at level 10 is about +1.9% DPS while the season event runs and +2.6% after it, the Entropy kneepads at level 10 about +7.3% toughness (div2hub level table, December 2026)
    - [ ] Evaluate: Striker's Pack (Risk Management) instead of Memento. If you do this, switch the kneepads to a DPS named piece.
-   - [ ] Target: CHD ~195–200%, CHC at the 60% cap
+   - [ ] Target: CHD ~195–200%, CHC at the cap (60%; 85% while a season event like Redline Overdrive raises it)
    - [ ] Check: Armor showed 1.1M in the video and 893k on the stat screen (loadout difference?)
 
 ---
@@ -288,7 +288,7 @@ All of them can be edited from the interface. When the real value arrives it wil
 
 - "Push your combat performance to the edge with the following active bonuses for the duration of the event: +50% Critical Hit Damage, +25% Critical Hit Chance, +25% Critical Hit Chance Cap, +25% Mag Size, +25% Reload Speed."
 - This is the whole "calibration difference" of 3.2: Critical Hit Chance +25, Critical Hit Damage +50, Reload Speed +25, Magazine Size +25%. Nothing in it is a hidden base value. Every reading taken since 3 December 2026 was taken with the event on: the Stats tab totals, the magazine sizes on the Weapon Modding screen (ACR 37 and 56, St. Elmo's 87, Pyromaniac 37, Px4 17), the 1.4 s reload, and the crit numbers on the shooting range (the +50 is inside the 152.7).
-- New: the event also raises the Critical Hit Chance cap by 25, to 85. The planner still caps at 60, so while the event runs it counts 60 where the game counts the build's 64.7.
+- New: the event also raises the Critical Hit Chance cap by 25, to 85. Modeled since 6 December 2026 (3.2): with the switch on, all of the build's 64.7 counts.
 - When the event ends the build loses all of it: Critical Hit Chance 39.7, Critical Hit Damage 102.7, St. Elmo's magazine 70, Reload Speed bonus 35. Since 6 December 2026 the event is a switch under Assumptions (3.2): untick it to see the build after the event.
 
 **Heartbreaker set card** (four screenshots of a Prototype Heartbreaker chest in the stash, the "Unflinching Vest", 5 December 2026):

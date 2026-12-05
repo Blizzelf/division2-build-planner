@@ -28,7 +28,7 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
     expect(r.totals.health).toBe(35190);
   });
 
-  it("weapon damage 129,118 (base damage from div2hub, difference in the calibration bucket, ±0.01%)", () => {
+  it("weapon damage 129,118 (base damage from div2hub, no calibration needed, ±0.01%)", () => {
     expect(Math.abs(r.weapon.damage - 129118)).toBeLessThan(13);
   });
 
@@ -242,6 +242,10 @@ describe("season event: Redline Overdrive as a switch", () => {
       expect(capOf(r, "criticalHitChance")).toBe(60);
       expect(r.contributions.some((c) => c.source.includes("season event"))).toBe(false);
     }
+  });
+
+  it("every cap an event raises has a base cap in the game data (otherwise it would be dropped silently)", () => {
+    for (const e of game.events ?? []) for (const c of e.caps) expect(game.caps.map((x) => x.stat), `${e.id} ${c.stat}`).toContain(c.stat);
   });
 
   it("the event's numbers are the card's: +50 CHD, +25 CHC, +25 CHC cap, +25% magazine, +25 Reload Speed", () => {

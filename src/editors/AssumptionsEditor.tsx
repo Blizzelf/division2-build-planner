@@ -2,7 +2,7 @@ import { aggregate } from "../../engine/stats";
 import { survival } from "../../engine/survival";
 import { talentUptimes } from "../../engine/talents";
 import { game, useApp } from "../state";
-import { effect } from "../labels";
+import { effect, LABEL } from "../labels";
 import { Field, pct } from "../ui";
 
 export function AssumptionsEditor() {
@@ -37,7 +37,7 @@ export function AssumptionsEditor() {
       {(game.events ?? []).map((e) => {
         const on = a.events?.includes(e.id) ?? false;
         // what the event gives, from the data: stats, then the caps it raises
-        const gives = [...e.stats.map((r) => effect(r, fmt)), ...e.caps.map((r) => t("assume.eventCap", { what: effect(r, fmt) }))].join(", ");
+        const gives = [...e.stats.map((r) => effect(r, fmt)), ...e.caps.map((r) => t("assume.eventCap", { stat: LABEL[r.stat], n: fmt(r.value, 0) }))].join(", ");
         return (
           <div key={e.id}>
             <label className="check">

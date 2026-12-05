@@ -16,7 +16,7 @@ The colour on a tile's left edge is the piece's rarity. The right panel stays on
 
 - **Recalibration tips.** Ranks the changes that gain the most DPS on pieces that can be recalibrated; "Apply" writes one into the build.
 - **Stat totals.** Six gear slots, the weapon, mods, set and brand bonuses. The engine tracks which number comes from which source.
-- **Cap warning.** Shows how many points are wasted once Critical Hit Chance passes 60.
+- **Cap warning.** Shows how many points are wasted once Critical Hit Chance passes the cap in force: 60, or 85 while a season event raises it.
 - **What-if.** Change a value and see the difference in DPS and every stat against a reference build.
 - **DPS estimate.** Includes crits, headshots, target type, reload and a Striker stack simulation. Paradox and Echo augments count.
 - **Game mode.** Augments are off in Raid, Incursion, Dark Zone and Conflict.
