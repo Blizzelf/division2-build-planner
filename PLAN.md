@@ -127,7 +127,7 @@ type AugmentId = "echo" | "paradox" | "quantum" | "amalgam" | "trapper" | "entro
 
 1. **Stat aggregation:** core + attribute + mod + brand/set bonus + expertise + specialization/SHD.
 2. **Caps and warnings:** CHC 60% cap (show the excess), attributes as a percentage of the max roll (by rarity: Prototype max values are higher than High-End, e.g. WD 15 → 22.5, CHC 6 → 9).
-3. **Damage formula (community model, needs verification):**
+3. **Damage formula (community model; the Striker, crit, Health Damage and out-of-cover multipliers were read on the shooting range, 3.3):**
    - Additive pool: gear WD + weapon type damage + brand WD + expertise
    - "Total weapon damage" effects (Striker's Gamble etc.) are a separate multiplier
    - Crit: expected multiplier = `1 + min(CHC, 0.6) * CHD` (together with HSD on a headshot)
@@ -266,6 +266,19 @@ All of them can be edited from the interface. When the real value arrives it wil
 - Talent Schematics swap in the normal version of a talent (Unbreakable 95%), all at Expertise 0.
 - ProtoLab, a Prototype Pyromaniac (named assault rifle; four screenshots, 5 December 2026): Rocksteady's "Relative Value Replacement 70%" offers only the third attribute (the two cores are not listed) and one change per attribute. On "DMG to target out of cover" 14% (Prototype range 10 to 15) the preview shows 14% with the bar at 70% of its track, where the old 14% sat at 80%: the new value is 10 + 0.7 × 5 = 13.5, rounded on the card. So the percent is a place in the Prototype range, not a share of the maximum. Costs are the same as on gear (3 / 3 / 2). Trapper Lv1 5%, next level 6.0%. Expertise 30 gives +30% Weapon Damage.
 - ProtoLab, a Prototype Px4 Storm Type T (an ordinary pistol; four screenshots, 5 December 2026): one core (Pistol Damage 18.4%) and the third attribute Health Damage 12.0%. Rocksteady again offers only the third attribute, once. The preview shows Health Damage 12.0% → 13.0%: 9.5 + 0.7 × (14.5 − 9.5) = 13.0, so the rule holds to one decimal, and the range starts at 9.5 (the Library's High-End maximum), not at div2hub's 10 (which would give 13.15). The bars agree: 12.0 sits at half, 13.0 at 70%. MAG 17 = floor(14 × 1.25). Synesthesia Lv1 5%, next level 6.0%. Costs 3 / 3 / 2 again.
+
+**Shooting-range damage numbers** (two gameplay videos, 5 December 2026; full Striker stacks, Press the Advantage worn, body shots on the dummy):
+
+| Weapon (card DMG) | Armor | Armor, crit | Health | Health, crit |
+|---|---|---|---|---|
+| St. Elmo's Engine (129.1k; Health Damage 21) | 296,971 | 750,447 | 359,335 | 908,041 |
+| Pyromaniac, Prototype (140.85k; Health Damage 28, DMG to target out of cover 14, no mods) | 369,301 | 877,828 | 472,705 | 1,123,620 |
+
+- Health / armor is 1.2100 and 1.2800: Health Damage is a multiplier of its own, and "DMG to target out of cover" is not added to it (added, the Pyromaniac would show 1.246).
+- St. Elmo's armor number / card damage is 2.300: 200 Striker stacks × 0.65% is a multiplier of its own on the card's damage. While the stacks drop, each step is 839 = 0.65% of the card. So the 4-piece value 0.65 and the 200 maximum are read in game.
+- Pyromaniac armor number / card damage is 2.622 = 2.30 × 1.14, and its stack step is 1,043.75 = 0.65% × card × 1.14: "DMG to target out of cover" is a multiplier of its own, and the range dummy counts as out of cover.
+- Crit / normal is 2.527 and 2.377: a critical body shot is × (1 + CHD). That reads CHD 152.7 with St. Elmo's (Conductor Rail +15) and 137.7 with the unmodded Pyromaniac. The Stats tab of 3 December showed 143.7; where the extra 9.0 comes from was not looked into (the build may have changed).
+- Number colours on the dummy: light blue on armor, white on health, orange for a crit.
 
 **Gear cards and Stats tab** (2 more gameplay videos, 3 December 2026): the cards of the 6 pieces and the weapon section of the Stats tab were read together with their Breakdowns; 1.1 and 1.2 were written from these videos, and the golden test was rebuilt.
 
