@@ -97,3 +97,9 @@ const amount = (r: Roll, fmt: Fmt) => `${fmt(Math.abs(r.value), FLAT.has(r.stat)
 export const effect = (r: Roll, fmt: Fmt) => `${LABEL[r.stat]} ${r.value < 0 ? "−" : "+"}${amount(r, fmt)}`;
 // "CHD 12" (full name if there is no short one)
 export const brief = (r: Roll, fmt: Fmt) => `${SHORT[r.stat] ?? LABEL[r.stat]} ${fmt(r.value, FLAT.has(r.stat) || Number.isInteger(r.value) ? 0 : 1)}`;
+// What the piece's Schematic did: "HSD 14 → HSD 15, + CHD 2.6". A line it dropped (a stat with no key) shows no arrow.
+export const schematicChange = (g: Gear, fmt: Fmt) => {
+  const before = g.schematic?.before ?? [];
+  const swaps = before.length === g.attributes.length ? before.flatMap((a, i) => (a.stat === g.attributes[i].stat && a.value === g.attributes[i].value ? [] : [`${brief(a, fmt)} → ${brief(g.attributes[i], fmt)}`])) : [];
+  return [...swaps, ...(g.schematic?.added ?? []).map((a) => `+ ${brief(a, fmt)}`)].join(", ");
+};

@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { catalogGear, catalogGearAttributes } from "../engine/div2hub";
+import { catalogGear, catalogGearAttributes, catalogSchematics, protoMaxOf } from "../engine/div2hub";
 import { augmentTips } from "../engine/augments";
 import { recalEligible, recalSuggestions } from "../engine/recal";
+import { schematicTips } from "../engine/schematics";
 import { survival } from "../engine/survival";
-import { LABEL, SLOT_KEYS, brief } from "./labels";
+import { LABEL, SLOT_KEYS, brief, schematicChange } from "./labels";
 import { game, useApp } from "./state";
 import { Delta } from "./ui";
 
@@ -31,6 +32,7 @@ export function StatPanel() {
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const levelUps = useMemo(() => augmentTips(build, game), [build]);
+  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoMaxOf), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
@@ -129,6 +131,28 @@ export function StatPanel() {
           </ul>
         )}
         <p className="hint">{t("aug.note")}</p>
+      </section>
+
+      <section className="tips">
+        <h2>{t("sch.title")}</h2>
+        {schematics.dps.length + schematics.toughness.length === 0 ? (
+          <p className="hint">{t("sch.none")}</p>
+        ) : (
+          <ul>
+            {(["dps", "toughness"] as const).flatMap((key) =>
+              schematics[key].map((x) => (
+                <li key={`${key}${x.slot}${x.name}`}>
+                  <span>{t("sch.tip", { slot: slotName(x.slot), name: x.name, n: x.expertise, what: schematicChange(x.piece, fmt), kind: t(`aug.${key}`) })}</span>
+                  <span className="delta up">+{percent(x[key], 1)}</span>
+                  <button type="button" className="small" onClick={() => edit((b) => void (b.gear[b.gear.findIndex((g) => g.slot === x.slot)] = structuredClone(x.piece)))}>
+                    {t("recal.apply")}
+                  </button>
+                </li>
+              )),
+            )}
+          </ul>
+        )}
+        <p className="hint">{t("sch.note")}</p>
       </section>
     </aside>
   );

@@ -30,9 +30,10 @@ import smgs from "../data/div2hub/weapons/smgs.csv?raw";
 import weapon_mods from "../data/div2hub/weapons/weapon_mods.csv?raw";
 import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
+import schematicsJson from "../data/y8/schematics.json";
 import gameTalents from "../data/y8/talents.json";
 import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
-import { GameData } from "./schema";
+import { GameData, SchematicFile, type StatKey } from "./schema";
 
 // The nine augments with their game text and value table
 export const catalogAugments = readAugments(augments);
@@ -42,6 +43,10 @@ export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
+// Top value of a gear attribute on a Prototype piece; undefined for a stat that is no gear attribute
+export const protoMaxOf = (stat: StatKey) => catalogGearAttributes.find((a) => a.roll.stat === stat)?.protoMax;
+// Gear Schematics read in game (data/y8/schematics.json)
+export const catalogSchematics = SchematicFile.parse(schematicsJson).schematics;
 // Skill variant names only; div2hub has no skill numbers
 export const catalogSkills = parseCsv(skills).map((r) => ({ name: r.name, skill: r.skill }));
 // Gear and weapon talents in one dictionary; the names do not clash

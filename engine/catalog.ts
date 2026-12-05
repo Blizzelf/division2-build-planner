@@ -254,11 +254,11 @@ export function readGear(csv: Record<string, string>, game: GameData): GearItem[
   );
 }
 
-// Gear's selectable attributes (attributes.csv, gear-minor), at max value; category offensive/defensive/skill
+// Gear's selectable attributes (attributes.csv, gear-minor), at max value; category offensive/defensive/skill; protoMax: top value on a Prototype piece
 export const readGearAttributes = (csv: string) =>
   parseCsv(csv).flatMap((r) => {
     const roll = r.compatibility.split("|").includes("gear-minor") && toRoll(r.stat_id, r.range_max);
-    return roll ? [{ category: r.category, roll }] : [];
+    return roll ? [{ category: r.category, roll, protoMax: toRoll(r.stat_id, r.proto_max)?.value }] : [];
   });
 
 // gear_mods.csv: every mod at max value; category offensive/defensive/skill

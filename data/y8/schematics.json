@@ -1,0 +1,38 @@
+{
+  "notes": [
+    "Prototype Schematics that fit gear (Y8S4). Values read in game from the Schematic Library cards (5 December 2026): https://youtu.be/NUQ6PpDX8vQ (gear set), https://youtu.be/xS4cCiLMubE (brand set). Weapon and talent Schematics are not in this file.",
+    "Applying one costs 3 Prototype Cores (ProtoLab, Striker's Mask, 5 December 2026).",
+    "Verified in game: a replace gives the number on the card as it is (Payout on a Striker piece previewed Critical Hit Damage 9.0).",
+    "Assumption, not verified in game: 'set' puts an attribute at pct% of its Prototype maximum (div2hub attributes.csv proto_max), the community reading.",
+    "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (counts 0)."
+  ],
+  "schematics": [
+    { "name": "Payout", "fits": "gearSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 9.0 }] },
+    { "name": "Boxcars", "fits": "gearSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "criticalHitChance", "label": "Critical Hit Chance", "value": 4.5 }] },
+    { "name": "Vouchsafe", "fits": "gearSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "hazardProtection", "label": "Hazard Protection", "value": 7.5 }] },
+    { "name": "Blackjack", "fits": "gearSet", "expertise": 10, "effects": [{ "kind": "add", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 2.6 }] },
+    { "name": "Vigor", "fits": "gearSet", "expertise": 10, "effects": [{ "kind": "add", "stat": "health", "label": "Health", "value": 4260 }] },
+    { "name": "Blue Collar", "fits": "gearSet", "expertise": 10, "effects": [{ "kind": "replace", "stat": "protectionFromElites", "label": "Protection from Elites", "value": 3.0 }, { "kind": "set", "pct": 80 }] },
+    { "name": "Margins", "fits": "gearSet", "expertise": 10, "effects": [{ "kind": "replace", "stat": "skillEfficiency", "label": "Skill Efficiency", "value": 3.8 }, { "kind": "set", "pct": 80 }] },
+    { "name": "Supercharge", "fits": "gearSet", "expertise": 30, "effects": [{ "kind": "add", "stat": "skillDamage", "label": "Skill Damage", "value": 3.5 }] },
+    { "name": "Nimble", "fits": "gearSet", "expertise": 30, "effects": [{ "kind": "replace", "stat": "weaponHandling", "label": "Weapon Handling", "value": 12.0 }, { "kind": "replace", "stat": "headshotDamage", "label": "Headshot Damage", "value": 15.0 }] },
+    { "name": "Backup", "fits": "gearSet", "expertise": 30, "effects": [{ "kind": "add", "stat": "repairSkills", "label": "Repair Skills", "value": 7.0 }, { "kind": "replace", "stat": "skillEfficiency", "label": "Skill Efficiency", "value": 5.0 }, { "kind": "set", "pct": 100 }] },
+    { "name": "Last Bastion", "fits": "gearSet", "slot": "chest", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": "incomingRepairs", "label": "Incoming Repairs", "value": 9.4 }] },
+    { "name": "Deep Pockets", "fits": "gearSet", "slot": "backpack", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": "magazineSizePercent", "label": "Magazine Size", "value": 6.0 }] },
+    { "name": "Blight Ward", "fits": "gearSet", "slot": "mask", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": "hazardProtection", "label": "Hazard Protection", "value": 11.3 }] },
+    { "name": "Steady Grip", "fits": "gearSet", "slot": "gloves", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": "weaponHandling", "label": "Weapon Handling", "value": 9.0 }] },
+    { "name": "Ready Response", "fits": "gearSet", "slot": "holster", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": null, "label": "Swap Speed", "value": 6.8 }] },
+    { "name": "Tuner", "fits": "gearSet", "slot": "kneepads", "expertise": 10, "effects": [{ "kind": "add", "stat": "armor", "label": "Armor", "value": 38250 }, { "kind": "replace", "stat": null, "label": "Augment Efficiency", "value": 12.0 }] },
+    { "name": "Patch Job", "fits": "brandSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "repairSkills", "label": "Repair Skills", "value": 15.0 }] },
+    { "name": "Shelter", "fits": "brandSet", "expertise": 0, "effects": [{ "kind": "replace", "stat": "hazardProtection", "label": "Hazard Protection", "value": 7.5 }] },
+    { "name": "Jackpot", "fits": "brandSet", "expertise": 10, "effects": [{ "kind": "replace", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 13.5 }, { "kind": "replace", "stat": "criticalHitChance", "label": "Critical Hit Chance", "value": 6.8 }] },
+    { "name": "Blast Shield", "fits": "brandSet", "expertise": 10, "effects": [{ "kind": "add", "stat": "explosiveResistance", "label": "Explosive Resistance", "value": 2.6 }] },
+    { "name": "Tribulation", "fits": "brandSet", "expertise": 10, "effects": [{ "kind": "add", "stat": "statusEffects", "label": "Status Effects", "value": 2.6 }] },
+    { "name": "Safeguard", "fits": "brandSet", "expertise": 30, "effects": [{ "kind": "add", "stat": "hazardProtection", "label": "Hazard Protection", "value": 3.5 }, { "kind": "set", "pct": 100 }] },
+    { "name": "Working Class", "fits": "brandSet", "expertise": 30, "effects": [{ "kind": "replace", "stat": "protectionFromElites", "label": "Protection from Elites", "value": 4.0 }, { "kind": "replace", "stat": "hazardProtection", "label": "Hazard Protection", "value": 15.0 }] },
+    { "name": "Harvester", "fits": "brandSet", "expertise": 30, "effects": [{ "kind": "add", "stat": "armorOnKill", "label": "Armor On Kill", "value": 5680 }, { "kind": "replace", "stat": "incomingRepairs", "label": "Incoming Repairs", "value": 12.5 }, { "kind": "set", "pct": 100 }] },
+    { "name": "Optimizer", "fits": "brandSet", "expertise": 30, "effects": [{ "kind": "add", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 3.5 }, { "kind": "add", "stat": null, "label": "Augment Efficiency", "value": 6.0 }] },
+    { "name": "Apogee", "fits": "prototype", "expertise": 30, "effects": [{ "kind": "set", "pct": 80 }, { "kind": "set", "pct": 80 }, { "kind": "set", "pct": 80 }] },
+    { "name": "Mechanism", "fits": "prototype", "expertise": 30, "effects": [{ "kind": "set", "pct": 100 }, { "kind": "set", "pct": 100 }] }
+  ]
+}

@@ -208,7 +208,8 @@ All of them can be edited from the interface. When the real value arrives it wil
 | Reload time | base 2.24 s, effective 1.40 s | Base from the div2hub catalog. Effective = base / (1 + (Weapon Handling + Reload Speed) / 100); it matches the 1.4 s and 60% bonus on the stat screen. 25 of the bonus does not appear in the Breakdown and is in the calibration bucket |
 | Hidden magazine percentage | 25% (in the calibration bucket) | The rule was verified in game (3.3), its source is unknown: it does not appear in the Breakdown. Ruled out: SHD Ammo Capacity (reserve ammo), the Magazine Size 12.5% in the Library (the top value of the 3rd attribute, not a passive), Insulated Magazine (+40) |
 | Protection from Elites 12.0 on the mask and chest | the piece's `mod` in the build file | Verified in game (1.1): a gear mod on both prototype pieces, top value 13 in div2hub |
-| Can Prototype pieces be recalibrated | no (the suggestion engine skips them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
+| Can Prototype pieces be recalibrated | no (the suggestion engine skips them; Schematic tips cover them) | Ubisoft Y8 patch notes (web). Can be checked by trying the kneepads at the Recalibration Station |
+| Prototype Schematics on gear | 27 Schematics in `data/y8/schematics.json` (16 gear set, 9 brand set, Apogee, Mechanism); `engine/schematics.ts` tries every legal application | Values and Expertise levels read in game (3.3). A replace gives the card's number (verified). Estimated: a "Relative Value Replacement" of N% is taken as N% of the attribute's Prototype maximum (div2hub `proto_max`, community reading). Slot limits of the six slot-only Schematics are from the web (DivGaming). Swap Speed and Augment Efficiency have no stat key and count 0 |
 | Paradox percentage (Lv1) | 1.5% per piece | Forum scrap |
 | Risk Management stack value | 0.9% | Same as div2hub gear_talents.csv (0.65 → 0.9) |
 | Armor and Health | Armor = (Σ slot base armor × (1 + expertise/100) + armor cores) × (1 + Total Armor %/100); Health = (270,000 + Health incl. 30 × SHD level + Entropy % × Armor) × (1 + Total Health %/100) | Slot base armor at level 40 (mask 80,297, chest 157,961, backpack 130,844, holster 111,889, kneepads 98,726, gloves 80,297) from the fandom Gear page and reddit; gloves from one source. Both match the Stats tab to within 1 (Armor 1,084,370, Max Health 394,954; 3.3), and Health also matches 335.3k without Entropy. The Breakdown lists only the six pieces' Base Armor, Memento's armor core and the watch. Not verified: how brand Total Armor % and +% Health bonuses combine with the watch (added together here) |
@@ -255,6 +256,14 @@ All of them can be edited from the interface. When the real value arrives it wil
 - Skill Slot 2 (Hive; the Reviver Hive): Hive Skill Tier 1 (same Breakdown), Health 1,353,790, Revive Armor 35.0%, Charges 2, Range 9.1, Duration 225.7, Refill Speed 163.6. So Memento's armor core raises the shield's tier and not the hive's.
 - Memento's card (a later video, SHD 1169): Kill Confirmed's text is the same as the catalog's, word for word. Core attributes Weapon Damage 15.0%, Armor 170,000, Skill Tier 1; expertise 10 (+10% Armor); attribute Protection from Elites 12.0%.
 
+**Schematic Library and ProtoLab** (three gameplay videos and one screenshot, 5 December 2026):
+
+- The Schematic Library (Mod Inventory) lists 57 attribute Schematics and 114 talent Schematics. Each card shows the required Expertise (0, 10 or 30), up to three effects (Schematic Attribute = a new line, Replaceable Attribute, Replaceable Value = "Relative Value Replacement" N%, Replaceable Talent) and, when locked, where it comes from. The 27 that fit gear are in `data/y8/schematics.json`.
+- Web values were wrong on several rows: e.g. Tuner Augment Efficiency 12.0 (one site 8), Optimizer 6.0 (3.5), Blue Collar and Margins 80% (85), Apogee 80% × 3 (85), Mechanism 100% × 2.
+- Payout on a Striker piece previews Critical Hit Damage 9.0: a replace gives the card's number as it is, also on a Prototype piece (whose top roll is 18).
+- ProtoLab, Striker's Mask: Assign Schematic 3 Prototype Cores, Change Augment 3, Augment Slot Level Up 1 → 2 costs 2. Paradox Lv1 1.5%, "Next Slot Level: +2.0%" (the level table's step of 0.5).
+- Talent Schematics swap in the normal version of a talent (Unbreakable 95%), all at Expertise 0.
+
 **Gear cards and Stats tab** (2 more gameplay videos, 3 December 2026): the cards of the 6 pieces and the weapon section of the Stats tab were read together with their Breakdowns; 1.1 and 1.2 were written from these videos, and the golden test was rebuilt.
 
 - Weapon Damage 129,118 holds without calibration; the difference from the old screen is the kneepads' WD going 21.4 → 20.9.
@@ -298,7 +307,8 @@ The four Offensive values had previously been entered from memory and came out t
 - The effect of Accuracy and Stability on hit rate: hit rate is a hand-entered assumption. (Reload Speed and Weapon Handling do enter reload time.)
 - Max roll percentage and value cap check (2.4.2)
 - The Actum Est shock round and the other weapon talents not in 3.2: their texts appear on the cards, the effect does not enter the calculation
-- Augments other than Echo, Paradox and Entropy: Quantum's chance of 70% damage resistance is not in toughness; Amalgam, Anomaly, Atomize, Synesthesia and Trapper are skill or status effects. Augment Efficiency (Y8S4) is not modeled: its formula is not published. Prototype Schematics (Y8S4, they replace recalibration on Prototype items) are not modeled: two sources disagree on several values
+- Augments other than Echo, Paradox and Entropy: Quantum's chance of 70% damage resistance is not in toughness; Amalgam, Anomaly, Atomize, Synesthesia and Trapper are skill or status effects. Augment Efficiency (Y8S4) is not modeled: its formula is not published
+- Prototype Schematics for weapons (30, read in game but not in the data: the schema has no Prototype weapon) and talent Schematics (114); which Schematics the player owns; a second Schematic on a piece that already has one is not suggested
 - Healing skills (Restorer, Reinforcer, Fixer, Mender: the web values disagree), shield Overcharge and Shield Wall, skill mods, the Shield Health stat (The Forge, Foundry Bulwark), and skill damage
 - Out-of-cover damage; bonus armor and damage-reduction talents other than the three in 3.2 (Kill Confirmed's blue core, Heartstopper, brand damage resistance); Intimidate's need for bonus armor is in its uptime, not checked
 - Unsaved changes warning: the "Open" button replaces the current edits without asking

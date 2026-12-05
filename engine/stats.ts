@@ -83,6 +83,7 @@ export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; 
     add(g.name, g.core.map((c) => ({ stat: c.type, value: c.value })));
     add(g.name, g.attributes);
     if (g.mod) add(g.name, [g.mod]);
+    if (g.schematic) add(`${g.name} (${g.schematic.name})`, g.schematic.added);
   }
 
   const w = build.weapon;

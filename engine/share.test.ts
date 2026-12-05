@@ -57,6 +57,13 @@ describe("link code", () => {
     expect(decodeBuild(encodeBuild(build))).toEqual(build);
   });
 
+  it("a build with a Schematic on a piece round-trips; the sample build (none) still decodes", () => {
+    expect(JSON.stringify(buildJson)).not.toContain('"schematic"');
+    const b = structuredClone(build);
+    b.gear[0].schematic = { name: "Blackjack", added: [{ stat: "criticalHitDamage", value: 2.6 }], before: [...b.gear[0].attributes] };
+    expect(decodeBuild(encodeBuild(b))).toEqual(b);
+  });
+
   it("the code uses only characters that need no escaping in a URL", () => {
     expect(encodeBuild(build)).toMatch(/^[A-Za-z0-9_-]+$/);
   });

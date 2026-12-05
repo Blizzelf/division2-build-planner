@@ -100,6 +100,9 @@ const GearItem = z.object({
     })
     .optional(),
   expertise: z.number().optional(),
+  // Prototype Schematic on the piece. attributes already hold its replaced and set values (as the game card shows them);
+  // added: its Schematic Attribute lines; before: the attributes before it, so removing it restores them (missing when typed in from the game)
+  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional() }).optional(),
 });
 
 export const WeaponType = z.enum(["AR", "SMG", "LMG", "MMR", "Rifle", "Shotgun", "Pistol"]);
@@ -257,3 +260,20 @@ export const GameData = z.object({
   talentEffects: z.array(z.object({ talent: z.string(), source: z.enum(["library", "div2hub", "game"]), note: z.string().optional(), effects: z.array(TalentEffect) })).optional(),
 });
 export type GameData = z.infer<typeof GameData>;
+
+// A Prototype Schematic that fits gear (data/y8/schematics.json, read in game). stat null: the engine has no key for it.
+// add: a new line (may stack with the same stat); replace: one attribute becomes this one; set: one attribute goes to pct% of its Prototype maximum
+const SchematicEffect = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("add"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
+  z.object({ kind: z.literal("replace"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
+  z.object({ kind: z.literal("set"), pct: Pct }),
+]);
+export const Schematic = z.object({
+  name: z.string(),
+  fits: z.enum(["gearSet", "brandSet", "prototype"]),
+  slot: Slot.optional(),
+  expertise: z.number().int(),
+  effects: z.array(SchematicEffect).min(1),
+});
+export type Schematic = z.infer<typeof Schematic>;
+export const SchematicFile = z.object({ notes: z.array(z.string()), schematics: z.array(Schematic) });

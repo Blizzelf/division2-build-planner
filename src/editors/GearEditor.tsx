@@ -1,7 +1,8 @@
 import { augmentValue } from "../../engine/augments";
-import { catalogAugments, catalogGear, catalogGearMods } from "../../engine/div2hub";
+import { catalogAugments, catalogGear, catalogGearMods, catalogSchematics, protoMaxOf } from "../../engine/div2hub";
 import { AugmentId } from "../../engine/schema";
-import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, type Gear } from "../labels";
+import { pickSchematic, removeSchematic, schematicFits } from "../../engine/schematics";
+import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, schematicChange, type Gear } from "../labels";
 import { game, useApp } from "../state";
 import { Num, RollRow, Talent, talentTag } from "../ui";
 
@@ -183,6 +184,28 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
       {g.augment && (
         <p className="hint" lang="en">
           {catalogAugments.find((a) => a.id === g.augment!.id)?.text.replace("{}", `${augmentValue(g.augment, game)}%`)}
+        </p>
+      )}
+      {g.rarity === "prototype" && (
+        <div className="row augment">
+          <select
+            aria-label={t("gear.schAria", { slot: slotName })}
+            value={g.schematic?.name ?? ""}
+            onChange={(e) =>
+              edit((b) => {
+                const s = catalogSchematics.find((x) => x.name === e.target.value);
+                b.gear[i] = s ? pickSchematic(b, game, i, s, protoMaxOf) : removeSchematic(b.gear[i]);
+              })
+            }
+          >
+            <option value="">{t("gear.noSch")}</option>
+            {catalogSchematics.map((s) => schematicFits(g, s) && <option key={s.name} value={s.name}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+          </select>
+        </div>
+      )}
+      {g.schematic && (
+        <p className="hint" lang="en">
+          {g.schematic.name}: {schematicChange(g, fmt)}
         </p>
       )}
     </section>
