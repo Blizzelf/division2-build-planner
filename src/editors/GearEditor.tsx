@@ -1,5 +1,5 @@
 import { augmentValue } from "../../engine/augments";
-import { catalogAugments, catalogGear, catalogGearMods, catalogSchematics, protoMaxOf } from "../../engine/div2hub";
+import { catalogAugments, catalogGear, catalogGearMods, catalogSchematics, protoRangeOf } from "../../engine/div2hub";
 import { AugmentId } from "../../engine/schema";
 import { pickSchematic, removeSchematic, schematicFits } from "../../engine/schematics";
 import { LABEL, MOD_GROUPS, MOD_SLOTS, RARITY, effect, schematicChange, type Gear } from "../labels";
@@ -197,7 +197,7 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             onChange={(e) =>
               edit((b) => {
                 const s = catalogSchematics.find((x) => x.name === e.target.value);
-                b.gear[i] = s ? pickSchematic(b, game, i, s, protoMaxOf) : removeSchematic(b.gear[i]);
+                b.gear[i] = s ? pickSchematic(b, game, i, s, protoRangeOf) : removeSchematic(b.gear[i]);
               })
             }
           >

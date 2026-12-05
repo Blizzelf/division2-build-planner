@@ -3,7 +3,7 @@
     "Prototype Schematics that fit gear (Y8S4). Values read in game from the Schematic Library cards (5 December 2026): https://youtu.be/NUQ6PpDX8vQ (gear set), https://youtu.be/xS4cCiLMubE (brand set). Weapon and talent Schematics are not in this file.",
     "Applying one costs 3 Prototype Cores (ProtoLab, Striker's Mask, 5 December 2026).",
     "Verified in game: a replace gives the number on the card as it is (Payout on a Striker piece previewed Critical Hit Damage 9.0).",
-    "Assumption, not verified in game: 'set' puts an attribute at pct% of its Prototype maximum (div2hub attributes.csv proto_max), the community reading.",
+    "Read in game (ProtoLab preview, 5 December 2026): 'set' puts an attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (div2hub attributes.csv range_max and proto_max). Rocksteady's 70% on a 10 to 15 attribute previewed 13.5 (shown as 14). Read from one preview on a stat shown without decimals.",
     "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (counts 0)."
   ],
   "schematics": [

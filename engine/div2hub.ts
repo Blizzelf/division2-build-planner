@@ -44,7 +44,11 @@ export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
 // Top value of a gear attribute on a Prototype piece; undefined for a stat that is no gear attribute
-export const protoMaxOf = (stat: StatKey) => catalogGearAttributes.find((a) => a.roll.stat === stat)?.protoMax;
+// A Prototype attribute rolls between the High-End maximum and the Prototype maximum
+export const protoRangeOf = (stat: StatKey) => {
+  const a = catalogGearAttributes.find((x) => x.roll.stat === stat);
+  return a?.protoMax === undefined ? undefined : { min: a.roll.value, max: a.protoMax };
+};
 // Gear Schematics read in game (data/y8/schematics.json)
 export const catalogSchematics = SchematicFile.parse(schematicsJson).schematics;
 // Skill variant names only; div2hub has no skill numbers

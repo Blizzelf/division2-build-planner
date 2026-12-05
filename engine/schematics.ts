@@ -4,7 +4,7 @@ import { survival } from "./survival";
 
 type Gear = Build["gear"][number];
 type Roll = Gear["attributes"][number];
-export type MaxOf = (stat: StatKey) => number | undefined;
+export type RangeOf = (stat: StatKey) => { min: number; max: number } | undefined;
 
 // Schematics go only on Prototype pieces (prototype-rules.md 2.1); a gear set one needs a gear set piece, a brand one a brand piece
 export const schematicFits = (g: Gear, s: Schematic) =>
@@ -16,10 +16,11 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
 
 // Every legal way to apply the Schematic (prototype-rules.md 2.2): it changes the piece's attributes only (not cores, the mod
 // or fixed ones), each attribute at most once, a replace never makes a duplicate stat, an added line may stack.
+// A set puts the attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (read in game).
 // Each replace or set may be skipped; adding never costs anything, so it is always taken.
 // A change that would only lower a value the piece keeps (a set below the roll, a replace into the same stat with less) is left out: skipping it is always better.
 // A replace into a stat the engine has no key for (Swap Speed...) drops the old line; an add of one adds nothing.
-export function schematicOptions(g: Gear, s: Schematic, maxOf: MaxOf): Gear[] {
+export function schematicOptions(g: Gear, s: Schematic, rangeOf: RangeOf): Gear[] {
   const out: Gear[] = [];
   const walk = (e: number, attrs: (Roll | null)[], used: Set<number>, added: Roll[]) => {
     if (e === s.effects.length) {
@@ -38,9 +39,9 @@ export function schematicOptions(g: Gear, s: Schematic, maxOf: MaxOf): Gear[] {
         if (fx.stat === a.stat && fx.value <= a.value) return;
         to = fx.stat ? { stat: fx.stat, value: fx.value } : null;
       } else {
-        const max = maxOf(a.stat);
-        if (max === undefined) return;
-        to = { stat: a.stat, value: round1((fx.pct / 100) * max) };
+        const range = rangeOf(a.stat);
+        if (!range) return;
+        to = { stat: a.stat, value: round1(range.min + (fx.pct / 100) * (range.max - range.min)) };
         if (to.value <= a.value) return;
       }
       walk(e + 1, attrs.map((b, j) => (j === i ? to : b)), new Set(used).add(i), added);
@@ -59,7 +60,7 @@ export function removeSchematic(g: Gear): Gear {
 // The editor's pick: the piece with this Schematic on it, replacing any Schematic it carried.
 // Someone who picks a Schematic means to use it, so the application with the most effects taken wins;
 // among those, the one that keeps DPS × toughness highest.
-export function pickSchematic(build: Build, game: GameData, gi: number, s: Schematic, maxOf: MaxOf): Gear {
+export function pickSchematic(build: Build, game: GameData, gi: number, s: Schematic, rangeOf: RangeOf): Gear {
   const base = removeSchematic(build.gear[gi]);
   // lines added, plus the piece's lines that are no longer there as they were (changed or dropped)
   const taken = (o: Gear) => o.schematic!.added.length + base.attributes.filter((a) => !o.attributes.some((x) => x.stat === a.stat && x.value === a.value)).length;
@@ -68,7 +69,7 @@ export function pickSchematic(build: Build, game: GameData, gi: number, s: Schem
     trial.gear[gi] = o;
     return dpsTotal(trial, game) * survival(trial, game).scoreWithShield;
   };
-  return schematicOptions(base, s, maxOf)
+  return schematicOptions(base, s, rangeOf)
     .map((o) => ({ o, taken: taken(o), worth: worth(o) }))
     .reduce((a, b) => (b.taken > a.taken || (b.taken === a.taken && b.worth > a.worth) ? b : a)).o;
 }
@@ -85,7 +86,7 @@ export interface SchematicTip {
 
 // For each Prototype piece without a Schematic and each Schematic that fits it: the best application for DPS and the best
 // for toughness. Below 0.05% shows as +0.0% and is no tip. Top `limit` per list.
-export function schematicTips(build: Build, game: GameData, schematics: Schematic[], maxOf: MaxOf, limit = 3) {
+export function schematicTips(build: Build, game: GameData, schematics: Schematic[], rangeOf: RangeOf, limit = 3) {
   const measure = (b: Build) => ({ dps: dpsTotal(b, game), toughness: survival(b, game).scoreWithShield });
   const now = measure(build);
   const dps: SchematicTip[] = [];
@@ -93,7 +94,7 @@ export function schematicTips(build: Build, game: GameData, schematics: Schemati
   build.gear.forEach((g, gi) => {
     if (g.schematic) return;
     for (const s of schematics.filter((x) => schematicFits(g, x))) {
-      const tips = schematicOptions(g, s, maxOf).map((piece) => {
+      const tips = schematicOptions(g, s, rangeOf).map((piece) => {
         const trial = structuredClone(build);
         trial.gear[gi] = piece;
         const m = measure(trial);

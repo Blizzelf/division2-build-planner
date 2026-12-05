@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { catalogGear, catalogGearAttributes, catalogSchematics, protoMaxOf } from "../engine/div2hub";
+import { catalogGear, catalogGearAttributes, catalogSchematics, protoRangeOf } from "../engine/div2hub";
 import { augmentTips } from "../engine/augments";
 import { recalEligible, recalSuggestions } from "../engine/recal";
 import { schematicTips } from "../engine/schematics";
@@ -32,7 +32,7 @@ export function StatPanel() {
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const levelUps = useMemo(() => augmentTips(build, game), [build]);
-  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoMaxOf), [build]);
+  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoRangeOf), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
