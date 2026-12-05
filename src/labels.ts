@@ -14,6 +14,7 @@ export const LABEL: Record<StatKey, string> = {
   headshotDamage: "Headshot Damage",
   healthDamage: "Health Damage",
   armorDamage: "Armor Damage",
+  outOfCoverDamage: "Damage to Target out of Cover",
   protectionFromElites: "Protection from Elites",
   weaponHandling: "Weapon Handling",
   rateOfFire: "Rate of Fire",
@@ -63,6 +64,7 @@ export const SHORT: Partial<Record<StatKey, string>> = {
   criticalHitChance: "CHC",
   criticalHitDamage: "CHD",
   headshotDamage: "HSD",
+  outOfCoverDamage: "DTOC",
   protectionFromElites: "PfE",
   weaponHandling: "WH",
 };

@@ -282,6 +282,32 @@ describe("Schematics on a Prototype weapon", () => {
     expect(options(w, "Castigation").every((o) => o.schematic!.added.some((a) => a.stat === "armorDamage" && a.value === 5))).toBe(true);
   });
 
+  it("DTOC on a Prototype weapon runs 10 to 15: Rocksteady's 70% on 14 gives 13.5, never taken (the Pyromaniac preview)", () => {
+    expect(weaponProtoRangeOf("outOfCoverDamage")).toEqual({ min: 10, max: 15 });
+    const w = armed({ attribute: { stat: "outOfCoverDamage", value: 14 } }).weapon;
+    expect(options(w, "Rocksteady").map((o) => o.attribute)).toEqual([w.attribute]);
+    expect(new Set(options({ ...w, attribute: { stat: "outOfCoverDamage", value: 11 } }, "Rocksteady").map((o) => o.attribute!.value))).toEqual(new Set([11, 13.5]));
+  });
+
+  it("Exposure adds DTOC 7; Castigation's replace keeps a line, DTOC 12", () => {
+    expect(options(proto.weapon, "Exposure")[0].schematic!.added).toEqual([{ stat: "outOfCoverDamage", value: 7 }]);
+    expect(options(proto.weapon, "Castigation").map((o) => o.attribute)).toContainEqual({ stat: "outOfCoverDamage", value: 12 });
+    expect(options(proto.weapon, "Castigation").every((o) => !!o.attribute)).toBe(true);
+  });
+
+  it("a weapon with DTOC 14: Snipe Hunt is a tip only while its Critical Hit Damage 8 beats the DTOC it removes", () => {
+    const tipsAt = (share: number) => {
+      const b = armed({ attribute: { stat: "outOfCoverDamage", value: 14 } });
+      b.assumptions.outOfCoverShare = share;
+      return schematicTips(b, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf).dps.filter((t) => t.slot === "weapon").map((t) => t.name);
+    };
+    expect(tipsAt(0)).toContain("Snipe Hunt");
+    expect(tipsAt(100)).not.toContain("Snipe Hunt");
+    // an add never costs the line: Exposure is a tip once DTOC counts
+    expect(tipsAt(100)).toContain("Exposure");
+    expect(tipsAt(0)).not.toContain("Exposure");
+  });
+
   it("no third attribute: Tilt applies nothing, Spitfire still adds", () => {
     const tilt = options(bare, "Tilt");
     expect(tilt.length).toBe(1);
@@ -307,8 +333,9 @@ describe("Schematics on a Prototype weapon", () => {
   it("removeWeaponSchematic restores the attribute, also a dropped one; without before it only drops the added lines", () => {
     const birder = options(proto.weapon, "Birder").find((o) => o.attribute?.stat === "criticalHitChance")!;
     expect(removeWeaponSchematic(birder)).toEqual(proto.weapon);
-    // Castigation replaces into damage to target out of cover, which has no stat key: the line goes
-    const dropped = options(proto.weapon, "Castigation").find((o) => !o.attribute)!;
+    // a replace into a stat without a key (Swap Speed): the line goes
+    const keyless = { name: "Made up", fits: "weapon" as const, expertise: 0, effects: [{ kind: "replace" as const, stat: null, label: "Swap Speed", value: 5 }] };
+    const dropped = weaponSchematicOptions(proto.weapon, keyless, weaponProtoRangeOf).find((o) => !o.attribute)!;
     expect("attribute" in dropped).toBe(false);
     expect(removeWeaponSchematic(dropped)).toEqual(proto.weapon);
     expect(removeWeaponSchematic({ ...bare, schematic: { name: "Tilt", added: [], before: [] } })).toEqual(bare);

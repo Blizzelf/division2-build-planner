@@ -37,9 +37,10 @@ const RENAME: Record<string, StatKey> = {
   "damage-to-armor": "armorDamage",
   "increased-threat": "threat",
   "armor-regeneration": "armorRegen",
+  dtoc: "outOfCoverDamage",
 };
 
-// "12%" or "40". A stat the model lacks (DTOC, swap speed...) returns null.
+// "12%" or "40". A stat the model lacks (swap speed...) returns null.
 export function toRoll(id: string, raw: string): Roll | null {
   const percent = raw.trim().endsWith("%");
   const value = parseFloat(raw);

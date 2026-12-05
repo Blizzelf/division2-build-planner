@@ -20,7 +20,8 @@ describe("CSV parsing", () => {
     expect(toRoll("magazine-size", "30%")).toEqual({ stat: "magazineSizePercent", value: 30 });
     expect(toRoll("damage-to-armor", "12%")).toEqual({ stat: "armorDamage", value: 12 });
     expect(toRoll("critical-hit-chance", "-10%")).toEqual({ stat: "criticalHitChance", value: -10 });
-    expect(toRoll("dtoc", "12%")).toBeNull();
+    expect(toRoll("dtoc", "12%")).toEqual({ stat: "outOfCoverDamage", value: 12 });
+    expect(toRoll("swap-speed", "15%")).toBeNull();
   });
 });
 
@@ -62,12 +63,21 @@ describe("div2hub weapon catalog", () => {
 });
 
 describe("div2hub weapon 3rd attribute", () => {
-  it("11 selectable attributes at max value; DTOC and swap speed are not in the model", () => {
-    expect(catalogWeaponAttributes).toHaveLength(11);
+  it("12 selectable attributes at max value; DTOC 10 is one of them, swap speed is not in the model", () => {
+    expect(catalogWeaponAttributes).toHaveLength(12);
+    expect(catalogWeaponAttributes).toContainEqual({ stat: "outOfCoverDamage", value: 10 });
     expect(catalogWeaponAttributes).toContainEqual({ stat: "criticalHitDamage", value: 10 });
     expect(catalogWeaponAttributes).toContainEqual({ stat: "rateOfFire", value: 5 });
     // the game value wins over div2hub's 10 (Library, and a ProtoLab preview: PLAN.md 3.3)
     expect(catalogWeaponAttributes).toContainEqual({ stat: "healthDamage", value: 9.5 });
+  });
+
+  it("an LMG carries its second core, DTOC 12; Fox's Prayer its fixed DTOC 8", () => {
+    const m60 = catalogWeapons.find((x) => x.weapon.name === "Classic M60")!.weapon;
+    expect(m60.coreAttrs).toContainEqual({ stat: "outOfCoverDamage", value: 12 });
+    const lmgs = catalogWeapons.filter((x) => x.weapon.type === "LMG");
+    expect(lmgs.every((x) => x.weapon.coreAttrs.some((a) => a.stat === "outOfCoverDamage"))).toBe(true);
+    expect(catalogGear.find((g) => g.name === "Fox's Prayer")!.attributes).toEqual([{ stat: "outOfCoverDamage", value: 8, fixed: true }]);
   });
 
   it("a named weapon carries its fixed attribute; empty where it is selectable", () => {

@@ -74,6 +74,12 @@ describe("link code", () => {
     expect(decodeBuild(encodeBuild(b))).toEqual(b);
   });
 
+  it("the out-of-cover share round-trips; the sample build has no such field", () => {
+    expect("outOfCoverShare" in build.assumptions).toBe(false);
+    const b = { ...build, assumptions: { ...build.assumptions, outOfCoverShare: 80 } };
+    expect(decodeBuild(encodeBuild(b))).toEqual(b);
+  });
+
   it("the code uses only characters that need no escaping in a URL", () => {
     expect(encodeBuild(build)).toMatch(/^[A-Za-z0-9_-]+$/);
   });

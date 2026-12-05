@@ -1,3 +1,4 @@
+import { aggregate } from "../../engine/stats";
 import { survival } from "../../engine/survival";
 import { talentUptimes } from "../../engine/talents";
 import { game, useApp } from "../state";
@@ -32,6 +33,14 @@ export function AssumptionsEditor() {
       </div>
       {!mode.augments && <p className="hint">{t("assume.augmentsOff", { mode: modeName(mode) })}</p>}
       <p className="hint">{t("assume.eliteHint")}</p>
+      {(aggregate(build, game).totals.outOfCoverDamage ?? 0) > 0 && (
+        <>
+          <div className="cols">
+            <Field label={t("assume.outOfCover")} value={a.outOfCoverShare ?? game.outOfCoverShare ?? 0} onChange={(v) => edit((b) => void (b.assumptions.outOfCoverShare = pct(v)))} />
+          </div>
+          <p className="hint">{t("assume.outOfCoverHint")}</p>
+        </>
+      )}
       {survival(build, game).shield && (
         <>
           <div className="cols">

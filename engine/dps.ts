@@ -122,14 +122,17 @@ function core(build: Build, game: GameData, skip?: string) {
   }
 
   const health = a.healthShare / 100;
+  const outOfCover = (a.outOfCoverShare ?? game.outOfCoverShare ?? 0) / 100;
   const pool = (s.totals.weaponDamage ?? 0) + (s.totals[TYPE_DAMAGE[w.type]] ?? 0) + wd;
-  // Community model (PLAN 2.4.3, needs verification): CHD and HSD add up; set amplification, target type and Echo are separate multipliers
+  // Community model (PLAN 2.4.3): CHD and HSD add up; set amplification, target type and Echo are separate multipliers.
+  // Read on the shooting range (PLAN 3.3): Health Damage and damage to target out of cover each multiply on their own.
   const bullet = (extraWd: number, extraTwd: number) =>
     w.baseDamage *
     (1 + (pool + extraWd) / 100) *
     (1 + (twd + extraTwd) / 100) *
     (1 + chc * t("criticalHitDamage") + (a.headshotRate / 100) * t("headshotDamage")) *
     (1 + health * t("healthDamage") + (1 - health) * t("armorDamage")) *
+    (1 + outOfCover * t("outOfCoverDamage")) *
     (1 + augment("echo")) *
     amplified;
   const bulletDamage = halves ? (bullet(halves.top.weaponDamage, 0) + bullet(0, halves.bottom.totalWeaponDamage)) / 2 : bullet(0, 0);

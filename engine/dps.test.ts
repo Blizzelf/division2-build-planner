@@ -79,6 +79,55 @@ describe("dps", () => {
     expect(r.bulletDamage).toBeCloseTo(expected, 3);
   });
 
+  describe("damage to target out of cover", () => {
+    const withDtoc = (share?: number, g = game) =>
+      dps(
+        vary((b) => {
+          noAugments(b);
+          perfectAim(b);
+          b.weapon.attribute = { stat: "outOfCoverDamage", value: 14 };
+          if (share !== undefined) b.assumptions.outOfCoverShare = share;
+        }),
+        g,
+      );
+    const plain = dps(clean, game);
+
+    it("DTOC 14 multiplies bullet damage by 1.07 at share 50, by 1 at share 0, by 1.14 at share 100", () => {
+      expect(withDtoc(50).bulletDamage / plain.bulletDamage).toBeCloseTo(1.07, 6);
+      expect(withDtoc(0).bulletDamage / plain.bulletDamage).toBeCloseTo(1, 6);
+      expect(withDtoc(100).bulletDamage / plain.bulletDamage).toBeCloseTo(1.14, 6);
+    });
+
+    it("without the assumption the share is the game data's 50; game data without it counts DTOC as 0", () => {
+      expect(game.outOfCoverShare).toBe(50);
+      expect(withDtoc().bulletDamage / plain.bulletDamage).toBeCloseTo(1.07, 6);
+      const { outOfCoverShare, ...old } = game;
+      expect(withDtoc(undefined, old).bulletDamage / plain.bulletDamage).toBeCloseTo(1, 6);
+    });
+
+    // Shooting range (PLAN.md 3.3): 369,301 on armor = card 140,850 × 2.30 (200 stacks) × 1.14, and health / armor exactly 1.28
+    it("it is a multiplier of its own, next to the Striker stacks and Health Damage", () => {
+      const s = aggregate(clean, game);
+      const r = withDtoc(100);
+      expect(r.bulletDamage).toBeCloseTo(s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.527) * 1.14, 3);
+      const onHealth = dps(
+        vary((b) => {
+          noAugments(b);
+          b.assumptions = { accuracy: 100, headshotRate: 0, healthShare: 100, outOfCoverShare: 100 };
+          b.weapon.attribute = { stat: "outOfCoverDamage", value: 14 };
+        }),
+        game,
+      );
+      expect(onHealth.bulletDamage / plain.bulletDamage).toBeCloseTo(1.21 * 1.14, 6);
+    });
+
+    it("a build without DTOC gives the same DPS whatever the share", () => {
+      const at = (share: number) => dpsTotal({ ...sample, assumptions: { ...sample.assumptions, outOfCoverShare: share } }, catalogGame);
+      expect(at(0)).toBe(dpsTotal(sample, catalogGame));
+      expect(at(100)).toBe(dpsTotal(sample, catalogGame));
+    });
+  });
+
   it("halving accuracy roughly halves DPS", () => {
     const half = vary((b) => {
       noAugments(b);

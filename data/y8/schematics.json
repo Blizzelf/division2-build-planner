@@ -4,7 +4,7 @@
     "Applying one costs 3 Prototype Cores (ProtoLab, Striker's Mask, 5 December 2026).",
     "Verified in game: a replace gives the number on the card as it is (Payout on a Striker piece previewed Critical Hit Damage 9.0).",
     "Read in game (ProtoLab preview, 5 December 2026): 'set' puts an attribute pct% of the way along its Prototype range, from the High-End maximum to the Prototype maximum (div2hub attributes.csv range_max and proto_max). Two previews: Rocksteady's 70% on a 10 to 15 attribute gave 13.5 (shown as 14), and on Health Damage 12.0 (9.5 to 14.5) it gave 13.0.",
-    "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (counts 0).",
+    "Slot limits of the slot-only gear set Schematics come from DivGaming; the game card shows no slot line. stat null: the engine has no key for it (Swap Speed, Augment Efficiency; counts 0).",
     "Weapon Schematics: fits weapon, weaponType missing means any weapon. On a weapon a Schematic changes only the third attribute; the cores are not offered (ProtoLab, a Prototype Pyromaniac, 5 December 2026). Vampire Draw puts Armor on Kill at the number its card shows (+21); a web source reads 21,302."
   ],
   "schematics": [
@@ -42,12 +42,12 @@
     { "name": "Rifleman", "fits": "weapon", "expertise": 10, "effects": [{ "kind": "add", "stat": "criticalHitDamage", "label": "Critical Hit Damage", "value": 7.0 }] },
     { "name": "Buzzsaw", "fits": "weapon", "expertise": 10, "effects": [{ "kind": "add", "stat": null, "label": "Swap Speed", "value": 10.5 }, { "kind": "replace", "stat": "statusEffects", "label": "Status Effects", "value": 27.0 }] },
     { "name": "Knightfall", "fits": "weapon", "expertise": 10, "effects": [{ "kind": "add", "stat": "armorDamage", "label": "Damage to Armor", "value": 4.0 }, { "kind": "set", "pct": 80 }] },
-    { "name": "Exposure", "fits": "weapon", "expertise": 10, "effects": [{ "kind": "add", "stat": null, "label": "Damage to Target out of Cover", "value": 7 }] },
+    { "name": "Exposure", "fits": "weapon", "expertise": 10, "effects": [{ "kind": "add", "stat": "outOfCoverDamage", "label": "Damage to Target out of Cover", "value": 7 }] },
     { "name": "Cornucopia", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "rateOfFire", "label": "Rate of Fire", "value": 5.0 }, { "kind": "replace", "stat": "magazineSizePercent", "label": "Magazine Size", "value": 11.0 }] },
     { "name": "Braincase", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "headshotDamage", "label": "Headshot Damage", "value": 18.0 }] },
     { "name": "Elegance", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "weaponHandling", "label": "Weapon Handling", "value": 8.0 }, { "kind": "add", "stat": "magazineSizePercent", "label": "Magazine Size", "value": 11.0 }] },
     { "name": "Affliction", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "statusEffects", "label": "Status Effects", "value": 9.0 }, { "kind": "add", "stat": "skillEfficiency", "label": "Skill Efficiency", "value": 9.0 }] },
-    { "name": "Castigation", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "armorDamage", "label": "Damage to Armor", "value": 5.0 }, { "kind": "replace", "stat": null, "label": "Damage to Target out of Cover", "value": 12 }, { "kind": "set", "pct": 100 }] },
+    { "name": "Castigation", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "armorDamage", "label": "Damage to Armor", "value": 5.0 }, { "kind": "replace", "stat": "outOfCoverDamage", "label": "Damage to Target out of Cover", "value": 12 }, { "kind": "set", "pct": 100 }] },
     { "name": "Defiance", "fits": "weapon", "expertise": 30, "effects": [{ "kind": "add", "stat": "protectionFromElites", "label": "Protection from Elites", "value": 8.0 }, { "kind": "replace", "stat": "hazardProtection", "label": "Hazard Protection", "value": 36.0 }, { "kind": "set", "pct": 100 }] },
     { "name": "Bountiful Assault", "fits": "weapon", "weaponType": "AR", "expertise": 10, "effects": [{ "kind": "add", "stat": "assaultRifleDamage", "label": "Assault Rifle Damage", "value": 10.5 }, { "kind": "replace", "stat": "magazineSizePercent", "label": "Magazine Size", "value": 14.0 }] },
     { "name": "Swift Assault", "fits": "weapon", "weaponType": "AR", "expertise": 30, "effects": [{ "kind": "add", "stat": null, "label": "Swap Speed", "value": 14.0 }, { "kind": "add", "stat": "skillHaste", "label": "Skill Haste", "value": 9.0 }] },
