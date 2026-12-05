@@ -70,7 +70,7 @@ Short answer: good for comparing two builds **against each other**, not for abso
 - Augment percentages, accuracy and headshot rate are **assumptions** you can change in the app.
 - DPS is for sustained fire once stacks have settled. The ramp-up at the start of a fight is not counted.
 - The damage formula is the community model (crit and headshot damage are additive).
-- The recalibration rules (Prototype and Exotic pieces cannot be recalibrated, one slot per piece) come from Ubisoft's help page and patch notes and are not verified in game. Prototype Schematics are not modeled.
+- The recalibration rules (Prototype and Exotic pieces cannot be recalibrated, one slot per piece) come from Ubisoft's help page and patch notes and are not verified in game. Prototype Schematics are modeled: the attribute ones with the values read in game, the talent ones as a talent swap.
 - Game values are from December 2026 (Year 8) and change with patches.
 
 What is verified, what is estimated and what the model leaves out is listed in section 3 of [PLAN.md](PLAN.md).

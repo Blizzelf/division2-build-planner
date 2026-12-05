@@ -78,10 +78,10 @@ function applications(lines: Roll[], s: Schematic, rangeOf: RangeOf) {
 }
 
 // Gear: the Schematic changes the piece's attributes only (not cores, the mod or fixed ones)
-// A talent Schematic changes the talent only: one way to apply it
+// A talent Schematic changes the talent only: one way to apply it, and no `before`, so lines edited while it is on stay when it comes off
 export const schematicOptions = (g: Gear, s: Schematic, rangeOf: RangeOf): Gear[] =>
   swap(s)
-    ? [{ ...g, talent: swap(s).talent, schematic: { name: s.name, added: [], before: structuredClone(g.attributes), talentBefore: g.talent! } }]
+    ? [{ ...g, talent: swap(s).talent, schematic: { name: s.name, added: [], talentBefore: g.talent! } }]
     : applications(g.attributes, s, rangeOf).map((o) => ({ ...g, attributes: o.lines, schematic: { name: s.name, added: o.added, before: structuredClone(g.attributes) } }));
 
 // Weapon: only the third attribute is offered, the cores are not (ProtoLab, read in game).
@@ -89,7 +89,7 @@ export const schematicOptions = (g: Gear, s: Schematic, rangeOf: RangeOf): Gear[
 export function weaponSchematicOptions(w: Weapon, s: Schematic, rangeOf: RangeOf): Weapon[] {
   const { attribute, ...rest } = w;
   const before = attribute ? [attribute] : [];
-  if (swap(s)) return [{ ...w, talent: swap(s).talent, schematic: { name: s.name, added: [], before: structuredClone(before), talentBefore: w.talent! } }];
+  if (swap(s)) return [{ ...w, talent: swap(s).talent, schematic: { name: s.name, added: [], talentBefore: w.talent! } }];
   return applications(before, s, rangeOf)
     .filter((o) => !o.lines[0] || o.lines[0].stat !== CLASS_CORE[w.type] || o.lines[0].stat === attribute?.stat)
     .map((o) => ({ ...rest, ...(o.lines[0] && { attribute: o.lines[0] }), schematic: { name: s.name, added: o.added, before: structuredClone(before) } }));

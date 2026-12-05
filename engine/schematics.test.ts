@@ -454,7 +454,7 @@ describe("talent Schematics", () => {
   it("the swap sets the talent and leaves the attributes; removeSchematic gives the piece back", () => {
     const [o, ...more] = schematicOptions(chest, of("Obliterate"), protoRangeOf);
     expect(more).toEqual([]);
-    expect(o).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], before: chest.attributes, talentBefore: "Glass Cannon" } });
+    expect(o).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Glass Cannon" } });
     expect(removeSchematic(o)).toEqual(chest);
     expect(pickSchematic(withChest(chest), catalogGame, 1, of("Obliterate"), protoRangeOf)).toEqual(o);
   });
@@ -473,7 +473,7 @@ describe("talent Schematics", () => {
     const [o, ...more] = weaponSchematicOptions(m4, of("Measured", "AR"), weaponProtoRangeOf);
     expect(more).toEqual([]);
     expect(o.talent).toBe("Measured");
-    expect(o.schematic).toEqual({ name: "Measured", added: [], before: [], talentBefore: "Fast Hands" });
+    expect(o.schematic).toEqual({ name: "Measured", added: [], talentBefore: "Fast Hands" });
     expect(removeWeaponSchematic(o)).toEqual(m4);
     // Stabilize is an any-weapon Schematic in the game, though div2hub rolls it on three classes only
     expect(weaponSchematicFits(rifle, of("Stabilize"))).toBe(true);
@@ -513,11 +513,26 @@ describe("talent Schematics", () => {
     b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
     expect(b.gear[1].attributes).not.toEqual(chest.attributes);
     b.gear[1] = pickSchematic(b, catalogGame, 1, of("Obliterate"), protoRangeOf);
-    expect(b.gear[1]).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], before: chest.attributes, talentBefore: "Glass Cannon" } });
+    expect(b.gear[1]).toEqual({ ...chest, talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Glass Cannon" } });
     b.gear[1] = pickSchematic(b, catalogGame, 1, blackjack, protoRangeOf);
     expect(b.gear[1].talent).toBe("Glass Cannon");
     expect(b.gear[1].schematic?.talentBefore).toBeUndefined();
     expect(removeSchematic(b.gear[1])).toEqual(chest);
+  });
+
+  it("review: attributes changed while a talent Schematic is on stay when it comes off (it changed the talent only)", () => {
+    const b = withChest(chest);
+    b.gear[1] = pickSchematic(b, catalogGame, 1, of("Obliterate"), protoRangeOf);
+    b.gear[1] = { ...b.gear[1], attributes: [...b.gear[1].attributes, { stat: "headshotDamage", value: 10 }] };
+    const off = removeSchematic(b.gear[1]);
+    expect(off.talent).toBe("Glass Cannon");
+    expect(off.attributes).toEqual([...chest.attributes, { stat: "headshotDamage", value: 10 }]);
+    // picking an attribute Schematic afterwards starts from those lines too
+    expect(pickSchematic(b, catalogGame, 1, catalogSchematics.find((s) => s.name === "Optimizer")!, protoRangeOf).attributes).toContainEqual({ stat: "headshotDamage", value: 10 });
+    // weapon: a third attribute picked after the swap is kept
+    const m4 = gun("Police M4", { talent: "Fast Hands" });
+    const swapped = { ...weaponSchematicOptions(m4, of("Measured", "AR"), weaponProtoRangeOf)[0], attribute: { stat: "criticalHitDamage" as const, value: 10 } };
+    expect(removeWeaponSchematic(swapped)).toEqual({ ...m4, attribute: { stat: "criticalHitDamage", value: 10 } });
   });
 
   it("the sample build: no talent Schematic fits any of its items, so its tips are the same with the talent list", () => {

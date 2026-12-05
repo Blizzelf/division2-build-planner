@@ -104,7 +104,7 @@ const GearItem = z.object({
   expertise: z.number().optional(),
   // Prototype Schematic on the piece. attributes already hold its replaced and set values (as the game card shows them);
   // added: its Schematic Attribute lines; before: the attributes before it, so removing it restores them (missing when typed in from the game)
-  // talentBefore: a talent Schematic is on the piece; talent holds the new talent and this the one it replaced
+  // talentBefore: a talent Schematic is on the piece; talent holds the new talent and this the one it replaced (no before: it changes no attribute)
   schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional(), talentBefore: z.string().optional() }).optional(),
 });
 

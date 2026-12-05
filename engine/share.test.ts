@@ -77,8 +77,8 @@ describe("link code", () => {
   it("a piece and a weapon with a talent Schematic round-trip; the sample build has no talentBefore", () => {
     expect(JSON.stringify(buildJson)).not.toContain('"talentBefore"');
     const b = structuredClone(build);
-    b.gear[1] = { ...b.gear[1], talent: "Obliterate", schematic: { name: "Obliterate", added: [], before: [...b.gear[1].attributes], talentBefore: "Glass Cannon" } };
-    b.weapon = { ...b.weapon, prototype: true, talent: "Measured", schematic: { name: "Measured", added: [], before: [], talentBefore: "Fast Hands" } };
+    b.gear[1] = { ...b.gear[1], talent: "Obliterate", schematic: { name: "Obliterate", added: [], talentBefore: "Glass Cannon" } };
+    b.weapon = { ...b.weapon, prototype: true, talent: "Measured", schematic: { name: "Measured", added: [], talentBefore: "Fast Hands" } };
     expect(decodeBuild(encodeBuild(b))).toEqual(b);
   });
 

@@ -99,9 +99,9 @@ export function GearEditor({ slot, slotName }: { slot: Gear["slot"]; slotName: s
             // a gear set Schematic does not stay on a brand piece (or the other way round); one the lists do not know stays
             const known = catalogAllSchematics.filter((c) => schematicKey(c) === wornKey(x.schematic));
             if (known.length > 0 && !known.some((c) => schematicFits(removeSchematic(x), c))) b.gear[i] = removeSchematic(x);
-            // nor does a rolled talent stay on a gear set piece
+            // nor does a rolled talent stay on a piece without a brand (a gear set, or none): it would have no select to change it
             const y = b.gear[i];
-            if (y.gearSet && y.talent && (y.slot === "chest" || y.slot === "backpack") && catalogFreeTalents(y.slot).includes(y.talent)) delete y.talent;
+            if (!y.brand && y.talent && (y.slot === "chest" || y.slot === "backpack") && catalogFreeTalents(y.slot).includes(y.talent)) delete y.talent;
           })
         }
       >
