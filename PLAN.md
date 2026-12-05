@@ -283,6 +283,13 @@ All of them can be edited from the interface. When the real value arrives it wil
 - Crit / normal is 2.527 and 2.377: a critical body shot is × (1 + CHD). That reads CHD 152.7 with St. Elmo's (Conductor Rail +15) and 137.7 with the unmodded Pyromaniac. The Stats tab of 3 December showed 143.7; the extra 9.0 is Payout on the kneepads (the user's word), which replaced Headshot Damage 14.0: both weapon cards now show Headshot DMG 83.2% where St. Elmo's showed 97.2%.
 - Number colours on the dummy: light blue on armor, white on health, orange for a crit.
 
+**Heartbreaker set card** (one screenshot of a Prototype Heartbreaker chest in the stash, the "Unflinching Vest", 5 December 2026):
+
+- 2+ pieces: +15.0% Assault Rifle Damage and +15.0% LMG Damage. 3+ pieces: +15.0% Weapon Handling. The same as the catalog.
+- 4+ pieces, Heartstopper: "Headshots apply pulse for 5s. Weapon hits on pulsed enemies add a stack of +1.25% bonus armor and +1.1% weapon damage to pulsed enemies, up to a max of 50 stacks. 1 stacks are lost each" (the card is cut there; div2hub: "per second"). So 1.25, 1.1 and 50 are read in game. The card says "weapon damage"; div2hub says "amplified weapon damage". Which multiplier it is was not tested.
+- The chest's own talent (Max BPM in the catalog) and the backpack's (Cold) are below the visible part of the card: still web values.
+- The comparison numbers on the left agree with the planner: with this chest (armor core +226,749) in place of the Striker's Harness the game previews DMG 119.6k and Armor 1.3M; the planner gives 119,640 and 1,333,794. The piece shows "158k Armor", the chest's base armor (157,961 in the data).
+
 **Gear cards and Stats tab** (2 more gameplay videos, 3 December 2026): the cards of the 6 pieces and the weapon section of the Stats tab were read together with their Breakdowns; 1.1 and 1.2 were written from these videos, and the golden test was rebuilt.
 
 - Weapon Damage 129,118 holds without calibration; the difference from the old screen is the kneepads' WD going 21.4 → 20.9.
