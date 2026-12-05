@@ -361,6 +361,10 @@ describe("talents", () => {
     const pooled = heart();
     pooled.other.push({ source: "test", stats: [{ stat: "weaponDamage", value: 36 }] });
     expect(dps(b, game).dps).toBeCloseTo(dps(pooled, game).dps, 3);
+    // review: with no hit on a pulsed enemy there is no bonus armor, so Intimidate stays off
+    const off = heart({ chest: "Intimidate" });
+    off.assumptions.talentUptime = { Intimidate: 100, Heartstopper: 0 };
+    expect(dps(off, game).dps).toBeCloseTo(dps(plain, game).dps, 3);
   });
 
   it("Kill Confirmed on the sample build: +15 weapon damage on average", () => {

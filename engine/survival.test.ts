@@ -154,8 +154,15 @@ describe("Heartbreaker: Heartstopper's stacks are bonus armor too; Max BPM and C
     const at = (uptime: number) => survival(heart({}, (b) => void (b.assumptions.talentUptime = { Heartstopper: uptime })), game);
     expect(at(100).bonusArmor).toBeCloseTo(at(50).bonusArmor * 2, 3);
     expect(at(0).bonusArmor).toBe(0);
+    // review: stacks that give no bonus armor are no source of it either (Intimidate must not turn on)
+    expect(at(0).bonusSources).toEqual([]);
     const blind = survival(heart({ chest: "Max BPM", mask: "Cold" }, (b) => void (b.assumptions.accuracy = 0)), game);
     expect(blind.bonusArmor).toBe(0);
+    expect(blind.bonusSources).toEqual([]);
+    // review: an empty magazine fires nothing, so it builds no stacks
+    const empty = survival(heart({}, (b) => void ((b.weapon.magSize = 0), (b.weapon.mods = b.weapon.mods.filter((m) => m.stat !== "magazineSize")))), game);
+    expect(empty.bonusArmor).toBe(0);
+    expect(empty.bonusSources).toEqual([]);
     expect(blind.score).toBeCloseTo(plain.score, 3);
   });
 

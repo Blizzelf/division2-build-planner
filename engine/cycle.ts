@@ -94,8 +94,10 @@ export function hitStacks(build: Build, game: GameData, name: string, cycle = fi
   const e = cycle.talents.flatMap((x) => (x.name === name && x.e.kind === "hitStacks" ? [x.e] : []))[0];
   if (!e) return undefined;
   const mods = cycle.talents.flatMap((x) => (x.e.kind === "stackMod" && x.e.talent === name ? [x.e] : []));
+  // one talent changes the limit and one the bonus armor (a chest and a backpack); were there two for the same number, the first worn counts
   const maxStacks = mods.find((m) => m.maxStacks !== undefined)?.maxStacks ?? e.maxStacks;
   const bonusArmor = mods.find((m) => m.bonusArmor !== undefined)?.bonusArmor ?? e.bonusArmor ?? 0;
-  const average = simulateStacks({ rps: cycle.meanRps, magazine: cycle.magazine, reloadSec: cycle.s.weapon.reloadSec, accuracy: cycle.acc, maxStacks, decay: [{ upTo: maxStacks, perSec: e.decayPerSec }] });
+  // an empty magazine fires nothing; the simulation would count it as one shot
+  const average = cycle.magazine <= 0 ? 0 : simulateStacks({ rps: cycle.meanRps, magazine: cycle.magazine, reloadSec: cycle.s.weapon.reloadSec, accuracy: cycle.acc, maxStacks, decay: [{ upTo: maxStacks, perSec: e.decayPerSec }] });
   return { perStack: e.perStack, maxStacks, bonusArmor, average, uptime: cycle.up(name, e.uptime) };
 }
