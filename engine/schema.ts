@@ -131,6 +131,10 @@ const Weapon = z.object({
     )
     .optional(),
   expertise: z.number().optional(),
+  // A Prototype weapon can carry a Schematic; it changes only the third attribute (`attribute` already holds the result).
+  // added: its new lines; before: the third attribute before it (none or one), so removing it restores it
+  prototype: z.boolean().optional(),
+  schematic: z.object({ name: z.string(), added: z.array(Roll), before: z.array(Roll).optional() }).optional(),
   note: z.string().optional(),
 });
 
@@ -261,8 +265,9 @@ export const GameData = z.object({
 });
 export type GameData = z.infer<typeof GameData>;
 
-// A Prototype Schematic that fits gear (data/y8/schematics.json, read in game). stat null: the engine has no key for it.
-// add: a new line (may stack with the same stat); replace: one attribute becomes this one; set: one attribute goes to pct% of its Prototype maximum
+// A Prototype Schematic (data/y8/schematics.json, read in game). stat null: the engine has no key for it.
+// add: a new line (may stack with the same stat); replace: one attribute becomes this one; set: one attribute goes pct% of the way along its Prototype range
+// fits weapon: weaponType missing means any weapon; fits prototype: any Prototype item, gear or weapon
 const SchematicEffect = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("add"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
   z.object({ kind: z.literal("replace"), stat: StatKey.nullable(), label: z.string(), value: z.number() }),
@@ -270,8 +275,9 @@ const SchematicEffect = z.discriminatedUnion("kind", [
 ]);
 export const Schematic = z.object({
   name: z.string(),
-  fits: z.enum(["gearSet", "brandSet", "prototype"]),
+  fits: z.enum(["gearSet", "brandSet", "weapon", "prototype"]),
   slot: Slot.optional(),
+  weaponType: WeaponType.optional(),
   expertise: z.number().int(),
   effects: z.array(SchematicEffect).min(1),
 });

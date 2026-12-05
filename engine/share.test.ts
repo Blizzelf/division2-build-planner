@@ -64,6 +64,15 @@ describe("link code", () => {
     expect(decodeBuild(encodeBuild(b))).toEqual(b);
   });
 
+  it("a Prototype weapon with a Schematic round-trips; the sample build has neither field", () => {
+    expect(JSON.stringify(buildJson.weapon)).not.toMatch(/"prototype"|"schematic"/);
+    const b = structuredClone(build);
+    b.weapon.prototype = true;
+    b.weapon.attribute = { stat: "criticalHitChance", value: 7 };
+    b.weapon.schematic = { name: "Birder", added: [], before: [{ stat: "stability", value: 13 }] };
+    expect(decodeBuild(encodeBuild(b))).toEqual(b);
+  });
+
   it("the code uses only characters that need no escaping in a URL", () => {
     expect(encodeBuild(build)).toMatch(/^[A-Za-z0-9_-]+$/);
   });

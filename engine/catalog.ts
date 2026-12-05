@@ -86,6 +86,13 @@ export const readWeaponAttributes = (csv: string) =>
     return roll ? [roll] : [];
   });
 
+// The weapon's third attribute on a Prototype weapon rolls from the High-End maximum to the Prototype maximum
+export const readWeaponProtoRanges = (csv: string) =>
+  parseCsv(csv).flatMap((r): [StatKey, { min: number; max: number }][] => {
+    const [min, max] = [r.range_max, r.proto_max].map((v) => r.compatibility.split("|").includes("weapon-minor") && toRoll(r.stat_id, v));
+    return min && max ? [[min.stat, { min: min.value, max: max.value }]] : [];
+  });
+
 // csv: attributes, weapon_mods and the file names in TYPES → file text
 export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
   const attrs = new Map(parseCsv(csv.attributes).map((r) => [r.id, r]));
@@ -121,7 +128,8 @@ export function readWeapons(csv: Record<string, string>): CatalogWeapon[] {
           magSize: Number(r.base_mag_size),
           reloadSec: Number(r.base_reload_time),
           coreAttrs,
-          ...(attribute && { attribute }),
+          // a named or exotic weapon's own third attribute is fixed: a Schematic does not change it (Ubisoft notes, not verified in game)
+          ...(attribute && { attribute: { ...attribute, fixed: true } }),
           mods: fixedMods,
           modSlots,
           ...(talent && { talent }),

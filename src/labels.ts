@@ -97,8 +97,8 @@ const amount = (r: Roll, fmt: Fmt) => `${fmt(Math.abs(r.value), FLAT.has(r.stat)
 export const effect = (r: Roll, fmt: Fmt) => `${LABEL[r.stat]} ${r.value < 0 ? "−" : "+"}${amount(r, fmt)}`;
 // "CHD 12" (full name if there is no short one)
 export const brief = (r: Roll, fmt: Fmt) => `${SHORT[r.stat] ?? LABEL[r.stat]} ${fmt(r.value, FLAT.has(r.stat) || Number.isInteger(r.value) ? 0 : 1)}`;
-// What the piece's Schematic did: "HSD 14 → HSD 15, + CHD 2.6". A line replaced by a stat with no key is gone: "HSD 14 → –"
-export const schematicChange = (g: Gear, fmt: Fmt) => {
+// What the Schematic did to the item's lines: "HSD 14 → HSD 15, + CHD 2.6". A line replaced by a stat with no key is gone: "HSD 14 → –"
+export const schematicChange = (g: Pick<Gear, "attributes" | "schematic">, fmt: Fmt) => {
   const before = g.schematic?.before ?? [];
   const same = (a: Roll, b?: Roll) => a.stat === b?.stat && a.value === b.value;
   const swaps =
@@ -107,3 +107,5 @@ export const schematicChange = (g: Gear, fmt: Fmt) => {
       : before.flatMap((a) => (g.attributes.some((b) => same(a, b)) ? [] : [`${brief(a, fmt)} → –`]));
   return [...swaps, ...(g.schematic?.added ?? []).map((a) => `+ ${brief(a, fmt)}`)].join(", ");
 };
+// The weapon's one changeable line is its third attribute
+export const weaponSchematicChange = (w: Build["weapon"], fmt: Fmt) => schematicChange({ attributes: w.attribute ? [w.attribute] : [], schematic: w.schematic }, fmt);

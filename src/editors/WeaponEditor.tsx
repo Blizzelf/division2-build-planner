@@ -1,7 +1,8 @@
-import { catalogWeaponAttributes, catalogWeaponMods, catalogWeapons } from "../../engine/div2hub";
+import { catalogSchematics, catalogWeaponAttributes, catalogWeaponMods, catalogWeapons, weaponProtoRangeOf } from "../../engine/div2hub";
 import { WeaponType } from "../../engine/schema";
-import { LABEL, RARITY, WEAPON_SLOT, effect } from "../labels";
-import { useApp } from "../state";
+import { pickWeaponSchematic, removeWeaponSchematic, weaponSchematicFits } from "../../engine/schematics";
+import { LABEL, RARITY, WEAPON_SLOT, effect, weaponSchematicChange } from "../labels";
+import { game, useApp } from "../state";
 import { Field, Num, RollRow, Talent, talentTag } from "../ui";
 
 export function WeaponEditor() {
@@ -125,6 +126,46 @@ export function WeaponEditor() {
           </div>
         </div>
       </div>
+      <div className="row augment">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={!!w.prototype}
+            onChange={(e) =>
+              edit((b) => {
+                // unticking takes the Schematic off: only a Prototype weapon carries one
+                if (e.target.checked) b.weapon.prototype = true;
+                else {
+                  b.weapon = removeWeaponSchematic(b.weapon);
+                  delete b.weapon.prototype;
+                }
+              })
+            }
+          />
+          {t("weapon.proto")}
+        </label>
+        {w.prototype && (
+          <select
+            aria-label={t("weapon.schAria")}
+            value={w.schematic?.name ?? ""}
+            onChange={(e) =>
+              edit((b) => {
+                const s = catalogSchematics.find((x) => x.name === e.target.value);
+                b.weapon = s ? pickWeaponSchematic(b, game, s, weaponProtoRangeOf) : removeWeaponSchematic(b.weapon);
+              })
+            }
+          >
+            <option value="">{t("gear.noSch")}</option>
+            {catalogSchematics.map((s) => weaponSchematicFits(w, s) && <option key={s.name} value={s.name}>{t("gear.schOption", { name: s.name, n: s.expertise })}</option>)}
+          </select>
+        )}
+      </div>
+      {w.prototype && <p className="hint">{t("weapon.protoHint")}</p>}
+      {w.schematic && (
+        <p className="hint" lang="en">
+          {w.schematic.name}: {weaponSchematicChange(w, fmt)}
+        </p>
+      )}
     </section>
   );
 }

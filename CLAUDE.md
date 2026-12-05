@@ -16,7 +16,7 @@ An installable (PWA) desktop web app that adds up stats from gear, weapon, mods 
 ## Layout
 
 - `engine/` — pure TypeScript, independent of the UI. `schema.ts` (Zod schemas and types), `stats.ts` (stat totals, cap warnings, diff), `dps.ts` (stack simulation, DPS), `recal.ts` (recalibration tips), `schematics.ts` (Prototype Schematic tips), `share.ts` (link code, reading and merging saved builds). Tests sit next to the code.
-- `data/y8/game.json` — season data: caps, base stats, game modes, the Striker set (with stacking) and brand bonuses. Sources are in the `notes` field at the top of the file. `data/y8/schematics.json` holds the gear Schematics read in game.
+- `data/y8/game.json` — season data: caps, base stats, game modes, the Striker set (with stacking) and brand bonuses. Sources are in the `notes` field at the top of the file. `data/y8/schematics.json` holds the gear and weapon Schematics read in game.
 - `data/div2hub/` — unmodified copy of the div2hub/game-data CSV files (CC BY 4.0, not MIT). Never edited by hand; updated with `npm run data:sync`. `engine/catalog.ts` translates them, `engine/div2hub.ts` loads them.
 - `builds/blizzelf-striker.json` — the saved sample build; also the golden test data.
 - `src/` — React UI. It does no math; it only calls `engine/`. `state.tsx` (all state in one context: build, reference, saved builds, language, current screen), `App.tsx` (shell), `screens/` (Build, Compare, Saved, Library, Settings), `editors/` (weapon, gear, specialization, sources, assumptions), `StatPanel.tsx` (right panel), `i18n.ts` (English/Turkish dictionary), `labels.ts` (stat names), `tokens.css` (colour and type variables), `app.css`.

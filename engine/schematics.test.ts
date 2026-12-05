@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
-import { catalogGame, catalogSchematics, protoRangeOf } from "./div2hub";
+import { catalogGame, catalogSchematics, catalogWeapons, protoRangeOf, weaponProtoRangeOf } from "./div2hub";
+import { dpsTotal } from "./dps";
 import { Build } from "./schema";
-import { pickSchematic, removeSchematic, schematicFits, schematicOptions, schematicTips } from "./schematics";
+import { pickSchematic, pickWeaponSchematic, removeSchematic, removeWeaponSchematic, schematicFits, schematicOptions, schematicTips, weaponSchematicFits, weaponSchematicOptions } from "./schematics";
 import { aggregate } from "./stats";
 import { survival } from "./survival";
 
@@ -11,9 +12,36 @@ const named = (n: string) => catalogSchematics.find((s) => s.name === n)!;
 const piece = (slot: string, b = sample) => b.gear.find((g) => g.slot === slot)!;
 
 describe("Schematic data", () => {
-  it("27 Schematics that fit gear: 16 gear set, 9 brand set, 2 any Prototype item", () => {
+  it("57 Schematics: 30 weapon (16 any weapon, 2 per class × 7), 16 gear set, 9 brand set, 2 any Prototype item", () => {
     const count = (f: string) => catalogSchematics.filter((s) => s.fits === f).length;
-    expect([catalogSchematics.length, count("gearSet"), count("brandSet"), count("prototype")]).toEqual([27, 16, 9, 2]);
+    expect([catalogSchematics.length, count("weapon"), count("gearSet"), count("brandSet"), count("prototype")]).toEqual([57, 30, 16, 9, 2]);
+    const perClass = (t?: string) => catalogSchematics.filter((s) => s.fits === "weapon" && s.weaponType === t).length;
+    expect(perClass()).toBe(16);
+    expect(["AR", "SMG", "LMG", "MMR", "Rifle", "Shotgun", "Pistol"].map(perClass)).toEqual([2, 2, 2, 2, 2, 2, 2]);
+    expect(catalogSchematics.every((s) => s.fits === "weapon" || !s.weaponType)).toBe(true);
+  });
+
+  it("weapon Schematic Expertise from the cards: Birder 0, Rifleman 10, Braincase 30; Braincase adds Headshot Damage 18 as one line", () => {
+    expect([named("Birder"), named("Rifleman"), named("Braincase")].map((s) => s.expertise)).toEqual([0, 10, 30]);
+    expect(named("Braincase").effects).toEqual([{ kind: "add", stat: "headshotDamage", label: "Headshot Damage", value: 18 }]);
+  });
+
+  it("weapon Prototype ranges (div2hub weapon-minor): CHC 9.5 to 14.5, CHD 10 to 15, Stability 12 to 18, Rate of Fire 5 to 7.5", () => {
+    expect(["criticalHitChance", "criticalHitDamage", "stability", "rateOfFire"].map((s) => weaponProtoRangeOf(s as never))).toEqual([{ min: 9.5, max: 14.5 }, { min: 10, max: 15 }, { min: 12, max: 18 }, { min: 5, max: 7.5 }]);
+    expect(weaponProtoRangeOf("weaponDamage")).toBeUndefined();
+  });
+
+  it("a weapon Schematic's added lines count in the totals", () => {
+    const b = structuredClone(sample);
+    const before = aggregate(b, catalogGame).totals.rateOfFire ?? 0;
+    b.weapon.schematic = { name: "Spitfire", added: [{ stat: "rateOfFire", value: 2.5 }] };
+    expect((aggregate(b, catalogGame).totals.rateOfFire ?? 0) - before).toBeCloseTo(2.5, 9);
+  });
+
+  it("no weapon Schematic fits a gear piece, also not a Prototype brand piece", () => {
+    const brand = { ...piece("gloves"), rarity: "prototype" as const };
+    expect(brand.brand).toBeTruthy();
+    for (const g of [brand, piece("kneepads")]) expect(catalogSchematics.filter((s) => schematicFits(g, s)).map((s) => s.fits)).not.toContain("weapon");
   });
 
   it("Expertise from the cards: Payout 0, Blackjack 10, Mechanism 30", () => {
@@ -130,7 +158,7 @@ describe("Schematic tips", () => {
   it("after Apply (the tip's piece in the build) that piece carries the Schematic and gets no more tips", () => {
     const t = tips.dps[0];
     const b = structuredClone(sample);
-    b.gear[b.gear.findIndex((g) => g.slot === t.slot)] = t.piece;
+    if (t.slot !== "weapon") b.gear[b.gear.findIndex((g) => g.slot === t.slot)] = t.piece;
     expect(schematicTips(b, catalogGame, catalogSchematics, protoRangeOf, 99).dps.some((x) => x.slot === t.slot)).toBe(false);
   });
 
@@ -192,5 +220,94 @@ describe("review fixes", () => {
     o.attributes[0].recalibrated = true;
     expect(o.schematic!.before).toEqual(piece("kneepads").attributes);
     expect(piece("kneepads").attributes[0].recalibrated).toBeUndefined();
+  });
+});
+
+describe("Schematics on a Prototype weapon", () => {
+  type W = Build["weapon"];
+  const ar = catalogWeapons.find((c) => c.weapon.name === "Police M4")!.weapon;
+  // the sample build with a Prototype assault rifle whose third attribute is Stability 13
+  const armed = (over: Partial<W> = {}): Build => ({ ...structuredClone(sample), weapon: { ...structuredClone(ar), prototype: true, attribute: { stat: "stability", value: 13 }, ...over } });
+  const proto = armed();
+  const options = (w: W, name: string) => weaponSchematicOptions(w, named(name), weaponProtoRangeOf);
+  const bare = (() => {
+    const { attribute, ...rest } = proto.weapon;
+    return rest;
+  })();
+
+  it("fits: any-weapon and AR Schematics and Apogee/Mechanism; not LMG ones, not gear ones; nothing without the Prototype flag", () => {
+    const fit = catalogSchematics.filter((s) => weaponSchematicFits(proto.weapon, s));
+    expect(fit.length).toBe(16 + 2 + 2);
+    expect(new Set(fit.map((s) => s.fits))).toEqual(new Set(["weapon", "prototype"]));
+    expect(fit.map((s) => s.name)).toEqual(expect.arrayContaining(["Bountiful Assault", "Swift Assault", "Apogee", "Mechanism"]));
+    expect(fit.some((s) => s.weaponType && s.weaponType !== "AR")).toBe(false);
+    expect(catalogSchematics.some((s) => weaponSchematicFits({ ...proto.weapon, prototype: false }, s))).toBe(false);
+    expect(catalogSchematics.some((s) => weaponSchematicFits(sample.weapon, s))).toBe(false);
+  });
+
+  it("Braincase adds Headshot Damage 18 and leaves the attribute; DPS rises", () => {
+    const [o, ...more] = options(proto.weapon, "Braincase");
+    expect(more).toEqual([]);
+    expect(o.attribute).toEqual(proto.weapon.attribute);
+    expect(o.schematic).toEqual({ name: "Braincase", added: [{ stat: "headshotDamage", value: 18 }], before: [{ stat: "stability", value: 13 }] });
+    expect(dpsTotal({ ...proto, weapon: o }, catalogGame)).toBeGreaterThan(dpsTotal(proto, catalogGame));
+  });
+
+  it("Birder turns the third attribute into Critical Hit Chance 7.0; Rocksteady's 70% puts Stability 13 at 16.2 (12 to 18), once: the second effect has no line left", () => {
+    expect(options(proto.weapon, "Birder").map((o) => o.attribute)).toContainEqual({ stat: "criticalHitChance", value: 7 });
+    expect(new Set(options(proto.weapon, "Rocksteady").map((o) => o.attribute!.value))).toEqual(new Set([13, 16.2]));
+    // the cores are never touched
+    for (const s of catalogSchematics.filter((x) => weaponSchematicFits(proto.weapon, x)))
+      for (const o of weaponSchematicOptions(proto.weapon, s, weaponProtoRangeOf)) expect(o.coreAttrs, s.name).toEqual(proto.weapon.coreAttrs);
+  });
+
+  it("a fixed third attribute (named weapon) is not replaced or set; adds still apply", () => {
+    const w = armed({ attribute: { stat: "headshotDamage", value: 10, fixed: true } }).weapon;
+    for (const name of ["Birder", "Mechanism", "Castigation"]) expect(options(w, name).every((o) => o.attribute === w.attribute || JSON.stringify(o.attribute) === JSON.stringify(w.attribute)), name).toBe(true);
+    expect(options(w, "Castigation").every((o) => o.schematic!.added.some((a) => a.stat === "armorDamage" && a.value === 5))).toBe(true);
+  });
+
+  it("no third attribute: Tilt applies nothing, Spitfire still adds", () => {
+    const tilt = options(bare, "Tilt");
+    expect(tilt.length).toBe(1);
+    expect(tilt[0].attribute).toBeUndefined();
+    expect(tilt[0].schematic).toEqual({ name: "Tilt", added: [], before: [] });
+    expect(options(bare, "Spitfire")[0].schematic!.added).toEqual([{ stat: "rateOfFire", value: 2.5 }]);
+  });
+
+  it("tips include the weapon, best first, and skip a weapon that already has a Schematic", () => {
+    const tips = schematicTips(proto, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf);
+    const onWeapon = tips.dps.filter((t) => t.slot === "weapon");
+    expect(onWeapon.length).toBeGreaterThan(0);
+    expect(tips.dps.map((t) => t.dps)).toEqual([...tips.dps.map((t) => t.dps)].sort((a, b) => b - a));
+    for (const t of onWeapon) expect(t.slot === "weapon" && t.weapon.schematic?.name).toBe(t.name);
+    const top = onWeapon[0];
+    const after = schematicTips({ ...proto, weapon: top.slot === "weapon" ? top.weapon : proto.weapon }, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf);
+    expect([...after.dps, ...after.toughness].some((t) => t.slot === "weapon")).toBe(false);
+    // the sample build's weapon is not Prototype: no weapon tips
+    const plain = schematicTips(sample, catalogGame, catalogSchematics, protoRangeOf, 99, weaponProtoRangeOf);
+    expect([...plain.dps, ...plain.toughness].some((t) => t.slot === "weapon")).toBe(false);
+  });
+
+  it("removeWeaponSchematic restores the attribute, also a dropped one; without before it only drops the added lines", () => {
+    const birder = options(proto.weapon, "Birder").find((o) => o.attribute?.stat === "criticalHitChance")!;
+    expect(removeWeaponSchematic(birder)).toEqual(proto.weapon);
+    // Castigation replaces into damage to target out of cover, which has no stat key: the line goes
+    const dropped = options(proto.weapon, "Castigation").find((o) => !o.attribute)!;
+    expect("attribute" in dropped).toBe(false);
+    expect(removeWeaponSchematic(dropped)).toEqual(proto.weapon);
+    expect(removeWeaponSchematic({ ...bare, schematic: { name: "Tilt", added: [], before: [] } })).toEqual(bare);
+    expect(removeWeaponSchematic({ ...proto.weapon, schematic: { name: "Spitfire", added: [{ stat: "rateOfFire", value: 2.5 }] } })).toEqual(proto.weapon);
+  });
+
+  it("the pick takes as many effects as it can and never lowers a value", () => {
+    const pick = (b: Build, name: string) => pickWeaponSchematic(b, catalogGame, named(name), weaponProtoRangeOf);
+    expect(pick(proto, "Birder").attribute).toEqual({ stat: "criticalHitChance", value: 7 });
+    expect(pick(armed({ attribute: { stat: "criticalHitChance", value: 9.5 } }), "Birder").attribute).toEqual({ stat: "criticalHitChance", value: 9.5 });
+    expect(pick(armed({ attribute: { stat: "stability", value: 17 } }), "Rocksteady").attribute).toEqual({ stat: "stability", value: 17 });
+    // a second pick starts from the weapon before the first one
+    const again = pick({ ...proto, weapon: pick(proto, "Birder") }, "Mechanism");
+    expect(again.attribute).toEqual({ stat: "stability", value: 18 });
+    expect(again.schematic).toMatchObject({ name: "Mechanism", before: [{ stat: "stability", value: 13 }] });
   });
 });

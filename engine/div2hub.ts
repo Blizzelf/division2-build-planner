@@ -32,7 +32,7 @@ import weapon_talents from "../data/div2hub/weapons/weapon_talents.csv?raw";
 import gameJson from "../data/y8/game.json";
 import schematicsJson from "../data/y8/schematics.json";
 import gameTalents from "../data/y8/talents.json";
-import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeapons, withCatalogSets } from "./catalog";
+import { parseCsv, readAugments, readGear, readGearAttributes, readGearMods, readGearSets, readSpecializations, readTalents, readWeaponAttributes, readWeaponMods, readWeaponProtoRanges, readWeapons, withCatalogSets } from "./catalog";
 import { GameData, SchematicFile, type StatKey } from "./schema";
 
 // The nine augments with their game text and value table
@@ -43,13 +43,15 @@ export const catalogWeaponAttributes = readWeaponAttributes(attributes);
 export const catalogSets = readGearSets(gear_sets);
 export const catalogGearMods = readGearMods(gear_mods);
 export const catalogGearAttributes = readGearAttributes(attributes);
-// Top value of a gear attribute on a Prototype piece; undefined for a stat that is no gear attribute
-// A Prototype attribute rolls between the High-End maximum and the Prototype maximum
+// A Prototype attribute rolls between the High-End maximum and the Prototype maximum; undefined for a stat that is no gear attribute
 export const protoRangeOf = (stat: StatKey) => {
   const a = catalogGearAttributes.find((x) => x.roll.stat === stat);
   return a?.protoMax === undefined ? undefined : { min: a.roll.value, max: a.protoMax };
 };
-// Gear Schematics read in game (data/y8/schematics.json)
+const weaponProtoRanges = new Map(readWeaponProtoRanges(attributes));
+// The same for a Prototype weapon's third attribute
+export const weaponProtoRangeOf = (stat: StatKey) => weaponProtoRanges.get(stat);
+// Attribute Schematics read in game (data/y8/schematics.json)
 export const catalogSchematics = SchematicFile.parse(schematicsJson).schematics;
 // Skill variant names only; div2hub has no skill numbers
 export const catalogSkills = parseCsv(skills).map((r) => ({ name: r.name, skill: r.skill }));

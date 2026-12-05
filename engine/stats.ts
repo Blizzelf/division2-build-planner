@@ -88,6 +88,7 @@ export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; 
 
   const w = build.weapon;
   add(w.name, [...w.coreAttrs, ...(w.attribute ? [w.attribute] : []), ...w.mods, ...(w.modSlots ?? []).flatMap((s) => s.mod?.stats ?? [])]);
+  if (w.schematic) add(`${w.name} (${w.schematic.name})`, w.schematic.added);
   // PLAN 2.4.3: expertise is in the additive WD pool (community model, needs verification)
   if (w.expertise) add(`${w.name} (expertise)`, [{ stat: "weaponDamage", value: w.expertise }]);
 

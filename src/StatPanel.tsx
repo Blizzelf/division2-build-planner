@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { catalogGear, catalogGearAttributes, catalogSchematics, protoRangeOf } from "../engine/div2hub";
+import { catalogGear, catalogGearAttributes, catalogSchematics, protoRangeOf, weaponProtoRangeOf } from "../engine/div2hub";
 import { augmentTips } from "../engine/augments";
 import { recalEligible, recalSuggestions } from "../engine/recal";
 import { schematicTips } from "../engine/schematics";
 import { survival } from "../engine/survival";
-import { LABEL, SLOT_KEYS, brief, schematicChange } from "./labels";
+import { LABEL, SLOT_KEYS, brief, schematicChange, weaponSchematicChange } from "./labels";
 import { game, useApp } from "./state";
 import { Delta } from "./ui";
 
@@ -32,7 +32,7 @@ export function StatPanel() {
   const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const levelUps = useMemo(() => augmentTips(build, game), [build]);
-  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoRangeOf), [build]);
+  const schematics = useMemo(() => schematicTips(build, game, catalogSchematics, protoRangeOf, 3, weaponProtoRangeOf), [build]);
   const dpsDiff = (nowDps.dps / ref.d.dps - 1) * 100;
   const slotName = (slot: string) => t(SLOT_KEYS.find(([s]) => s === slot)![1]);
 
@@ -142,9 +142,22 @@ export function StatPanel() {
             {(["dps", "toughness"] as const).flatMap((key) =>
               schematics[key].map((x) => (
                 <li key={`${key}${x.slot}${x.name}`}>
-                  <span>{t("sch.tip", { slot: slotName(x.slot), name: x.name, n: x.expertise, what: schematicChange(x.piece, fmt), kind: t(`aug.${key}`) })}</span>
+                  <span>
+                    {x.slot === "weapon"
+                      ? t("sch.tip", { slot: t("sch.weapon"), name: x.name, n: x.expertise, what: weaponSchematicChange(x.weapon, fmt), kind: t(`aug.${key}`) })
+                      : t("sch.tip", { slot: slotName(x.slot), name: x.name, n: x.expertise, what: schematicChange(x.piece, fmt), kind: t(`aug.${key}`) })}
+                  </span>
                   <span className="delta up">+{percent(x[key], 1)}</span>
-                  <button type="button" className="small" onClick={() => edit((b) => void (b.gear[b.gear.findIndex((g) => g.slot === x.slot)] = structuredClone(x.piece)))}>
+                  <button
+                    type="button"
+                    className="small"
+                    onClick={() =>
+                      edit((b) => {
+                        if (x.slot === "weapon") b.weapon = structuredClone(x.weapon);
+                        else b.gear[b.gear.findIndex((g) => g.slot === x.slot)] = structuredClone(x.piece);
+                      })
+                    }
+                  >
                     {t("recal.apply")}
                   </button>
                 </li>

@@ -70,7 +70,7 @@ describe("div2hub weapon 3rd attribute", () => {
 
   it("a named weapon carries its fixed attribute; empty where it is selectable", () => {
     const w = (name: string) => catalogWeapons.find((x) => x.weapon.name === name)!.weapon;
-    expect(w("Maxim 9").attribute).toEqual({ stat: "headshotDamage", value: 9 });
+    expect(w("Maxim 9").attribute).toEqual({ stat: "headshotDamage", value: 9, fixed: true });
     expect(w("St. Elmo's Engine").attribute).toBeUndefined();
   });
 });
