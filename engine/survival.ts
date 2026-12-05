@@ -55,7 +55,8 @@ export function survival(build: Build, game: GameData) {
   // lasts `seconds` and cannot refresh. Out of every 1/p + rate × seconds hits, rate × seconds are resisted.
   const chance = !augmentsOn ? 0 : Math.min(100, build.gear.reduce((sum, g) => sum + (g.augment?.id === "quantum" ? augmentValue(g.augment, game) : 0), 0));
   const during = (build.assumptions.hitsPerSecond ?? d?.hitsPerSecond ?? 0) * (d?.quantum?.seconds ?? 0) * (chance / 100);
-  const quantum = { chance, uptime: (during / (1 + during)) * 100 };
+  // a rate large enough to overflow means every hit is resisted, not NaN
+  const quantum = { chance, uptime: (Number.isFinite(during) ? during / (1 + during) : 1) * 100 };
   const score = (armor + bonusArmor + health) / (factor * (1 - ((d?.quantum?.resistance ?? 0) / 100) * (quantum.uptime / 100)));
 
   // Hits the build takes with a shield up: the shield breaks first (score + shield) or the player falls first (score / (1 − cover))

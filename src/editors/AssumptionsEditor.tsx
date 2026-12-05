@@ -47,7 +47,7 @@ export function AssumptionsEditor() {
           <div className="cols">
             <Field label={t("assume.hits")} value={a.hitsPerSecond ?? game.survival?.hitsPerSecond ?? 0} onChange={(v) => edit((b) => void (b.assumptions.hitsPerSecond = Math.max(0, v)))} />
           </div>
-          <p className="hint">{t("assume.hitsHint", { u: fmt(sv.quantum.uptime, 1) })}</p>
+          <p className="hint">{t("assume.hitsHint", { u: fmt(sv.quantum.uptime, 1), r: fmt(game.survival?.quantum?.resistance ?? 0, 0) })}</p>
         </>
       )}
       {sv.shield && (

@@ -165,6 +165,13 @@ describe("Quantum: a chance of 70% damage resistance for 2 s, as an average cut"
     expect(base.quantum).toEqual({ chance: 0, uptime: 0 });
   });
 
+  it("review: a rate so large that the product overflows still gives a number, the full 70% cut", () => {
+    const r = survival({ ...build, assumptions: { ...build.assumptions, hitsPerSecond: 1e308 } }, game);
+    expect(r.quantum.uptime).toBe(100);
+    expect(r.score).toBeCloseTo(base.score / 0.3, 3);
+    expect(Number.isFinite(r.scoreWithShield)).toBe(true);
+  });
+
   it("game data without the Quantum numbers or the rate counts it as 0, and nothing fails", () => {
     const { hitsPerSecond, quantum, ...rest } = game.survival!;
     for (const s of [rest, { ...rest, hitsPerSecond }, { ...rest, quantum }]) {
