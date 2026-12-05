@@ -153,10 +153,11 @@ export const Build = z.object({
   // mode: an id from GameData.modes; if missing or unknown, augments count as on
   // shieldCover: percent of incoming hits a deployed shield takes; overrides GameData.survival's default
   // eliteShare: percent of incoming hits from elites (Protection from Elites applies); overrides GameData.survival's default
+  // events: ids of the GameData.events that are running (a temporary season event); an unknown id is ignored
   // hitsPerSecond: hits the player takes each second while under fire (Quantum's chance rolls on them); overrides GameData.survival's default
   // outOfCoverShare: percent of the time the target is out of cover (Damage to target out of cover applies); overrides GameData's default
   // talentUptime: talent name → percent of the time a conditional talent is up; overrides GameData.talentEffects' default
-  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional(), shieldCover: Pct.optional(), outOfCoverShare: Pct.optional(), hitsPerSecond: z.number().min(0).optional() }),
+  assumptions: z.object({ accuracy: Pct, headshotRate: Pct, healthShare: Pct, mode: z.string().optional(), talentUptime: z.record(z.string(), Pct).optional(), eliteShare: Pct.optional(), shieldCover: Pct.optional(), outOfCoverShare: Pct.optional(), hitsPerSecond: z.number().min(0).optional(), events: z.array(z.string()).optional() }),
   // Sources outside gear/weapon: SHD watch, specialization, calibration difference
   // calibrated: difference back-computed from the stat screen. verified: values were read in game.
   other: z.array(
@@ -252,6 +253,8 @@ export const GameData = z.object({
   notes: z.array(z.string()).optional(),
   modes: z.array(z.object({ id: z.string(), name: z.string(), augments: z.boolean() })),
   caps: z.array(Roll),
+  // Temporary game-wide events (Season menu, Events Timeline): the stats one adds and the caps it raises while it runs. A build switches them on by id
+  events: z.array(z.object({ id: z.string(), name: z.string(), note: z.string().optional(), stats: z.array(Roll), caps: z.array(Roll) })).optional(),
   base: z.array(Roll),
   gearSets: z.array(BonusSet),
   brands: z.array(BonusSet),

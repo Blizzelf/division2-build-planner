@@ -2,6 +2,7 @@ import { aggregate } from "../../engine/stats";
 import { survival } from "../../engine/survival";
 import { talentUptimes } from "../../engine/talents";
 import { game, useApp } from "../state";
+import { effect } from "../labels";
 import { Field, pct } from "../ui";
 
 export function AssumptionsEditor() {
@@ -33,6 +34,24 @@ export function AssumptionsEditor() {
         </label>
       </div>
       {!mode.augments && <p className="hint">{t("assume.augmentsOff", { mode: modeName(mode) })}</p>}
+      {(game.events ?? []).map((e) => {
+        const on = a.events?.includes(e.id) ?? false;
+        // what the event gives, from the data: stats, then the caps it raises
+        const gives = [...e.stats.map((r) => effect(r, fmt)), ...e.caps.map((r) => t("assume.eventCap", { what: effect(r, fmt) }))].join(", ");
+        return (
+          <div key={e.id}>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={on}
+                onChange={(x) => edit((b) => void (b.assumptions.events = x.target.checked ? [...(b.assumptions.events ?? []), e.id] : (b.assumptions.events ?? []).filter((id) => id !== e.id)))}
+              />
+              {t("assume.event", { name: e.name })}
+            </label>
+            <p className="hint">{t("assume.eventHint", { gives })}</p>
+          </div>
+        );
+      })}
       <p className="hint">{t("assume.eliteHint")}</p>
       {(aggregate(build, game).totals.outOfCoverDamage ?? 0) > 0 && (
         <>

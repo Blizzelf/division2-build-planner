@@ -1,7 +1,7 @@
 import { fireCycle, hitStacks, simulateStacks } from "./cycle";
 import type { Build, GameData } from "./schema";
 import { survival } from "./survival";
-import { TYPE_DAMAGE } from "./stats";
+import { capOf, TYPE_DAMAGE } from "./stats";
 
 // The stack simulation lives with the magazine cycle; callers of this module keep finding it here
 export { simulateStacks };
@@ -28,7 +28,7 @@ function core(build: Build, game: GameData, skip?: string) {
 
   // A buff that needs bonus armor counts only while a talent gives it; asked only when such a buff is on
   const bonusArmor = talents.some(({ e }) => e.kind === "buff" && e.withBonusArmor) && survival(build, game).bonusSources.length > 0;
-  const chc = Math.min(t("criticalHitChance"), (game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100) / 100);
+  const chc = Math.min(t("criticalHitChance"), capOf(s, "criticalHitChance") / 100);
   // Talent buckets (community model, PLAN 2.4.3): weapon damage pool, total weapon damage, amplified
   let wd = 0;
   let twd = perStack * avgStacks;

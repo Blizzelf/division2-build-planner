@@ -35,7 +35,7 @@ type Message = { key: Key; vars?: Record<string, string | number> } | null;
 const start = ((): { build: Build; message: Message } => {
   const code = new URLSearchParams(location.hash.slice(1)).get("b");
   if (!code) return { build: baseline, message: null };
-  const b = decodeBuild(code);
+  const b = decodeBuild(code, game.events);
   return b ? { build: b, message: { key: "link.opened", vars: { name: b.name } } } : { build: baseline, message: { key: "link.invalid" } };
 })();
 
@@ -45,7 +45,7 @@ export type Selected = "weapon" | Gear["slot"] | "spec" | "skills" | "sources" |
 function useAppState() {
   const [build, setBuild] = useState(start.build);
   const [reference, setReference] = useState(baseline);
-  const [saved, setSaved] = useState(() => parseSavedBuilds(read(STORE)));
+  const [saved, setSaved] = useState(() => parseSavedBuilds(read(STORE), game.events));
   const [note, setNote] = useState<Message>(start.message);
   const [lang, setLangState] = useState<Lang>(() => pickLang(read(LANG_STORE)));
   const [screen, setScreen] = useState<Screen>("build");
@@ -97,7 +97,7 @@ function useAppState() {
   };
   // The file comes from outside: parseSavedBuilds runs it through the schema and skips broken records
   const importSaved = (text: string) => {
-    const incoming = parseSavedBuilds(text);
+    const incoming = parseSavedBuilds(text, game.events);
     if (incoming.length === 0) return setNote({ key: "saved.importInvalid" });
     const clash = new Set(incoming.map((b) => b.name).filter((n) => saved.some((s) => s.name === n))).size;
     const r = mergeBuilds(saved, incoming, clash > 0 && confirm(t("saved.confirmOverwrite", { n: clash })));

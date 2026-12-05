@@ -18,7 +18,8 @@ const vary = (fn: (b: Build) => void) => {
 };
 const piece = (b: Build, slot: string) => b.gear.find((g) => g.slot === slot)!;
 const noAugments = (b: Build) => b.gear.forEach((g) => delete g.augment);
-const perfectAim = (b: Build) => void (b.assumptions = { accuracy: 100, headshotRate: 0, healthShare: 0 });
+// the season event stays as the build has it: the sample build's Critical Hit Chance 64.7 is under its cap of 85
+const perfectAim = (b: Build) => void (b.assumptions = { accuracy: 100, headshotRate: 0, healthShare: 0, events: b.assumptions.events });
 
 describe("simulateStacks", () => {
   const decay = [
@@ -54,7 +55,7 @@ describe("dps", () => {
     expect(r.magazine).toBe(87);
     expect(r.maxStacks).toBe(200);
     expect(r.perStack).toBe(0.65);
-    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.527);
+    const bullet = s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.647 * 1.527);
     expect(r.bulletDamage).toBeCloseTo(bullet, 3);
     expect(r.dps).toBeCloseTo((bullet * 87) / (87 / (977 / 60) + 1.4), 3);
   });
@@ -62,17 +63,19 @@ describe("dps", () => {
   it("headshot rate and health damage share enter the multiplier", () => {
     const b = vary((b) => {
       noAugments(b);
-      b.assumptions = { accuracy: 100, headshotRate: 50, healthShare: 100 };
+      b.assumptions = { accuracy: 100, headshotRate: 50, healthShare: 100, events: b.assumptions.events };
     });
     const ratio = dps(b, game).bulletDamage / dps(clean, game).bulletDamage;
-    expect(ratio).toBeCloseTo(((1 + 0.6 * 1.527 + 0.5 * 0.832) * 1.21) / (1 + 0.6 * 1.527), 5);
+    expect(ratio).toBeCloseTo(((1 + 0.647 * 1.527 + 0.5 * 0.832) * 1.21) / (1 + 0.647 * 1.527), 5);
   });
 
   it("CHC below the cap is used as is", () => {
     const b = vary((b) => {
       noAugments(b);
       perfectAim(b);
+      // no watch and no season event: gear and weapon only
       b.other = [];
+      b.assumptions.events = [];
     });
     const r = dps(b, game);
     const expected = aggregate(b, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.297 * 0.827);
@@ -109,11 +112,11 @@ describe("dps", () => {
     it("it is a multiplier of its own, next to the Striker stacks and Health Damage", () => {
       const s = aggregate(clean, game);
       const r = withDtoc(100);
-      expect(r.bulletDamage).toBeCloseTo(s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.6 * 1.527) * 1.14, 3);
+      expect(r.bulletDamage).toBeCloseTo(s.weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.647 * 1.527) * 1.14, 3);
       const onHealth = dps(
         vary((b) => {
           noAugments(b);
-          b.assumptions = { accuracy: 100, headshotRate: 0, healthShare: 100, outOfCoverShare: 100 };
+          b.assumptions = { accuracy: 100, headshotRate: 0, healthShare: 100, outOfCoverShare: 100, events: b.assumptions.events };
           b.weapon.attribute = { stat: "outOfCoverDamage", value: 14 };
         }),
         game,
@@ -128,10 +131,27 @@ describe("dps", () => {
     });
   });
 
+  it("the season event: Critical Hit Chance counts up to the cap of 85; without the event the build is at 39.7 of 60 with a 70-round magazine", () => {
+    const off = vary((b) => {
+      noAugments(b);
+      perfectAim(b);
+      b.assumptions.events = [];
+    });
+    const r = dps(off, game);
+    expect(r.magazine).toBe(70);
+    expect(dps(clean, game).magazine).toBe(87);
+    expect(r.bulletDamage).toBeCloseTo(aggregate(off, game).weapon.damage * (1 + 0.0065 * r.avgStacks) * (1 + 0.397 * 1.027), 3);
+    // past the cap in force the rest is wasted: 94.7 counts as 85 with the event, 69.7 as 60 without
+    const more = (b: Build) => void b.other.push({ source: "test", stats: [{ stat: "criticalHitChance", value: 30 }] });
+    const [overOn, overOff] = [vary((b) => (noAugments(b), perfectAim(b), more(b))), vary((b) => (noAugments(b), perfectAim(b), more(b), void (b.assumptions.events = [])))];
+    expect(dps(overOn, game).bulletDamage).toBeCloseTo(aggregate(overOn, game).weapon.damage * (1 + 0.0065 * dps(overOn, game).avgStacks) * (1 + 0.85 * 1.527), 3);
+    expect(dps(overOff, game).bulletDamage).toBeCloseTo(aggregate(overOff, game).weapon.damage * (1 + 0.0065 * dps(overOff, game).avgStacks) * (1 + 0.6 * 1.027), 3);
+  });
+
   it("halving accuracy roughly halves DPS", () => {
     const half = vary((b) => {
       noAugments(b);
-      b.assumptions = { accuracy: 50, headshotRate: 0, healthShare: 0 };
+      b.assumptions = { accuracy: 50, headshotRate: 0, healthShare: 0, events: b.assumptions.events };
     });
     const ratio = dps(half, game).dps / dps(clean, game).dps;
     expect(ratio).toBeGreaterThan(0.45);
@@ -283,9 +303,9 @@ describe("talents", () => {
     expect(ratio(raid)).toBeCloseTo(1.15, 6);
   });
 
-  it("Obliterate: one stack per critical hit for 10 s, at most 20, from capped CHC", () => {
+  it("Obliterate: one stack per critical hit for 10 s, at most 20, from CHC under the cap in force", () => {
     const r = dps(plain, game);
-    const critsPerSec = (r.magazine * 1 * 0.6) / r.cycleSec; // CHC 64.7 is capped at 60
+    const critsPerSec = (r.magazine * 1 * 0.647) / r.cycleSec; // CHC 64.7, under the season event's cap of 85
     const stacks = Math.min(20, critsPerSec * 10);
     expect(ratio(withTalent("Obliterate"))).toBeCloseTo(1 + stacks / 100, 6);
   });
@@ -294,6 +314,7 @@ describe("talents", () => {
     const noCrit = (b: Build) => {
       b.gear.forEach((g) => (g.attributes = g.attributes.filter((a) => a.stat !== "criticalHitChance")));
       b.other.forEach((o) => (o.stats = o.stats.filter((x) => x.stat !== "criticalHitChance")));
+      b.assumptions.events = []; // the season event gives Critical Hit Chance too
       b.weapon.coreAttrs = b.weapon.coreAttrs.filter((a) => a.stat !== "criticalHitChance");
       b.weapon.mods = b.weapon.mods.filter((a) => a.stat !== "criticalHitChance");
       if (b.weapon.attribute?.stat === "criticalHitChance") delete b.weapon.attribute;
@@ -444,8 +465,8 @@ describe("specialization talents", () => {
     expect(run(b).dps).toBeCloseTo(run(withSpec("gunner", {})).dps, 6);
   });
 
-  it("the sample build (Firewall, assault rifle) is unchanged: 7,620,327", () => {
-    expect(Math.round(dps(sample, catalogGame).dps)).toBe(7620327);
+  it("the sample build (Firewall, assault rifle) is unchanged: 7,882,933", () => {
+    expect(Math.round(dps(sample, catalogGame).dps)).toBe(7882933);
   });
 });
 

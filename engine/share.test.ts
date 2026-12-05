@@ -35,6 +35,40 @@ describe("an old build with the base headshot row", () => {
   });
 });
 
+// The season event's bonuses used to sit in a "Calibration" row; links and saved builds made then still carry it
+describe("an old build with the Calibration row", () => {
+  const row = { source: "Calibration (the part the stat screen Breakdown does not list)", calibrated: true, stats: [{ stat: "criticalHitChance" as const, value: 25 }, { stat: "criticalHitDamage" as const, value: 50 }, { stat: "reloadSpeed" as const, value: 25 }, { stat: "magazineSizePercent" as const, value: 25 }] };
+  const { events, ...before } = build.assumptions;
+  const old: Build = { ...build, assumptions: before, other: [...build.other, row] };
+  const totals = (b: Build) => aggregate(b, catalogGame).totals;
+
+  it("comes back with the event on, the row gone and the same totals, from a link and from the saved list", () => {
+    expect(totals(old)).toEqual(totals(build));
+    const fromLink = decodeBuild(encodeBuild(old), catalogGame.events)!;
+    const [fromList] = parseSavedBuilds(JSON.stringify([old]), catalogGame.events);
+    for (const b of [fromLink, fromList]) {
+      expect(b.assumptions.events).toEqual(["redline-overdrive"]);
+      expect(b.other.map((o) => o.source)).toEqual(build.other.map((o) => o.source));
+      expect(totals(b)).toEqual(totals(build));
+    }
+    // read again, it stays as it is
+    expect(decodeBuild(encodeBuild(fromLink), catalogGame.events)).toEqual(fromLink);
+  });
+
+  it("a row with other numbers, or without the calibrated mark, is left alone; the row next to the event already on is counted once", () => {
+    const other: Build = { ...old, other: [...build.other, { ...row, stats: [...row.stats.slice(0, 3), { stat: "magazineSizePercent" as const, value: 20 }] }] };
+    expect(decodeBuild(encodeBuild(other), catalogGame.events)).toEqual(other);
+    const unmarked: Build = { ...old, other: [...build.other, { source: "mine", stats: row.stats }] };
+    expect(decodeBuild(encodeBuild(unmarked), catalogGame.events)).toEqual(unmarked);
+    const both: Build = { ...build, other: [...build.other, row] };
+    const read = decodeBuild(encodeBuild(both), catalogGame.events)!;
+    expect(read.assumptions.events).toEqual(["redline-overdrive"]);
+    expect(totals(read)).toEqual(totals(build));
+    // without the event list (an older caller) nothing is converted and nothing fails
+    expect(decodeBuild(encodeBuild(old))).toEqual(old);
+  });
+});
+
 describe("an old build with an augment value of 0", () => {
   it("drops the 0 so the level table gives the value: the old editor saved 0 when a type was picked, and no augment is 0 at any level", () => {
     const b = Build.parse(buildJson);

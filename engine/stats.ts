@@ -70,6 +70,9 @@ export function activeSets(build: Build, game: GameData) {
   );
 }
 
+// The season events the build has switched on (assumptions.events) that the game data knows
+export const activeEvents = (build: Build, game: GameData) => (game.events ?? []).filter((e) => build.assumptions.events?.includes(e.id));
+
 // extra: stats from conditional talents, already averaged over their uptime; only the DPS model passes them
 export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; value: number }[] = []) {
   const contributions: Contribution[] = [];
@@ -99,19 +102,24 @@ export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; 
   if (spec) add(`Specialization (${spec.spec.name})`, spec.effects);
 
   for (const o of build.other) add(o.source, o.stats);
+  const events = activeEvents(build, game);
+  for (const e of events) add(`${e.name} (season event)`, e.stats);
   add("Talents (average)", extra);
 
   const totals: Partial<Record<StatKey, number>> = {};
   for (const c of contributions) totals[c.stat] = (totals[c.stat] ?? 0) + c.value;
   const t = (s: StatKey) => totals[s] ?? 0;
 
-  const warnings: CapWarning[] = game.caps
+  // The caps in force: the game's, raised by what a running event adds (Redline Overdrive: Critical Hit Chance cap +25)
+  const caps = game.caps.map((c) => ({ stat: c.stat, value: c.value + sum(events.flatMap((e) => e.caps.filter((x) => x.stat === c.stat).map((x) => x.value))) }));
+  const warnings: CapWarning[] = caps
     .filter((c) => t(c.stat) > c.value)
     .map((c) => ({ stat: c.stat, total: t(c.stat), cap: c.value, wasted: t(c.stat) - c.value }));
 
   return {
     contributions,
     totals,
+    caps,
     warnings,
     weapon: {
       damage: w.baseDamage * (1 + (t("weaponDamage") + t(TYPE_DAMAGE[w.type])) / 100),
@@ -123,6 +131,9 @@ export function aggregate(build: Build, game: GameData, extra: { stat: StatKey; 
 }
 
 export type Summary = ReturnType<typeof aggregate>;
+
+// The cap in force for a stat, in percent; 100 where the game has none
+export const capOf = (s: Pick<Summary, "caps">, stat: StatKey) => s.caps.find((c) => c.stat === stat)?.value ?? 100;
 
 export function delta(before: Summary, after: Summary) {
   const stats = [...new Set([...Object.keys(before.totals), ...Object.keys(after.totals)])] as StatKey[];

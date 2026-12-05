@@ -1,3 +1,4 @@
+import { capOf } from "../engine/stats";
 import { useMemo } from "react";
 import { catalogGear, catalogGearAttributes, catalogAllSchematics, protoRangeOf, weaponProtoRangeOf } from "../engine/div2hub";
 import { augmentTips } from "../engine/augments";
@@ -29,7 +30,8 @@ export function StatPanel() {
   const rsv = useMemo(() => survival(reference, game), [reference]);
   const total = (stat: "criticalHitChance" | "criticalHitDamage" | "headshotDamage", s = now) => s.totals[stat] ?? 0;
   const chc = total("criticalHitChance");
-  const cap = game.caps.find((c) => c.stat === "criticalHitChance")?.value ?? 100;
+  // the cap in force: a running season event may raise it
+  const cap = capOf(now, "criticalHitChance");
   const tips = useMemo(() => recalSuggestions(build, game, OFFENSIVE, 3, catalogGear), [build]);
   const levelUps = useMemo(() => augmentTips(build, game), [build]);
   const schematics = useMemo(() => schematicTips(build, game, catalogAllSchematics, protoRangeOf, 3, weaponProtoRangeOf), [build]);

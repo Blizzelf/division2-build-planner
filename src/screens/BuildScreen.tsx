@@ -1,3 +1,4 @@
+import { activeEvents } from "../../engine/stats";
 import { survival } from "../../engine/survival";
 import type { ReactNode } from "react";
 import { SPEC_POINTS, specSummary } from "../../engine/stats";
@@ -70,7 +71,7 @@ export function BuildScreen() {
         <Tile id="sources" kind={t("tile.sources")} title={t("tile.sourcesCount", { n: build.other.length })}>
           <span className="tile-meta">{build.other.map((o) => o.source).join(" · ") || "–"}</span>
         </Tile>
-        <Tile id="assumptions" kind={t("tile.assumptions")} title={modeName(game.modes.find((m) => m.id === a.mode) ?? game.modes[0])}>
+        <Tile id="assumptions" kind={t("tile.assumptions")} title={[modeName(game.modes.find((m) => m.id === a.mode) ?? game.modes[0]), ...activeEvents(build, game).map((e) => e.name)].join(" · ")}>
           <span className="tile-meta">
             {t("tile.aim", { a: fmt(a.accuracy, 0), h: fmt(a.headshotRate, 0), s: fmt(a.healthShare, 0) })}
             {(now.totals.outOfCoverDamage ?? 0) > 0 && ` · ${t("tile.cover", { c: fmt(a.outOfCoverShare ?? game.outOfCoverShare ?? 0, 0) })}`}

@@ -13,6 +13,20 @@
     "shields: tier 0 health and the tier 1-6 percent bonus from the fandom Skills pages and NamuWiki, which agree; neither is shown to be current for Year 8. Verified in game for one case (user's video): the sample build's Striker Shield is tier 2 (Skill Tier 1 + one armor core; its Hive is tier 1) with 2,203,227 health = 1,327,245 x 1.66. The other shields and tiers are not verified. A shield health read in game can be entered per build and replaces the calculation."
   ],
   "outOfCoverShare": 50,
+  "events": [
+    {
+      "id": "redline-overdrive",
+      "name": "Redline Overdrive",
+      "note": "Season event of Year 8 Season 4, read in game on the Events Timeline (5 December 2026, '2d 12h left': it ends about 8 December 2026). The card: +50% Critical Hit Damage, +25% Critical Hit Chance, +25% Critical Hit Chance Cap, +25% Mag Size, +25% Reload Speed. The bonuses do not show in the Stats tab's Breakdown.",
+      "stats": [
+        { "stat": "criticalHitDamage", "value": 50 },
+        { "stat": "criticalHitChance", "value": 25 },
+        { "stat": "magazineSizePercent", "value": 25 },
+        { "stat": "reloadSpeed", "value": 25 }
+      ],
+      "caps": [{ "stat": "criticalHitChance", "value": 25 }]
+    }
+  ],
   "caps": [{ "stat": "criticalHitChance", "value": 60 }, { "stat": "protectionFromElites", "value": 80 }],
   "base": [{ "stat": "criticalHitDamage", "value": 25 }],
   "modes": [

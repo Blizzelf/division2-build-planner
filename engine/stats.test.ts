@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import buildJson from "../builds/blizzelf-striker.json";
 import { catalogGame as game } from "./div2hub";
 import { Build } from "./schema";
-import { activeSets, aggregate, delta } from "./stats";
+import { activeSets, aggregate, capOf, delta } from "./stats";
 import { survival } from "./survival";
 
 // The sample build's specialization is read from the catalog tree; the golden test must hold together with the catalog
@@ -24,7 +24,8 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
     expect(watch.stats).toHaveLength(17);
     expect(watch.stats.find((s) => s.stat === "reloadSpeed")?.value).toBe(10);
     expect(r.totals.ammoCapacity).toBe(20);
-    expect(r.totals.health).toBe(34830);
+    // 30 per SHD level, level 1173
+    expect(r.totals.health).toBe(35190);
   });
 
   it("weapon damage 129,118 (base damage from div2hub, difference in the calibration bucket, ±0.01%)", () => {
@@ -40,9 +41,19 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
     expect(r.weapon.reloadSec).toBeCloseTo(1.4, 5);
   });
 
-  // Armor 1.1M / Health 395.0k on the screen; the formulas are in PLAN.md 3.2 (Health matches to four digits)
-  it("armor 1,084,369 shows as 1.1M and health 394,953 as 395.0k", () => {
+  // The Stats tab was read at SHD 1161 (3 December 2026); the sample build has moved to today's 1173, 30 health a level
+  const at1161: Build = { ...build, other: build.other.map((o) => ({ ...o, stats: o.stats.map((s) => (s.stat === "health" ? { ...s, value: 34830 } : s)) })) };
+
+  it("today's panel (SHD 1173): Armor 1.1M, Health 395.4k", () => {
     const r = survival(build, game);
+    expect((r.armor / 1e6).toFixed(1)).toBe("1.1");
+    // twelve levels × 30 × 1.10 above the Stats tab's 394,954: 395,350, which the panel shows as 395.4k (the planner is 0.7 under it)
+    expect(Math.abs(r.health - 395350)).toBeLessThanOrEqual(1);
+  });
+
+  // Armor 1.1M / Health 395.0k on the screen; the formulas are in PLAN.md 3.2 (Health matches to four digits)
+  it("at SHD 1161: armor 1,084,369 shows as 1.1M and health 394,953 as 395.0k", () => {
+    const r = survival(at1161, game);
     expect(r.armor).toBeCloseTo(1084369, -1);
     expect((r.armor / 1e6).toFixed(1)).toBe("1.1");
     expect(r.health).toBeCloseTo(394953, -1);
@@ -53,7 +64,7 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
   it("the Stats tab's exact numbers: Armor 1,084,370, Max Health 394,954, Striker Shield tier 2 with 2,203,227 health", () => {
     // Memento's Protection from Elites mod was fitted after that screen was read (PLAN.md 1.1)
     const then = build.gear.map((g) => (g.slot === "backpack" ? { ...g, mod: undefined } : g));
-    const r = survival({ ...build, gear: then, skills: [{ name: "Striker Shield" }, { name: "Reviver Hive" }] }, game);
+    const r = survival({ ...at1161, gear: then, skills: [{ name: "Striker Shield" }, { name: "Reviver Hive" }] }, game);
     expect(Math.abs(r.armor - 1084370)).toBeLessThanOrEqual(1);
     expect(Math.abs(r.health - 394954)).toBeLessThanOrEqual(1);
     expect(r.pfe).toBe(24);
@@ -64,20 +75,18 @@ describe("golden: PLAN.md 1.2 in-game stat screen", () => {
   });
 
   it("without Entropy the health is the old screen's 335.3k", () => {
-    const b = structuredClone(build);
+    const b = structuredClone(at1161);
     b.gear.forEach((g) => g.augment?.id === "entropy" && delete g.augment);
     expect((survival(b, game).health / 1e3).toFixed(1)).toBe("335.3");
   });
 
-  it("warns about the wasted amount when CHC exceeds the cap", () => {
-    expect(r.warnings).toHaveLength(1);
-    expect(r.warnings[0]).toMatchObject({ stat: "criticalHitChance", cap: 60 });
-    expect(r.warnings[0].wasted).toBeCloseTo(4.7, 5);
+  it("no cap warning: Critical Hit Chance 64.7 is under the 85 the season event allows (the warning itself is tested with the event)", () => {
+    expect(r.warnings).toEqual([]);
   });
 });
 
-describe("stat aggregation (without the calibration bucket, computed by hand)", () => {
-  const r = aggregate({ ...build, other: [] }, game);
+describe("stat aggregation (without the watch and the season event, computed by hand)", () => {
+  const r = aggregate({ ...build, other: [], assumptions: { ...build.assumptions, events: [] } }, game);
 
   it("gear + weapon mods + set/brand bonuses", () => {
     expect(r.totals.criticalHitChance).toBeCloseTo(8.7 + 6.0 + 15, 5);
@@ -130,7 +139,7 @@ describe("brand data", () => {
   it("2 Fenris: the 1- and 2-piece bonuses apply, the 3-piece does not", () => {
     const b = structuredClone(build);
     b.gear.find((g) => g.slot === "backpack")!.brand = "fenris";
-    const r = aggregate({ ...b, other: [] }, game);
+    const r = aggregate({ ...b, other: [], assumptions: { ...b.assumptions, events: [] } }, game);
     expect(r.totals.assaultRifleDamage).toBe(12 + 15 + 15); // + the weapon's AR core + E.M.I
     expect(r.totals.magazineSizePercent).toBe(32);
     expect(r.totals.stability).toBeUndefined();
@@ -185,3 +194,62 @@ describe("schema", () => {
     expect(Build.safeParse(bad).success).toBe(false);
   });
 });
+
+describe("season event: Redline Overdrive as a switch", () => {
+  const off: Build = { ...build, assumptions: { ...build.assumptions, events: [] } };
+  const on = aggregate(build, game);
+
+  it("the sample build has it on: no Calibration row, the event is a source of its own, the totals are the stat screen's", () => {
+    expect(build.assumptions.events).toEqual(["redline-overdrive"]);
+    expect(build.other.some((o) => o.calibrated)).toBe(false);
+    const mine = on.contributions.filter((c) => c.source === "Redline Overdrive (season event)").map((c) => [c.stat, c.value] as const);
+    expect(new Map(mine)).toEqual(new Map([["criticalHitDamage", 50], ["criticalHitChance", 25], ["magazineSizePercent", 25], ["reloadSpeed", 25]]));
+    expect(on.totals.criticalHitChance).toBeCloseTo(64.7, 5);
+    expect(on.totals.criticalHitDamage).toBeCloseTo(152.7, 5);
+    expect(on.weapon.reloadSec).toBeCloseTo(1.4, 5);
+  });
+
+  it("off: Critical Hit Chance 39.7, Critical Hit Damage 102.7, no magazine percent, reload 2.24 / 1.35; nothing else moves", () => {
+    const r = aggregate(off, game);
+    expect(r.totals.criticalHitChance).toBeCloseTo(39.7, 5);
+    expect(r.totals.criticalHitDamage).toBeCloseTo(102.7, 5);
+    expect(r.totals.magazineSizePercent ?? 0).toBe(0);
+    expect((r.totals.weaponHandling ?? 0) + (r.totals.reloadSpeed ?? 0)).toBeCloseTo(35, 5);
+    expect(r.weapon.reloadSec).toBeCloseTo(2.24 / 1.35, 6);
+    const moved = new Set(["criticalHitChance", "criticalHitDamage", "magazineSizePercent", "reloadSpeed"]);
+    for (const [stat, value] of Object.entries(on.totals)) if (!moved.has(stat)) expect(r.totals[stat as keyof typeof r.totals], stat).toBe(value);
+    expect(r.weapon.damage).toBe(on.weapon.damage);
+    expect(r.weapon.rpm).toBe(on.weapon.rpm);
+  });
+
+  it("the cap in force: Critical Hit Chance 85 with the event and 60 without; Protection from Elites stays 80", () => {
+    expect(capOf(on, "criticalHitChance")).toBe(85);
+    expect(capOf(aggregate(off, game), "criticalHitChance")).toBe(60);
+    for (const b of [build, off]) expect(capOf(aggregate(b, game), "protectionFromElites")).toBe(80);
+    // 64.7 is under 85: nothing is wasted; pushed past it, the warning names the cap in force
+    expect(on.warnings).toEqual([]);
+    const more = (b: Build, value: number) => aggregate({ ...b, other: [...b.other, { source: "test", stats: [{ stat: "criticalHitChance" as const, value }] }] }, game).warnings;
+    expect(more(build, 30)).toEqual([{ stat: "criticalHitChance", total: expect.closeTo(94.7, 5), cap: 85, wasted: expect.closeTo(9.7, 5) }]);
+    expect(more(off, 30)).toEqual([{ stat: "criticalHitChance", total: expect.closeTo(69.7, 5), cap: 60, wasted: expect.closeTo(9.7, 5) }]);
+  });
+
+  it("an unknown event id, and game data without events, are the build without the event", () => {
+    const { events, ...bare } = game;
+    const cases: [Build, typeof game][] = [[{ ...build, assumptions: { ...build.assumptions, events: ["no-such-event"] } }, game], [build, bare]];
+    for (const [b, g] of cases) {
+      const r = aggregate(b, g);
+      expect(r.totals.criticalHitChance).toBeCloseTo(39.7, 5);
+      expect(capOf(r, "criticalHitChance")).toBe(60);
+      expect(r.contributions.some((c) => c.source.includes("season event"))).toBe(false);
+    }
+  });
+
+  it("the event's numbers are the card's: +50 CHD, +25 CHC, +25 CHC cap, +25% magazine, +25 Reload Speed", () => {
+    const e = game.events!.find((x) => x.id === "redline-overdrive")!;
+    expect(e.name).toBe("Redline Overdrive");
+    expect(e.caps).toEqual([{ stat: "criticalHitChance", value: 25 }]);
+    expect(e.stats).toHaveLength(4);
+    expect(e.note).toMatch(/8 December 2026/);
+  });
+});
+

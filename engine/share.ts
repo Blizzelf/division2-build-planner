@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { Build } from "./schema";
+import { Build, type GameData } from "./schema";
+
+type Events = NonNullable<GameData["events"]>;
+type Rolls = Build["other"][number]["stats"];
 
 // Build → URL-safe base64 (UTF-8). No server; the code travels in the #b= part of the address.
 // shortcut: no compression, the link is ~5 KB; add CompressionStream("deflate-raw") if that gets too long
@@ -11,7 +14,17 @@ export function encodeBuild(build: Build): string {
 
 // A weapon's base headshot damage used to be a row under Sources ("<weapon> base Headshot Damage"); now the weapon carries it.
 // An old link or saved build still has the row: it moves onto the weapon, or goes when the weapon has its own, so it is never counted twice.
-export function upgradeBuild(build: Build): Build {
+// A season event's bonuses used to sit in the build as a "Calibration" row, before their source was known. A row marked calibrated
+// whose stats are exactly an event's is that event: the row goes and the event is switched on, so it is counted once and can be switched off.
+// events: the game data's; a caller that passes none converts nothing.
+export function upgradeBuild(build: Build, events: Events = []): Build {
+  const same = (a: Rolls, b: Rolls) => a.length === b.length && b.every((x) => a.some((y) => y.stat === x.stat && y.value === x.value));
+  for (const e of events) {
+    const row = build.other.find((o) => o.calibrated && same(o.stats, e.stats));
+    if (!row) continue;
+    const on = build.assumptions.events ?? [];
+    build = { ...build, other: build.other.filter((o) => o !== row), assumptions: { ...build.assumptions, events: on.includes(e.id) ? on : [...on, e.id] } };
+  }
   // The editor used to save an augment value of 0 when a type was picked; every augment is above 0 at every level, so 0 means "not read"
   if (build.gear.some((g) => g.augment?.value === 0))
     build = { ...build, gear: build.gear.map((g) => (g.augment?.value === 0 ? { ...g, augment: { id: g.augment.id, level: g.augment.level } } : g)) };
@@ -24,12 +37,12 @@ export function upgradeBuild(build: Build): Build {
 
 // The link comes from outside: always run it through the schema, never throw.
 // shortcut: no versioning; an old link returns null if the schema changes in a way upgradeBuild does not cover
-export function decodeBuild(code: string): Build | null {
+export function decodeBuild(code: string, events?: Events): Build | null {
   try {
     const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const json = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
     const r = Build.safeParse(JSON.parse(json));
-    return r.success ? upgradeBuild(r.data) : null;
+    return r.success ? upgradeBuild(r.data, events) : null;
   } catch {
     return null;
   }
@@ -55,12 +68,12 @@ export function mergeBuilds(current: Build[], incoming: Build[], overwrite: bool
 }
 
 // localStorage content: one corrupt record must not drop the rest of the list
-export function parseSavedBuilds(raw: string | null): Build[] {
+export function parseSavedBuilds(raw: string | null, events?: Events): Build[] {
   try {
     const list = z.array(z.unknown()).parse(JSON.parse(raw ?? "[]"));
     return list.flatMap((item) => {
       const r = Build.safeParse(item);
-      return r.success ? [upgradeBuild(r.data)] : [];
+      return r.success ? [upgradeBuild(r.data, events)] : [];
     });
   } catch {
     return [];

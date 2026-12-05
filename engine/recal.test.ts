@@ -22,45 +22,56 @@ const candidates = [
   { stat: "weaponHandling" as const, value: 8 },
 ];
 
+// Critical Hit Chance pushed over the cap in force (64.7 + 30 against 85): the gloves' 6 is wasted, so trading it away is a gain
+const over = vary((b) => void b.other.push({ source: "test", stats: [{ stat: "criticalHitChance", value: 30 }] }));
+
 describe("recalibration suggestion", () => {
-  it("reference build: gloves are the only candidate, best is CHC 6 → CHD 12, about +2.4%", () => {
-    const r = recalSuggestions(base, game, candidates);
+  it("the sample build: the gloves' CHC 6 is under the cap with the season event (85) and without it (39.7 of 60), so nothing beats it: no tip", () => {
+    expect(recalSuggestions(base, game, candidates, 99)).toEqual([]);
+    expect(recalSuggestions({ ...base, assumptions: { ...base.assumptions, events: [] } }, game, candidates, 99)).toEqual([]);
+  });
+
+  it("over the cap: gloves are the only candidate, best is CHC 6 → CHD 12, about +4.1%", () => {
+    const r = recalSuggestions(over, game, candidates);
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((s) => s.slot === "gloves")).toBe(true);
     expect(r[0]).toMatchObject({ slot: "gloves", from: { stat: "criticalHitChance", value: 6 }, to: { stat: "criticalHitDamage", value: 12 } });
-    expect(r[0].gain).toBeCloseTo(2.43, 1);
-    expect(r[0].dps).toBeCloseTo(dps(base, game).dps * (1 + r[0].gain / 100), 0);
+    expect(r[0].gain).toBeCloseTo(4.14, 1);
+    expect(r[0].dps).toBeCloseTo(dps(over, game).dps * (1 + r[0].gain / 100), 0);
   });
 
   it("sorted, only those with a gain, at most limit", () => {
-    const r = recalSuggestions(base, game, candidates, 2);
+    const r = recalSuggestions(over, game, candidates, 2);
+    expect(r.length).toBeGreaterThan(0);
     expect(r.length).toBeLessThanOrEqual(2);
     expect(r.every((s) => s.gain > 0)).toBe(true);
     expect(r.map((s) => s.gain)).toEqual([...r.map((s) => s.gain)].sort((a, b) => b - a));
   });
 
   it("a gain small enough to show as +0.0% on screen is not suggested", () => {
-    const r = recalSuggestions(base, game, candidates, 99);
+    const r = recalSuggestions(over, game, candidates, 99);
+    expect(r.length).toBeGreaterThan(0);
     expect(r.every((s) => s.gain >= 0.05)).toBe(true);
   });
 
   it("a stat already on the piece is not suggested (the gloves have HSD)", () => {
-    expect(recalSuggestions(base, game, candidates, 99).some((s) => s.to.stat === "headshotDamage")).toBe(false);
+    expect(recalSuggestions(over, game, candidates, 99).some((s) => s.to.stat === "headshotDamage")).toBe(false);
   });
 
   it("without a recalibration mark the attributes are tried one by one: gloves HSD 8.2 → CHD 12 takes the lead", () => {
     const b = vary((b) => piece(b, "gloves").attributes.forEach((a) => delete a.recalibrated));
     const r = recalSuggestions(b, game, candidates, 99);
     expect(r[0]).toMatchObject({ from: { stat: "headshotDamage" }, to: { stat: "criticalHitDamage", value: 12 } });
-    expect(r[0].gain).toBeCloseTo(2.7, 1);
+    expect(r[0].gain).toBeCloseTo(2.84, 1);
   });
 
   it("a fixed attribute is not tried", () => {
-    const b = vary((b) => {
+    const b = structuredClone(over);
+    {
       const g = piece(b, "gloves");
       g.attributes.forEach((a) => delete a.recalibrated);
       g.attributes.find((a) => a.stat === "headshotDamage")!.fixed = true;
-    });
+    }
     const r = recalSuggestions(b, game, candidates, 99);
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((s) => s.from.stat === "criticalHitChance")).toBe(true);

@@ -1,5 +1,5 @@
 import type { Build, GameData } from "./schema";
-import { aggregate, augmentValue } from "./stats";
+import { aggregate, augmentValue, capOf } from "./stats";
 import { hitStacks } from "./cycle";
 import { activeTalents } from "./talents";
 
@@ -20,7 +20,7 @@ export function survival(build: Build, game: GameData) {
   const augmentsOn = game.modes.find((m) => m.id === build.assumptions.mode)?.augments ?? true;
   const entropy = !augmentsOn ? 0 : build.gear.reduce((sum, g) => sum + (g.augment?.id === "entropy" ? augmentValue(g.augment, game) : 0), 0);
   const health = ((d?.baseHealth ?? 0) + t("health") + (entropy / 100) * armor) * (1 + t("totalHealth") / 100);
-  const pfe = Math.min(t("protectionFromElites"), game.caps.find((c) => c.stat === "protectionFromElites")?.value ?? 100);
+  const pfe = Math.min(t("protectionFromElites"), capOf(s, "protectionFromElites"));
   // Shield: tier = skill tier + armor cores (two wikis), at most 6; Skill Health % adds to the tier bonus (one hint: The Forge)
   // A tier is a whole step: a typed 1.5 counts as 1
   const tier = clampTier(t("skillTier") + build.gear.reduce((n, g) => n + g.core.filter((c) => c.type === "armor").length, 0));

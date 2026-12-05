@@ -360,7 +360,7 @@ describe("reference build is consistent with the catalog", () => {
     expect(build.weapon.coreAttrs).toEqual(c.weapon.coreAttrs.map(({ stat, value }) => ({ stat, value })));
   });
 
-  it("active tree is Firewall (game video), all 165 points spent; 15 of the AR damage is from E.M.I 3, no AR left in calibration", () => {
+  it("active tree is Firewall (game video), all 165 points spent; 15 of the AR damage is from E.M.I 3, and no calibration row is left", () => {
     const build = Build.parse(buildJson);
     const s = specSummary(build, catalogGame)!;
     expect(s.spec.id).toBe("firewall");
@@ -374,8 +374,7 @@ describe("reference build is consistent with the catalog", () => {
       ]),
     );
     expect(build.weapon.attribute).toEqual({ stat: "accuracy", value: 12 });
-    const cal = build.other.find((o) => o.calibrated)!;
-    expect(cal.stats.find((s) => s.stat === "assaultRifleDamage")).toBeUndefined();
+    expect(build.other.some((o) => o.calibrated)).toBe(false);
   });
 });
 
